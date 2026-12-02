@@ -78,14 +78,17 @@ This repo ships a `render.yaml` blueprint (web service + free PostgreSQL):
 
 1. Push the repo to GitHub.
 2. In Render, choose **New → Blueprint** and select this repository.
-3. Render provisions the `cybaltec` web service and `cybaltec-db` database,
-   then runs: `collectstatic` → `migrate` → `seed_data` on build, and serves
-   with `gunicorn config.wsgi:application`.
+3. Render provisions the `cybaltec` web service, then runs:
+   `collectstatic` → `migrate` → `seed_data` on build, and serves with
+   `gunicorn config.wsgi:application`.
+4. Set `DATABASE_URL` in the service **Environment** to your existing Render
+   Postgres **Internal Database URL** (the blueprint leaves it as `sync: false`
+   so it does NOT create a new database).
 
-Environment (set automatically by the blueprint):
+Environment:
 - `CYB_SECRET_KEY` — generated.
 - `CYB_DEBUG=0`, `CYB_ALLOWED_HOSTS=.onrender.com,localhost,127.0.0.1`.
-- `DATABASE_URL` — injected from the managed Postgres.
+- `DATABASE_URL` — set manually to the existing database connection string.
 
 Static files are served by WhiteNoise. Note: uploaded media (documents/reports)
 lives on Render's ephemeral disk and resets on redeploy — attach a persistent
