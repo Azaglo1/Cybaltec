@@ -1,0 +1,99 @@
+{% extends "management/base.html" %}
+{% load cyb_extras %}
+
+{% block mgmt %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Internal Management System</span>
+    <h1 style="margin-top:8px">Welcome, {{ user.first_name|default:user.username }}.</h1>
+    {% if employee %}
+    <div class="emp-strip">
+      <span class="badge badge--ok">{{ employee.employee_id }}</span>
+      <span class="emp-strip__dept">{{ employee.department.name|default:"Unassigned" }}</span>
+      {% if employee.job_title %}<span class="emp-strip__role">{{ employee.job_title }}</span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="toolbar">
+    <a href="{% url 'management:task_export' %}" class="btn btn--ghost btn--sm" style="color:var(--text)">Export tasks (CSV)</a>
+    <a href="{% url 'management:task_list' %}" class="btn btn--primary btn--sm">View tasks</a>
+  </div>
+</div>
+
+<div class="grid grid--4">
+  <div class="card reveal">
+    <div class="kpi"><span class="kpi__num">{{ task_count }}</span><span class="kpi__sub">My tasks</span></div>
+  </div>
+  <div class="card reveal" data-delay="1">
+    <div class="kpi"><span class="kpi__num">{{ att_rate }}%</span><span class="kpi__sub">Attendance (30d)</span></div>
+  </div>
+  <div class="card reveal" data-delay="2">
+    <div class="kpi"><span class="kpi__num">{{ pending_leaves }}</span><span class="kpi__sub">Pending leaves</span></div>
+  </div>
+  <div class="card reveal" data-delay="3">
+    <div class="kpi"><span class="kpi__num">{{ unread_notifications }}</span><span class="kpi__sub">Unread alerts</span></div>
+  </div>
+</div>
+
+<div class="grid grid--2 mt-4">
+  <div class="card reveal">
+    <h3>Tasks by status</h3>
+    <div class="chart">
+      {% for r in task_rows %}
+      <div class="chart__row">
+        <span class="chart__label">{{ r.label }}</span>
+        <span class="chart__track"><span class="chart__bar" style="width: {% widthratio r.n task_max 100 %}%"></span></span>
+        <span class="chart__val">{{ r.n }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card reveal" data-delay="2">
+    <h3>Attendance (last 30 days)</h3>
+    {% if att_total %}
+    <div class="chart">
+      {% for r in att_rows %}
+      <div class="chart__row">
+        <span class="chart__label">{{ r.label }}</span>
+        <span class="chart__track"><span class="chart__bar" style="width: {% widthratio r.n att_total 100 %}%"></span></span>
+        <span class="chart__val">{{ r.n }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="mt-2">No attendance marked in the last 30 days.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid--2 mt-4">
+  <div class="card reveal">
+    <h3>Recent tasks</h3>
+    {% if recent_tasks %}
+    <ul class="tier__list mt-2">
+      {% for t in recent_tasks %}
+      <li><span style="flex:1">{{ t.title }}</span><span class="badge">{{ t.get_status_display }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-2">No tasks assigned yet.</p>
+    {% endif %}
+  </div>
+  <div class="card reveal" data-delay="2">
+    <h3>Notifications</h3>
+    {% if notifications %}
+    <ul class="tier__list mt-2">
+      {% for n in notifications %}
+      <li><span style="flex:1">{{ n.title }}</span>{% if not n.is_read %}<span class="badge badge--ok">New</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{% url 'management:notification_read' %}" class="mt-2">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--ghost btn--sm" style="color:var(--text)">Mark all as read</button>
+    </form>
+    {% else %}
+    <p class="mt-2">You're all caught up.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

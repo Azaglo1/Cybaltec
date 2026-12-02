@@ -1,0 +1,64 @@
+{% extends "management/base.html" %}
+{% load cyb_extras %}
+
+{% block mgmt %}
+<div class="mgmt-head">
+  <h1>{{ entity }}</h1>
+  {% if can_edit and create_url %}
+  <a href="{% url create_url %}" class="btn btn--primary">+ New</a>
+  {% endif %}
+</div>
+
+{% if object_list %}
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Meeting</th>
+      <th>Scheduled</th>
+      <th>Location</th>
+      <th>Organizer</th>
+      <th>Going</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for m in object_list %}
+    <tr>
+      <td>
+        <strong>{{ m.title }}</strong>
+        {% if m.description %}<div class="hint">{{ m.description|truncatechars:80 }}</div>{% endif %}
+      </td>
+      <td>{{ m.scheduled_at }}</td>
+      <td>
+        {% if m.join_url %}
+        <a href="{{ m.join_url }}" target="_blank" rel="noopener" class="btn btn--primary btn--sm">Join live</a>
+        {% else %}
+        {{ m.location|default:"—" }}
+        {% endif %}
+      </td>
+      <td>{{ m.organizer|default:"—" }}</td>
+      <td>{{ m.attendees.count }}</td>
+      <td>
+        <div class="actions" style="align-items:center;gap:10px">
+          <form method="post" action="{% url 'management:meeting_join' pk=m.pk %}" style="display:inline">
+            {% csrf_token %}
+            {% if request.user in m.attendees.all %}
+            <button type="submit" class="btn btn--ghost btn--sm" style="color:var(--text)">Leave</button>
+            {% else %}
+            <button type="submit" class="btn btn--primary btn--sm">Join</button>
+            {% endif %}
+          </form>
+          {% if can_edit and update_url %}
+          <a href="{% url update_url pk=m.pk %}">Edit</a>
+          <a href="{% url delete_url pk=m.pk %}">Delete</a>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state">No meetings scheduled.{% if can_edit and create_url %} Click “+ New” to schedule one.{% endif %}</div>
+{% endif %}
+{% endblock %}

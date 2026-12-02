@@ -1,0 +1,281 @@
+/* ============================================================
+   Cybaltec — Interactions
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------- Page loader (injected) ---------- */
+  if (!document.querySelector(".page-loader")) {
+    const loader = document.createElement("div");
+    loader.className = "page-loader";
+    loader.setAttribute("aria-hidden", "true");
+    loader.innerHTML =
+      '<div class="page-loader__mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z" fill="currentColor"/></svg></div>';
+    document.body.appendChild(loader);
+  }
+
+  /* ---------- Scroll progress bar ---------- */
+  const progress = document.createElement("div");
+  progress.className = "scroll-progress";
+  progress.setAttribute("aria-hidden", "true");
+  document.body.appendChild(progress);
+  const updateProgress = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    progress.style.width = pct + "%";
+  };
+
+  /* ---------- Sticky header state ---------- */
+  const header = document.querySelector(".site-header");
+  if (header) {
+    const onScroll = () => {
+      header.classList.toggle("is-scrolled", window.scrollY > 12);
+      updateProgress();
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", updateProgress);
+  } else {
+    window.addEventListener("scroll", updateProgress, { passive: true });
+  }
+
+  /* ---------- Card spotlight (pointer tracking) ---------- */
+  if (window.matchMedia("(pointer:fine)").matches) {
+    document.querySelectorAll(".card").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        card.style.setProperty("--my", (e.clientY - r.top) + "px");
+      });
+    });
+  }
+
+  /* ---------- Mobile nav ---------- */
+  const toggle = document.querySelector(".nav__toggle");
+  const nav = document.querySelector(".nav__links");
+  if (toggle && nav) {
+    toggle.addEventListener("click", () => {
+      const open = document.body.classList.toggle("nav-open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+    nav.querySelectorAll("a").forEach((a) =>
+      a.addEventListener("click", () => {
+        document.body.classList.remove("nav-open");
+        toggle.setAttribute("aria-expanded", "false");
+      })
+    );
+  }
+
+  /* ---------- Scroll reveal ---------- */
+  const reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && reveals.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+    );
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add("is-visible"));
+  }
+
+  /* ---------- Animated counters ---------- */
+  const counters = document.querySelectorAll("[data-count]");
+  if (counters.length) {
+    const animate = (el) => {
+      const target = parseFloat(el.dataset.count);
+      const suffix = el.dataset.suffix || "";
+      const dur = 1400;
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min((now - start) / dur, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = target * eased;
+        el.textContent = (target % 1 === 0 ? Math.round(val) : val.toFixed(1)) + suffix;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    if ("IntersectionObserver" in window) {
+      const cio = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              animate(e.target);
+              cio.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.5 }
+      );
+      counters.forEach((c) => cio.observe(c));
+    } else {
+      counters.forEach(animate);
+    }
+  }
+
+  /* ---------- Auth tabs (login / signup) ---------- */
+  document.querySelectorAll("[data-tabs]").forEach((group) => {
+    const tabs = group.querySelectorAll(".tab");
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("is-active"));
+        tab.classList.add("is-active");
+        document.querySelectorAll(tab.dataset.target).forEach((panel) => {
+          panel.hidden = panel.id !== tab.dataset.target.slice(1);
+        });
+      });
+    });
+  });
+
+  /* ---------- Password visibility toggle ---------- */
+  document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.dataset.togglePass);
+      if (!input) return;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      btn.classList.toggle("is-show", show);
+    });
+  });
+
+  /* ---------- Form validation ---------- */
+  const validators = {
+    email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+    required: (v) => v.trim().length > 0,
+    min6: (v) => v.length >= 6,
+  };
+
+  document.querySelectorAll("form[data-validate]").forEach((form) => {
+    const alertBox = form.querySelector(".alert");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      let ok = true;
+      form.querySelectorAll("[data-rules]").forEach((field) => {
+        const rules = field.dataset.rules.split(",").map((r) => r.trim());
+        const value = field.value;
+        let valid = true;
+        rules.forEach((rule) => {
+          if (rule in validators && !validators[rule](value)) valid = false;
+        });
+        const wrap = field.closest(".field");
+        if (wrap) wrap.classList.toggle("has-error", !valid);
+        if (!valid) ok = false;
+      });
+
+      if (alertBox) {
+        alertBox.className = "alert is-visible " + (ok ? "alert--success" : "alert--error");
+        alertBox.textContent = ok
+          ? alertBox.dataset.success || "Success! Your request has been received."
+          : "Please fix the highlighted fields and try again.";
+      }
+      if (ok) form.reset();
+    });
+
+    form.querySelectorAll("[data-rules]").forEach((field) => {
+      field.addEventListener("input", () => {
+        const wrap = field.closest(".field");
+        if (wrap) wrap.classList.remove("has-error");
+      });
+    });
+  });
+
+  /* ---------- Current year ---------- */
+  document.querySelectorAll("[data-year]").forEach((el) => {
+    el.textContent = new Date().getFullYear();
+  });
+
+  /* ---------- Theme toggle ---------- */
+  const themeToggle = document.querySelector(".theme-toggle");
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("cyb-theme", next); } catch (e) {}
+    });
+  }
+
+  /* ---------- Back to top ---------- */
+  const toTop = document.createElement("button");
+  toTop.className = "to-top";
+  toTop.type = "button";
+  toTop.setAttribute("aria-label", "Back to top");
+  toTop.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  document.body.appendChild(toTop);
+  toTop.addEventListener("click", () =>
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  );
+  const onScrollTop = () => toTop.classList.toggle("is-visible", window.scrollY > 600);
+  onScrollTop();
+  window.addEventListener("scroll", onScrollTop, { passive: true });
+
+  /* ---------- Custom cursor glow ---------- */
+  if (window.matchMedia("(pointer:fine)").matches) {
+    const glow = document.createElement("div");
+    glow.className = "cursor-glow";
+    glow.setAttribute("aria-hidden", "true");
+    document.body.appendChild(glow);
+    let raf = null;
+    let gx = 0, gy = 0;
+    window.addEventListener("pointermove", (e) => {
+      gx = e.clientX; gy = e.clientY;
+      glow.classList.add("is-active");
+      if (!raf) {
+        raf = requestAnimationFrame(() => {
+          glow.style.transform = "translate(" + gx + "px," + gy + "px) translate(-50%,-50%)";
+          raf = null;
+        });
+      }
+    });
+    document.addEventListener("pointerleave", () => glow.classList.remove("is-active"));
+  }
+
+  /* ---------- Cookie consent ---------- */
+  try {
+    if (!localStorage.getItem("cyb-cookie")) {
+      const bar = document.createElement("div");
+      bar.className = "cookie-bar";
+      bar.setAttribute("role", "dialog");
+      bar.setAttribute("aria-label", "Cookie consent");
+      bar.innerHTML =
+        '<p class="cookie-bar__text">We use cookies to enable the proper functioning and security of our website and to offer you the best experience. Read our <a href="contact.html">privacy policy</a>.</p>' +
+        '<div class="cookie-bar__actions">' +
+        '<button type="button" class="btn btn--ghost" data-cookie="necessary">Accept only necessary</button>' +
+        '<button type="button" class="btn btn--primary" data-cookie="all">Accept all</button>' +
+        "</div>";
+      document.body.appendChild(bar);
+      requestAnimationFrame(() => bar.classList.add("is-visible"));
+      bar.querySelectorAll("[data-cookie]").forEach((b) =>
+        b.addEventListener("click", () => {
+          try { localStorage.setItem("cyb-cookie", b.dataset.cookie); } catch (e) {}
+          bar.classList.remove("is-visible");
+          setTimeout(() => bar.remove(), 500);
+        })
+      );
+    }
+  } catch (e) {}
+
+  /* ---------- Page loader ---------- */
+  const hideLoader = () => {
+    const loader = document.querySelector(".page-loader");
+    if (loader) {
+      loader.classList.add("is-done");
+      setTimeout(() => loader.remove(), 700);
+    }
+  };
+  if (document.readyState === "complete") {
+    setTimeout(hideLoader, 350);
+  } else {
+    window.addEventListener("load", () => setTimeout(hideLoader, 350));
+  }
+})();

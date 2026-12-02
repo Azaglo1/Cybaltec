@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}About us :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>About us</div>
+    <span class="eyebrow">Who We Are</span>
+    <h1>Engineering the future, <span class="accent">responsibly.</span></h1>
+    <p>Cybaltec is an engineering and technology corporation specializing in IT infrastructure, electrical engineering, and the manufacturing of robotics and drones — based in Ghana, the UK, Canada and Germany.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div class="reveal">
+        <span class="eyebrow">Our Story</span>
+        <h2 class="section-title">Founded to meet a growing demand.</h2>
+        <p class="section-lead">From the tech hubs of Europe and North America down to our headquarters in Accra, we bridge the gap between imagination and execution.</p>
+        <p class="section-lead mt-2">We bring international standards and localized insight together, so you have a powerhouse partner dedicated to your growth.</p>
+        <a href="{% url 'core:contact' %}" class="btn btn--dark mt-3">Start a conversation
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+      <div class="split__media reveal" data-delay="2"><img src="https://e93d81b0b8.cbaul-cdnwnd.com/da6abdebd8ae2d12700ee261e1a87fcd/200000064-97d1f97d21/j0.jpeg?ph=e93d81b0b8" alt="Cybaltec engineering facility" /></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--paper">
+  <div class="container">
+    <div class="center reveal">
+      <span class="eyebrow">Why Choose Cybaltec</span>
+      <h2 class="section-title">A single-source partner for every technical need.</h2>
+    </div>
+    <div class="grid grid--3 mt-4">
+      <article class="card reveal" data-delay="1">
+        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Multi-Disciplinary Expertise</h3>
+        <p>We bridge heavy electrical engineering and cutting-edge digital systems — a seamless, single-source partner.</p>
+      </article>
+      <article class="card reveal" data-delay="2">
+        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" stroke="currentColor" stroke-width="1.8"/></svg></div>
+        <h3>Local Insight, Global Standards</h3>
+        <p>Based in Accra, London, Munich and Montreal — regional understanding that meets international benchmarks.</p>
+      </article>
+      <article class="card reveal" data-delay="3">
+        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 4.8L20 8l-3.5 4 1 5.5L12 15l-5.5 2.5 1-5.5L4 8l5.6-1.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+        <h3>Security &amp; Innovation</h3>
+        <p>Every system built with resilience — future-proofed and secure from day one.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container">
+    <div class="split split--rev">
+      <div class="split__media reveal"><img src="https://e93d81b0b8.cbaul-cdnwnd.com/da6abdebd8ae2d12700ee261e1a87fcd/200000066-5d9c25d9c4/j12.jpeg?ph=e93d81b0b8" alt="Cybaltec global operations" /></div>
+      <div class="reveal" data-delay="2">
+        <span class="eyebrow">Bridging Continents</span>
+        <h2 class="section-title">From Europe and North America to Africa.</h2>
+        <ul class="checklist">
+          <li><b>Accra, Ghana</b>Our operational headquarters.</li>
+          <li><b>London, United Kingdom</b>Montfichet Road, E20 1EJ.</li>
+          <li><b>Munich, Germany</b>Hanauer Str. 68, 80993 München-Moosach.</li>
+          <li><b>Montreal, Canada</b>150 Sainte-Catherine St. West, H2X 3Y2.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

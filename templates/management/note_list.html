@@ -1,0 +1,37 @@
+{% extends "management/base.html" %}
+{% load cyb_extras %}
+
+{% block mgmt %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Quick capture</span>
+    <h1 style="margin-top:8px">{{ entity }}</h1>
+  </div>
+  {% if can_create and create_url %}
+  <a href="{% url create_url %}" class="btn btn--primary">+ New note</a>
+  {% endif %}
+</div>
+
+{% if object_list %}
+<div class="note-grid">
+  {% for n in object_list %}
+  <article class="note-card reveal">
+    <div class="note-card__head">
+      <h3>{{ n.title|default:"Untitled" }}</h3>
+      {% if n.pinned %}<span class="badge badge--ok">Pinned</span>{% endif %}
+    </div>
+    <p class="note-card__body">{{ n.body|default:"—"|linebreaksbr }}</p>
+    <div class="note-card__foot">
+      <span class="note-card__time">{{ n.updated_at }}</span>
+      <div class="actions">
+        <a href="{% url update_url pk=n.pk %}">Edit</a>
+        <a href="{% url delete_url pk=n.pk %}">Delete</a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">No notes yet.{% if can_create and create_url %} Click “+ New note” to capture an idea.{% endif %}</div>
+{% endif %}
+{% endblock %}

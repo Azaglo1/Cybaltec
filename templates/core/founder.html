@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Founder &amp; Executive Corner :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Founder &amp; Executive Corner</div>
+    <span class="eyebrow">Founder &amp; Executive Corner</span>
+    <h1>Welcome to <span class="accent">Cybaltec.</span></h1>
+    <p>Log in or create your account to unlock exclusive member pricing on IT services and hardware, or track your ongoing projects and service history.</p>
+  </div>
+</section>
+
+<section class="section" id="membership">
+  <div class="container">
+    <div class="center reveal">
+      <span class="eyebrow">Membership</span>
+      <h2 class="section-title">Choose your membership tier.</h2>
+      <p class="section-lead">Three tiers. One standard of excellence. Every plan unlocks member pricing, priority access and a dedicated engineering partner.</p>
+    </div>
+    <div class="pricing mt-4">
+      <article class="tier reveal" data-delay="1">
+        <div class="tier__name">Standard Tier</div>
+        <div class="tier__price">100 <small>GHS / month</small></div>
+        <p class="tier__desc">Perfect for individuals and small startups looking for reliable access to Cybaltec's engineering and tech services.</p>
+        <ul class="tier__list">
+          <li>Member pricing on all services</li>
+          <li>Standard response times</li>
+          <li>Project &amp; service history tracking</li>
+          <li>Email support</li>
+        </ul>
+        <a href="#auth" class="btn btn--dark btn--block" data-tier="Standard">Choose Standard</a>
+      </article>
+      <article class="tier reveal" data-delay="2">
+        <div class="tier__name">Classic Tier</div>
+        <div class="tier__price">200 <small>GHS / month</small></div>
+        <p class="tier__desc">Designed for growing businesses that need faster response times, deeper discounts and regular technical support.</p>
+        <ul class="tier__list">
+          <li>Everything in Standard</li>
+          <li>Faster priority response times</li>
+          <li>Deeper member discounts</li>
+          <li>Regular technical support</li>
+        </ul>
+        <a href="#auth" class="btn btn--dark btn--block" data-tier="Classic">Choose Classic</a>
+      </article>
+      <article class="tier tier--featured reveal" data-delay="3">
+        <span class="tier__flag">Most Popular</span>
+        <div class="tier__name">Premium Tier</div>
+        <div class="tier__price">600 <small>GHS / month</small></div>
+        <p class="tier__desc">The ultimate elite package for heavy enterprise users, industrial clients and corporations needing VIP priority and maximum savings.</p>
+        <ul class="tier__list">
+          <li>Everything in Classic</li>
+          <li>VIP priority 24/7 support</li>
+          <li>Maximum cost savings</li>
+          <li>Dedicated account engineer</li>
+        </ul>
+        <a href="#auth" class="btn btn--primary btn--block" data-tier="Premium">Choose Premium</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--paper" id="auth">
+  <div class="container">
+    <div class="auth-wrap">
+      <div class="auth-card reveal">
+        <div class="tabs" data-tabs role="tablist">
+          <button class="tab is-active" data-target="#panel-login" role="tab">Log in</button>
+          <button class="tab" data-target="#panel-signup" role="tab">Sign up</button>
+        </div>
+        <div id="panel-login">
+          <h2>Welcome back</h2>
+          <p>Log in to manage your membership, projects and service history.</p>
+          <div class="alert mt-2" data-success="Logged in successfully."></div>
+          <form class="mt-2" data-validate novalidate>
+            <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" data-rules="required,email" placeholder="you@company.com" /><span class="error-msg">Please enter a valid email.</span></div>
+            <div class="field"><label for="login-pass">Password</label>
+              <div class="pass-wrap"><input id="login-pass" type="password" data-rules="required,min6" placeholder="Your password" />
+                <button type="button" class="pass-toggle" data-toggle-pass="login-pass" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg></button>
+              </div><span class="error-msg">Password must be at least 6 characters.</span>
+            </div>
+            <label class="checkbox"><input type="checkbox" /> Remember me on this device</label>
+            <button type="submit" class="btn btn--primary btn--block">Log in
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </form>
+          <div class="divider">or continue with</div>
+          <div class="social-row">
+            <button type="button" class="btn btn--social">Google</button>
+            <button type="button" class="btn btn--social">LinkedIn</button>
+          </div>
+          <p class="form-note"><a href="#">Did you forget your password?</a></p>
+        </div>
+        <div id="panel-signup" hidden>
+          <h2>Create your account</h2>
+          <p>Unlock member pricing instantly. Registration is subject to approval.</p>
+          <div class="alert mt-2" data-success="Registration received! Your account is awaiting approval."></div>
+          <form class="mt-2" data-validate novalidate>
+            <div class="row-2">
+              <div class="field"><label for="su-name">Full name</label><input id="su-name" type="text" data-rules="required" placeholder="Jane Doe" /><span class="error-msg">Please enter your name.</span></div>
+              <div class="field"><label for="su-tier">Membership tier</label>
+                <select id="su-tier"><option>Standard — 100 GHS/mo</option><option>Classic — 200 GHS/mo</option><option>Premium — 600 GHS/mo</option></select>
+              </div>
+            </div>
+            <div class="field"><label for="su-email">Email</label><input id="su-email" type="email" data-rules="required,email" placeholder="you@company.com" /><span class="error-msg">Please enter a valid email.</span></div>
+            <div class="field"><label for="su-pass">Password</label>
+              <div class="pass-wrap"><input id="su-pass" type="password" data-rules="required,min6" placeholder="At least 6 characters" />
+                <button type="button" class="pass-toggle" data-toggle-pass="su-pass" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg></button>
+              </div><span class="error-msg">Password must be at least 6 characters.</span>
+            </div>
+            <label class="checkbox"><input type="checkbox" data-rules="required" /> I agree to the terms of service and privacy policy.</label>
+            <button type="submit" class="btn btn--primary btn--block">Create new account
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </form>
+          <p class="form-note">Already a member? <a href="#" data-switch="login">Log in here</a></p>
+        </div>
+      </div>
+      <aside class="reveal" data-delay="2" style="display:flex;flex-direction:column;gap:20px">
+        <div class="card card--dark" style="background:var(--grad-deep);color:var(--text-inv)">
+          <span class="eyebrow">Member Benefits</span>
+          <h3 class="mt-2">More than a login.</h3>
+          <ul class="tier__list tight mt-2">
+            <li>Exclusive member-only pricing</li>
+            <li>Track projects &amp; service history</li>
+            <li>Priority scheduling &amp; support</li>
+            <li>Early access to new services</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Need help choosing?</h3>
+          <p>Talk to our team and we'll recommend the right tier.</p>
+          <a href="{% url 'core:contact' %}" class="card__link">Contact an engineer
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll("[data-tier]").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var tier = link.getAttribute("data-tier");
+      var select = document.getElementById("su-tier");
+      if (select) {
+        for (var i = 0; i < select.options.length; i++) {
+          if (select.options[i].text.indexOf(tier) === 0) select.selectedIndex = i;
+        }
+      }
+      var signupTab = document.querySelector('.tab[data-target="#panel-signup"]');
+      if (signupTab) signupTab.click();
+    });
+  });
+  document.querySelectorAll("[data-switch]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var tab = document.querySelector('.tab[data-target="#panel-' + a.getAttribute("data-switch") + '"]');
+      if (tab) tab.click();
+    });
+  });
+</script>
+{% endblock %}

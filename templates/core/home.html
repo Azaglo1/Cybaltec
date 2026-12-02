@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Cybaltec — Engineering the Future, Securing Tomorrow{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero__bg" aria-hidden="true"><div class="hero__grid"></div></div>
+  <div class="container">
+    <div class="hero__inner">
+      <div class="hero__content">
+        <span class="eyebrow">Engineering &amp; Technology Corporation</span>
+        <h1 class="hero__title">Engineering the Future,<br /><span class="accent">Securing Tomorrow.</span></h1>
+        <p class="hero__lead">The world doesn't wait for companies to catch up — and neither do you. From our headquarters in Accra, Ghana to Europe and North America, Cybaltec engineers the invisible power grid, digital armor, and autonomous flight paths that move the world forward.</p>
+        <div class="hero__actions">
+          <a href="{% url 'core:services' %}" class="btn btn--primary btn--lg">Explore Our Services
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="{% url 'core:contact' %}" class="btn btn--ghost btn--lg">Get in Touch</a>
+        </div>
+        <div class="hero__stats">
+          <div class="stat"><div class="stat__num"><span data-count="4">0</span></div><div class="stat__label">Global offices</div></div>
+          <div class="stat"><div class="stat__num"><span data-count="3">0</span></div><div class="stat__label">Core disciplines</div></div>
+          <div class="stat"><div class="stat__num"><span data-count="99.9" data-suffix="%">0</span></div><div class="stat__label">Uptime target</div></div>
+          <div class="stat"><div class="stat__num"><span data-count="24" data-suffix="/7">0</span></div><div class="stat__label">Priority support</div></div>
+        </div>
+      </div>
+      <div class="hero__visual reveal" data-delay="2">
+        <img src="https://e93d81b0b8.cbaul-cdnwnd.com/da6abdebd8ae2d12700ee261e1a87fcd/200000048-9428f94291/1e1.jpeg?ph=e93d81b0b8" alt="Cybaltec engineering team at work" />
+        <div class="hero__badge"><span class="dot" aria-hidden="true"></span><div><b>Systems Operational</b><span>All networks nominal · Accra HQ</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <span class="marquee__item">IT Infrastructure</span>
+    <span class="marquee__item">Electrical Engineering</span>
+    <span class="marquee__item">Robotics</span>
+    <span class="marquee__item">Drone Manufacturing</span>
+    <span class="marquee__item">Network Integration</span>
+    <span class="marquee__item">Technology Consulting</span>
+    <span class="marquee__item">IT Infrastructure</span>
+    <span class="marquee__item">Electrical Engineering</span>
+    <span class="marquee__item">Robotics</span>
+    <span class="marquee__item">Drone Manufacturing</span>
+    <span class="marquee__item">Network Integration</span>
+    <span class="marquee__item">Technology Consulting</span>
+  </div>
+</div>
+
+<section class="section section--paper">
+  <div class="container">
+    <div class="center reveal">
+      <span class="eyebrow">What We Do</span>
+      <h2 class="section-title">One partner. The complete ecosystem.</h2>
+      <p class="section-lead">Why juggle multiple vendors for your power, your network, and your automated hardware? We unify three disciplines under one roof — engineered to scale without friction.</p>
+    </div>
+    <div class="grid grid--3 mt-4">
+      <article class="card reveal" data-delay="1">
+        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v11H4zM2 20h20M9 20v-4M15 20v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>IT Infrastructure Solutions</h3>
+        <p>Reliable, secure technology systems tailored to your organisation — network design, cloud, cybersecurity, hardware and ongoing support.</p>
+        <a href="{% url 'core:services' %}" class="card__link">Learn more <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </article>
+      <article class="card reveal" data-delay="2">
+        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h7l-1 8 9-12h-7z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Electrical Engineering</h3>
+        <p>Design, development and maintenance of systems that use electricity and electronics — power networks, control systems and renewable energy.</p>
+        <a href="{% url 'core:services' %}" class="card__link">Learn more <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </article>
+      <article class="card reveal" data-delay="3">
+        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M12 4v4M8 4h8M8 13h.01M16 13h.01M9 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <h3>Robotics &amp; Drone Manufacturing</h3>
+        <p>Advanced robots and drones for industrial, commercial and consumer applications — precision engineering and intelligent software.</p>
+        <a href="{% url 'core:services' %}" class="card__link">Learn more <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div class="split__media reveal"><img src="https://e93d81b0b8.cbaul-cdnwnd.com/da6abdebd8ae2d12700ee261e1a87fcd/200000022-925589255a/j3.jpeg?ph=e93d81b0b8" alt="Cybaltec global engineering presence" /></div>
+      <div class="reveal" data-delay="2">
+        <span class="eyebrow">Local Insight, Global Standards</span>
+        <h2 class="section-title">Bridging continents. Bridging imagination and execution.</h2>
+        <p class="section-lead">At Cybaltec, technology knows no borders. While our operational heart beats strongly in Accra, our engineering expertise spans continents.</p>
+        <ul class="checklist">
+          <li><b>Multi-disciplinary expertise</b>Heavy electrical engineering and cutting-edge digital systems, from a single-source partner.</li>
+          <li><b>Local insight, global standards</b>Accra, London, Munich and Montreal.</li>
+          <li><b>Security &amp; innovation by design</b>Every system built with resilience, future-proofed and secure.</li>
+        </ul>
+        <a href="{% url 'core:about' %}" class="btn btn--dark mt-3">More about us
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band section--tight">
+  <div class="container">
+    <div class="band__grid">
+      <div class="reveal"><div class="stat__num"><span data-count="4">0</span></div><div class="stat__label">Countries served</div></div>
+      <div class="reveal" data-delay="1"><div class="stat__num"><span data-count="3">0</span></div><div class="stat__label">Engineering verticals</div></div>
+      <div class="reveal" data-delay="2"><div class="stat__num"><span data-count="99.9" data-suffix="%">0</span></div><div class="stat__label">Platform reliability</div></div>
+      <div class="reveal" data-delay="3"><div class="stat__num"><span data-count="24" data-suffix="/7">0</span></div><div class="stat__label">Enterprise support</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container center reveal">
+    <span class="eyebrow">Ready When You Are</span>
+    <h2 class="section-title">Transform your business today.</h2>
+    <p class="section-lead">Whether you're optimizing an industrial power grid, deploying secure cloud architecture, or launching automated drone solutions — we deliver the edge that commands the market.</p>
+    <div class="hero__actions" style="justify-content:center">
+      <a href="{% url 'core:founder' %}" class="btn btn--primary btn--lg">Become a Member
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="{% url 'core:contact' %}" class="btn btn--ghost btn--lg">Talk to an Engineer</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

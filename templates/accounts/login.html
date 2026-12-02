@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Internal Login :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Internal Login</div>
+    <span class="eyebrow">Management System</span>
+    <h1>Internal <span class="accent">Login.</span></h1>
+    <p>Sign in with your Cybaltec account to access the management system.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:460px">
+    <div class="auth-card reveal">
+      {% if form.errors %}
+      <div class="alert alert--error is-visible">Invalid username or password. Please try again.</div>
+      {% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="field">
+          <label for="id_username">Username</label>
+          <input id="id_username" name="username" type="text" required placeholder="Your username" />
+        </div>
+        <div class="field">
+          <label for="id_password">Password</label>
+          <input id="id_password" name="password" type="password" required placeholder="Your password" />
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Sign in
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+      <p class="form-note">New here? <a href="{% url 'core:staff' %}">Staff Login</a> · <a href="{% url 'core:contact' %}">Contact HR</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

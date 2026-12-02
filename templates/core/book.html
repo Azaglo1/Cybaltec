@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Book a Service :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Book a Service</div>
+    <span class="eyebrow">Service Request</span>
+    <h1>Book <span class="accent">a service.</span></h1>
+    <p>Tell us what you need and an engineer will get back to you within one business day. Requests are logged directly into our management system.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:640px">
+    {% if messages %}{% for m in messages %}<div class="alert alert--success is-visible">{{ m }}</div>{% endfor %}{% endif %}
+    <div class="auth-card reveal">
+      <form data-validate novalidate>
+        <div class="row-2">
+          <div class="field"><label for="b-name">Full name</label><input id="b-name" name="name" type="text" data-rules="required" placeholder="Jane Doe" /><span class="error-msg">Please enter your name.</span></div>
+          <div class="field"><label for="b-email">Email</label><input id="b-email" name="email" type="email" data-rules="required,email" placeholder="jane@company.com" /><span class="error-msg">Please enter a valid email.</span></div>
+        </div>
+        <div class="field"><label for="b-service">Service</label>
+          <select id="b-service" name="service">
+            <option>IT Infrastructure Solutions</option>
+            <option>Electrical Engineering</option>
+            <option>Robotics Manufacturing</option>
+            <option>Drone Manufacturing</option>
+            <option>Network Systems Integration</option>
+            <option>Technology Consulting</option>
+          </select>
+        </div>
+        <div class="field"><label for="b-details">Project details</label><textarea id="b-details" name="details" data-rules="required" placeholder="Briefly describe your project..."></textarea><span class="error-msg">Please tell us a bit about your project.</span></div>
+        <button type="submit" class="btn btn--primary btn--block">Submit request
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

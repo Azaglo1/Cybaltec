@@ -1,0 +1,51 @@
+{% extends "management/base.html" %}
+{% load cyb_extras %}
+
+{% block mgmt %}
+<div class="mgmt-head">
+  <h1>{{ entity }}</h1>
+  {% if can_create and create_url %}
+  <a href="{% url create_url %}" class="btn btn--primary">+ New</a>
+  {% endif %}
+</div>
+
+{% if object_list %}
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Assigned to</th>
+      <th>Department</th>
+      <th>Status</th>
+      <th>Priority</th>
+      <th>Due date</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in object_list %}
+    <tr>
+      <td>{{ t.title }}</td>
+      <td>{{ t.assigned_to|default:"—" }}</td>
+      <td>{{ t.department|default:"—" }}</td>
+      <td><span class="badge">{{ t.get_status_display }}</span></td>
+      <td>{{ t.get_priority_display }}</td>
+      <td>{{ t.due_date|default:"—" }}</td>
+      <td>
+        <div class="actions">
+          {% if can_edit or t.assigned_to == request.user %}
+          <a href="{% url update_url pk=t.pk %}">Edit</a>
+          {% endif %}
+          {% if can_edit %}
+          <a href="{% url delete_url pk=t.pk %}">Delete</a>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state">No tasks yet.{% if can_create and create_url %} Click “+ New” to create one.{% endif %}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Our Profile :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Our Profile</div>
+    <span class="eyebrow">Our Profile</span>
+    <h1>Trusted by leaders who build <span class="accent">the future.</span></h1>
+    <p>Hear from the executives and innovators who rely on Cybaltec — and the vision that drives us.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="center reveal"><span class="eyebrow">Testimonials</span><h2 class="section-title">Testimony from our clients.</h2></div>
+    <div class="grid grid--2 mt-4">
+      <figure class="quote reveal" data-delay="1">
+        <div class="quote__mark" aria-hidden="true">&ldquo;</div>
+        <p>Cybaltec completely transformed our internal network and cloud infrastructure. Their team delivered a robust, scalable system on schedule, and our operations have been running seamlessly ever since.</p>
+        <figcaption class="quote__author"><span class="quote__avatar">KM</span><div><b>Kwame Mensah</b><span>CTO, Kwams RealEstate Limited</span></div></figcaption>
+      </figure>
+      <figure class="quote reveal" data-delay="2">
+        <div class="quote__mark" aria-hidden="true">&ldquo;</div>
+        <p>Cybaltec's innovative approach to automation and drone technology gave our logistics division a massive competitive edge. They engineer practical solutions for the future.</p>
+        <figcaption class="quote__author"><span class="quote__avatar">KA</span><div><b>Dr. Kofi Asare</b><span>Head of Innovation, AgriTech Solutions</span></div></figcaption>
+      </figure>
+      <figure class="quote reveal" data-delay="1">
+        <div class="quote__mark" aria-hidden="true">&ldquo;</div>
+        <p>Finding a reliable engineering partner for our industrial facilities was a challenge until we brought in Cybaltec. Their electrical solutions are top-tier and built to the highest safety standards.</p>
+        <figcaption class="quote__author"><span class="quote__avatar">AD</span><div><b>Amina Danerli</b><span>Operations Director, Vanguard Industrial Group</span></div></figcaption>
+      </figure>
+      <figure class="quote reveal" data-delay="2">
+        <div class="quote__mark" aria-hidden="true">&ldquo;</div>
+        <p>What sets Cybaltec apart is their ability to bridge heavy electrical engineering and smart digital systems — a single trusted partner for everything.</p>
+        <figcaption class="quote__author"><span class="quote__avatar">EN</span><div><b>Esi Nyarko</b><span>Managing Director, Apex Infrastructure</span></div></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container">
+    <div class="grid grid--2">
+      <div class="card card--dark reveal">
+        <span class="eyebrow">Our Vision</span>
+        <h2 class="section-title mt-2">Africa's leading catalyst for technological advancement.</h2>
+        <p class="section-lead">To be Africa's leading catalyst for technological advancement, shaping a smarter, securely connected future through pioneering engineering, IT infrastructure, and robotics.</p>
+      </div>
+      <div class="card card--dark reveal" data-delay="2">
+        <span class="eyebrow">Our Mission</span>
+        <h2 class="section-title mt-2">Robust, scalable, innovative solutions.</h2>
+        <p class="section-lead">To deliver robust, scalable, and innovative engineering and technology solutions that empower organizations across Africa and beyond to build, connect, and thrive securely.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

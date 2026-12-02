@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Staff Login :: Cybaltec{% endblock %}
+
+{% block content %}
+<style>
+  .pass-wrap { position: relative; }
+  .pass-wrap input { padding-right: 52px; }
+  .pass-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; color: var(--text-soft); }
+  .pass-toggle:hover { background: var(--paper-2); color: var(--text); }
+  .pass-toggle svg { width: 20px; height: 20px; }
+  .announce { display: flex; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+  .announce:last-child { border-bottom: none; padding-bottom: 0; }
+  .announce:first-child { padding-top: 0; }
+  .announce__date { flex: none; width: 54px; height: 54px; border-radius: 12px; background: linear-gradient(160deg, rgba(60,232,192,.16), rgba(168,121,255,.16)); display: grid; place-items: center; text-align: center; line-height: 1.05; }
+  .announce__date b { font-family: var(--font-head); font-size: 1.15rem; color: var(--a2-deep); }
+  .announce__date span { font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-soft); }
+  .announce h4 { font-size: .98rem; }
+  .announce p { font-size: .86rem; color: var(--text-soft); margin-top: 3px; }
+  .leader { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--radius-sm); background: var(--paper); border: 1px solid var(--line); }
+  .leader__av { width: 50px; height: 50px; border-radius: 50%; background: var(--grad); display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; color: #04121a; flex: none; }
+  .leader b { display: block; font-family: var(--font-head); font-size: .95rem; }
+  .leader span { font-size: .82rem; color: var(--text-soft); }
+</style>
+
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Staff Login</div>
+    <span class="eyebrow">Internal Portal</span>
+    <h1>Staff <span class="accent">Login.</span></h1>
+    <p>Your hub for internal resources, HR, IT support and company updates. Sign in with your staff credentials.</p>
+  </div>
+</section>
+
+<section class="section" id="staff-login">
+  <div class="container">
+    <div class="auth-wrap">
+        <div class="auth-card reveal">
+        <h2>Staff sign in</h2>
+        <p>Use your Cybaltec staff credentials to access the internal portal.</p>
+        {% if form.errors %}
+        <div class="alert alert--error is-visible mt-2">Invalid username or password. Please try again.</div>
+        {% endif %}
+        <form class="mt-2" method="post" action="{% url 'accounts:login' %}" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'core:dashboard' %}" />
+          <div class="field"><label for="st-id">Username or Staff ID</label><input id="st-id" name="username" type="text" required placeholder="e.g. admin or CB0002671" /><span class="error-msg">Please enter your username.</span></div>
+          <div class="field"><label for="st-pass">Password</label>
+            <div class="pass-wrap"><input id="st-pass" name="password" type="password" required placeholder="Your password" />
+              <button type="button" class="pass-toggle" data-toggle-pass="st-pass" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg></button>
+            </div><span class="error-msg">Password must be at least 6 characters.</span>
+          </div>
+          <label class="checkbox"><input type="checkbox" /> Keep me signed in on this device</label>
+          <button type="submit" class="btn btn--primary btn--block">Sign in
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <p class="form-note">Trouble signing in? <a href="{% url 'core:contact' %}">Contact IT support</a></p>
+      </div>
+
+      <aside class="reveal" data-delay="2" style="display:flex;flex-direction:column;gap:20px">
+        <div class="card">
+          <h3>Announcements</h3>
+          <div class="mt-2">
+            <div class="announce"><div class="announce__date"><div><b>12</b><span>Dec</span></div></div><div><h4>Year-end maintenance window</h4><p>Systems offline 02:00–04:00 GMT for upgrades.</p></div></div>
+            <div class="announce"><div class="announce__date"><div><b>08</b><span>Dec</span></div></div><div><h4>New drone lab opens in Accra</h4><p>Orientation sessions for engineering staff.</p></div></div>
+            <div class="announce"><div class="announce__date"><div><b>02</b><span>Dec</span></div></div><div><h4>Q4 all-hands recording</h4><p>Replay and slides in the Learning hub.</p></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Leadership</h3>
+          <div class="mt-2" style="display:grid;gap:12px">
+            <div class="leader"><span class="leader__av">FC</span><div><b>Founder &amp; CEO</b><span>Executive Office</span></div></div>
+            <div class="leader"><span class="leader__av">CT</span><div><b>Chief Technology Officer</b><span>Engineering &amp; IT</span></div></div>
+            <div class="leader"><span class="leader__av">HR</span><div><b>Head of People</b><span>Human Resources</span></div></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section--paper" id="directory">
+  <div class="container">
+    <div class="center reveal"><span class="eyebrow">Staff Directory</span><h2 class="section-title">Our people.</h2><p class="section-lead">Verified staff members of Cybaltec.</p></div>
+    <div class="grid grid--3 mt-4">
+      <article class="card reveal" data-delay="1" style="display:flex;gap:18px;align-items:center">
+        <span class="leader__av" style="width:64px;height:64px;font-size:1.1rem" aria-hidden="true">AG</span>
+        <div style="min-width:0">
+          <h3 style="font-size:1.1rem">Azaglo Gracelove</h3>
+          <p style="margin-top:4px;font-family:var(--font-head);font-size:.85rem;color:var(--a2-deep)">ID: CB0002671</p>
+          <p style="margin-top:2px;font-size:.82rem;color:var(--text-soft)">azaglogracelove@gmail.com</p>
+          <p style="margin-top:6px"><span style="display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0b8a6a;background:rgba(60,232,192,.14);padding:3px 10px;border-radius:999px">Active</span></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container center reveal">
+    <span class="eyebrow">Careers at Cybaltec</span>
+    <h2 class="section-title">Build the future with us.</h2>
+    <p class="section-lead">We're always looking for sharp engineers, developers and problem-solvers across Africa, Europe and North America.</p>
+    <div class="hero__actions" style="justify-content:center">
+      <a href="{% url 'core:contact' %}" class="btn btn--primary btn--lg">Apply / Refer a Candidate
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="{% url 'accounts:login' %}" class="btn btn--ghost btn--lg">Internal Login</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

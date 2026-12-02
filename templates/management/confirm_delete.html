@@ -1,0 +1,13 @@
+{% extends "management/base.html" %}
+
+{% block mgmt %}
+<div class="mgmt-head"><h1>Delete {{ entity }}</h1></div>
+<div class="auth-card" style="max-width:520px">
+  <p>Are you sure you want to delete <strong>{{ object }}</strong>? This cannot be undone.</p>
+  <form method="post" style="display:flex;gap:12px;margin-top:18px">
+    {% csrf_token %}
+    <button type="submit" class="btn btn--primary" style="background:linear-gradient(120deg,#e5484d,#ff7a7d);color:#fff">Delete</button>
+    <a href="{{ cancel_url }}" class="btn btn--ghost" style="color:var(--text)">Cancel</a>
+  </form>
+</div>
+{% endblock %}

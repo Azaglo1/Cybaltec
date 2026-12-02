@@ -1,0 +1,41 @@
+{% extends "management/base.html" %}
+{% load cyb_extras %}
+
+{% block mgmt %}
+<div class="mgmt-head">
+  <h1>{{ entity }}</h1>
+  {% if can_create and create_url %}
+  <a href="{% url create_url %}" class="btn btn--primary">+ New</a>
+  {% endif %}
+</div>
+
+{% if object_list %}
+<table class="data-table">
+  <thead>
+    <tr>{% for c in columns %}<th>{{ c.label }}</th>{% endfor %}{% if can_edit and update_url %}<th>Actions</th>{% endif %}</tr>
+  </thead>
+  <tbody>
+    {% for item in object_list %}
+    <tr>
+      {% for c in columns %}
+      <td>
+        {% if c.link %}<a href="{{ item|attr:c.key }}" target="_blank" rel="noopener">Open</a>
+        {% else %}{{ item|attr:c.key }}{% endif %}
+      </td>
+      {% endfor %}
+      {% if can_edit and update_url %}
+      <td>
+        <div class="actions">
+          <a href="{% url update_url pk=item.pk %}">Edit</a>
+          <a href="{% url delete_url pk=item.pk %}">Delete</a>
+        </div>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state">Nothing here yet.{% if can_create and create_url %} Click “+ New” to add the first one.{% endif %}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "management/base.html" %}
+
+{% block mgmt %}
+<div class="mgmt-head"><h1>{{ title }}</h1></div>
+<div class="auth-card" style="max-width:640px">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% for f in form %}
+    <div class="field">
+      {{ f.label_tag }}
+      {{ f }}
+      {% if f.errors %}<span class="error-msg">{{ f.errors|striptags }}</span>{% endif %}
+      {% if f.help_text %}<div class="hint">{{ f.help_text }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button type="submit" class="btn btn--primary">Save
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12l5 5 9-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <a href="{{ cancel_url }}" class="btn btn--ghost" style="color:var(--text)">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

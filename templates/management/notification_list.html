@@ -1,0 +1,37 @@
+{% extends "management/base.html" %}
+{% load cyb_extras %}
+
+{% block mgmt %}
+<div class="mgmt-head">
+  <h1>{{ entity }}</h1>
+  {% if object_list %}
+  <form method="post" action="{% url 'management:notification_read' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn--ghost btn--sm" style="color:var(--text)">Mark all as read</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if object_list %}
+<table class="data-table">
+  <thead>
+    <tr>{% for c in columns %}<th>{{ c.label }}</th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+    {% for item in object_list %}
+    <tr>
+      {% for c in columns %}
+      <td>
+        {% if c.key == "is_read" %}
+          {% if item.is_read %}<span class="badge">Read</span>{% else %}<span class="badge badge--ok">New</span>{% endif %}
+        {% else %}{{ item|attr:c.key }}{% endif %}
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state">You're all caught up.</div>
+{% endif %}
+{% endblock %}
