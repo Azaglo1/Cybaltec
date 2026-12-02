@@ -68,9 +68,28 @@ migrate/seed steps. The project reads `POSTGRES_DB` to switch engines.
 | admin    | admin123        | Admin | Superuser                     |
 | azaglo   | Mummyakosua1@   | Staff | Azaglo Gracelove, CB0002671   |
 
-> The Staff Login page also has a front-end demo credential check for
-> azaglogracelove@gmail.com / Mummyakosua1@. This is NOT secure — replace with
-> the real Django auth (`/accounts/login/`) for production.
+> The Staff Login page (`/staff-login/`) now authenticates against the real
+> Django auth backend and accepts either a username or an employee/Staff ID
+> (e.g. `CB0002671`). Use `/accounts/login/` for the internal login form.
+
+## Deploy to Render
+
+This repo ships a `render.yaml` blueprint (web service + free PostgreSQL):
+
+1. Push the repo to GitHub.
+2. In Render, choose **New → Blueprint** and select this repository.
+3. Render provisions the `cybaltec` web service and `cybaltec-db` database,
+   then runs: `collectstatic` → `migrate` → `seed_data` on build, and serves
+   with `gunicorn config.wsgi:application`.
+
+Environment (set automatically by the blueprint):
+- `CYB_SECRET_KEY` — generated.
+- `CYB_DEBUG=0`, `CYB_ALLOWED_HOSTS=.onrender.com,localhost,127.0.0.1`.
+- `DATABASE_URL` — injected from the managed Postgres.
+
+Static files are served by WhiteNoise. Note: uploaded media (documents/reports)
+lives on Render's ephemeral disk and resets on redeploy — attach a persistent
+disk or object storage for long-term storage.
 
 ## Next steps
 
