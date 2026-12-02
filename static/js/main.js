@@ -131,7 +131,9 @@
         tab.classList.add("is-active");
         const targetId = (tab.dataset.target || "").replace("#", "");
         scope.querySelectorAll('[id^="panel-"]').forEach((panel) => {
-          panel.hidden = panel.id !== targetId;
+          const show = panel.id === targetId;
+          panel.hidden = !show;
+          panel.style.display = show ? "" : "none";
         });
       });
     });
