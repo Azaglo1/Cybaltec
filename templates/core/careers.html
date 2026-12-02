@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Careers :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Careers</div>
+    <span class="eyebrow">Join the team</span>
+    <h1>Build the future with <span class="accent">Cybaltec.</span></h1>
+    <p>We're always looking for sharp engineers, developers and problem-solvers across Africa, Europe and North America. Browse current openings below and apply directly.</p>
+  </div>
+</section>
+
+<section class="section" id="vacancies">
+  <div class="container">
+    <div class="center reveal">
+      <span class="eyebrow">Open positions</span>
+      <h2 class="section-title">Vacancy! Vacancy!! <span class="accent">@2026</span></h2>
+      <p class="section-lead">Current openings at Cybaltec LLC. Vacancies are updated here regularly.</p>
+    </div>
+
+    <div class="grid grid--2 mt-4">
+      <article class="card reveal">
+        <div class="tier__name">Personal Assistant</div>
+        <div class="tier__price" style="font-size:1.6rem">5,000.00 <small>GHS</small></div>
+      </article>
+      <article class="card reveal" data-delay="1">
+        <div class="tier__name">Cleaner <span class="badge">Female only</span></div>
+        <div class="tier__price" style="font-size:1.6rem">1,300.00 <small>GHS</small></div>
+      </article>
+      <article class="card reveal" data-delay="2">
+        <div class="tier__name">Receptionist <span class="badge">Female only</span></div>
+        <div class="tier__price" style="font-size:1.6rem">1,800.00 <small>GHS</small></div>
+      </article>
+      <article class="card reveal" data-delay="3">
+        <div class="tier__name">Drivers</div>
+        <div class="tier__price" style="font-size:1.6rem">2,300.00 <small>GHS</small></div>
+      </article>
+      <article class="card reveal">
+        <div class="tier__name">Supervisor <span class="badge">Female only</span></div>
+        <div class="tier__price" style="font-size:1.6rem">2,900.00 <small>GHS</small></div>
+      </article>
+      <article class="card reveal" data-delay="1">
+        <div class="tier__name">Database Engineering</div>
+        <div class="tier__price" style="font-size:1.6rem">3,400.00 <small>GHS</small></div>
+      </article>
+      <article class="card reveal" data-delay="2">
+        <div class="tier__name">Office Assistant <span class="badge">Female only</span></div>
+        <div class="tier__price" style="font-size:1.6rem">1,600.00 <small>GHS</small></div>
+      </article>
+    </div>
+
+    <p class="mt-4 reveal"><strong>Note:</strong> All applicants must note that apart from your field, you should know about computers.</p>
+  </div>
+</section>
+
+<section class="section section--paper" id="apply">
+  <div class="container">
+    <div class="center reveal">
+      <span class="eyebrow">How to apply</span>
+      <h2 class="section-title">Send your application.</h2>
+      <p class="section-lead">Email your CV and the following details to <a href="mailto:admin.cybotron@gmail.com" class="text-grad">admin.cybotron@gmail.com</a> with the code given to you.</p>
+    </div>
+
+    <div class="grid grid--2 mt-4">
+      <div class="card reveal">
+        <h3>Include in your email</h3>
+        <ul class="tier__list mt-2">
+          <li>Name</li>
+          <li>Age</li>
+          <li>Gender</li>
+          <li>Grantor — name, phone number, address</li>
+          <li>Photo of yourself</li>
+          <li>Why should we employ you?</li>
+          <li>What can you offer?</li>
+          <li>Short note about yourself</li>
+          <li>Tell us if there is anything we should be worried about</li>
+          <li>Why do you want to work with us?</li>
+        </ul>
+      </div>
+      <div class="card reveal" data-delay="2">
+        <h3>What happens next</h3>
+        <p>Send all answers to the email above. You will be contacted within 48 hours if you pass. Thank you.</p>
+        <div class="hero__actions mt-4">
+          <a href="mailto:admin.cybotron@gmail.com" class="btn btn--primary btn--lg">Apply now
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

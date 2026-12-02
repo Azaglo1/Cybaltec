@@ -25,6 +25,10 @@ def contact(request):
     return render(request, "core/contact.html")
 
 
+def careers(request):
+    return render(request, "core/careers.html")
+
+
 def founder(request):
     return render(request, "core/founder.html")
 

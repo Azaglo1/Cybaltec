@@ -21,7 +21,7 @@
     </div>
     <div class="pricing mt-4">
       <article class="tier reveal" data-delay="1">
-        <div class="tier__name">Standard Tier</div>
+        <div class="tier__name">Gold Tier</div>
         <div class="tier__price">100 <small>GHS / month</small></div>
         <p class="tier__desc">Perfect for individuals and small startups looking for reliable access to Cybaltec's engineering and tech services.</p>
         <ul class="tier__list">
@@ -30,23 +30,23 @@
           <li>Project &amp; service history tracking</li>
           <li>Email support</li>
         </ul>
-        <a href="#auth" class="btn btn--dark btn--block" data-tier="Standard">Choose Standard</a>
+        <a href="#auth" class="btn btn--dark btn--block" data-tier="Gold">Choose Gold</a>
       </article>
-      <article class="tier reveal" data-delay="2">
+      <article class="tier tier--featured reveal" data-delay="2">
+        <span class="tier__flag">Most Popular</span>
         <div class="tier__name">Classic Tier</div>
         <div class="tier__price">200 <small>GHS / month</small></div>
         <p class="tier__desc">Designed for growing businesses that need faster response times, deeper discounts and regular technical support.</p>
         <ul class="tier__list">
-          <li>Everything in Standard</li>
+          <li>Everything in Gold</li>
           <li>Faster priority response times</li>
           <li>Deeper member discounts</li>
           <li>Regular technical support</li>
         </ul>
-        <a href="#auth" class="btn btn--dark btn--block" data-tier="Classic">Choose Classic</a>
+        <a href="#auth" class="btn btn--primary btn--block" data-tier="Classic">Choose Classic</a>
       </article>
-      <article class="tier tier--featured reveal" data-delay="3">
-        <span class="tier__flag">Most Popular</span>
-        <div class="tier__name">Premium Tier</div>
+      <article class="tier reveal" data-delay="3">
+        <div class="tier__name">Diamond Tier</div>
         <div class="tier__price">600 <small>GHS / month</small></div>
         <p class="tier__desc">The ultimate elite package for heavy enterprise users, industrial clients and corporations needing VIP priority and maximum savings.</p>
         <ul class="tier__list">
@@ -55,7 +55,7 @@
           <li>Maximum cost savings</li>
           <li>Dedicated account engineer</li>
         </ul>
-        <a href="#auth" class="btn btn--primary btn--block" data-tier="Premium">Choose Premium</a>
+        <a href="#auth" class="btn btn--dark btn--block" data-tier="Diamond">Choose Diamond</a>
       </article>
     </div>
   </div>
@@ -100,7 +100,7 @@
             <div class="row-2">
               <div class="field"><label for="su-name">Full name</label><input id="su-name" type="text" data-rules="required" placeholder="Jane Doe" /><span class="error-msg">Please enter your name.</span></div>
               <div class="field"><label for="su-tier">Membership tier</label>
-                <select id="su-tier"><option>Standard — 100 GHS/mo</option><option>Classic — 200 GHS/mo</option><option>Premium — 600 GHS/mo</option></select>
+                <select id="su-tier"><option>Gold — 100 GHS/mo</option><option>Classic — 200 GHS/mo</option><option>Diamond — 600 GHS/mo</option></select>
               </div>
             </div>
             <div class="field"><label for="su-email">Email</label><input id="su-email" type="email" data-rules="required,email" placeholder="you@company.com" /><span class="error-msg">Please enter a valid email.</span></div>
