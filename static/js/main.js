@@ -124,12 +124,14 @@
   /* ---------- Auth tabs (login / signup) ---------- */
   document.querySelectorAll("[data-tabs]").forEach((group) => {
     const tabs = group.querySelectorAll(".tab");
+    const scope = group.closest(".auth-card") || group.parentElement;
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         tabs.forEach((t) => t.classList.remove("is-active"));
         tab.classList.add("is-active");
-        document.querySelectorAll(tab.dataset.target).forEach((panel) => {
-          panel.hidden = panel.id !== tab.dataset.target.slice(1);
+        const targetId = (tab.dataset.target || "").replace("#", "");
+        scope.querySelectorAll('[id^="panel-"]').forEach((panel) => {
+          panel.hidden = panel.id !== targetId;
         });
       });
     });
