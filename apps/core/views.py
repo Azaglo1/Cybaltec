@@ -256,11 +256,51 @@ PRODUCTS = [
         "specs": [("Price", "Request a Quote"), ("Category", "Business"), ("Provider", "Apprhyno")],
         "features": ["Forex exchange", "Business solutions", "Advisory support", "Custom requests"],
     },
+    {
+        "slug": "arena-breakout",
+        "name": "Arena Breakout",
+        "set": "Gaming",
+        "category": "Video Games",
+        "tagline": "Tactical extraction shooter — joint collaboration",
+        "description": "A joint collaboration with the creators of Arena Breakout, delivering an intense tactical extraction shooter experience with realistic combat and strategic gameplay.",
+        "specs": [("Genre", "Tactical FPS"), ("Platform", "Mobile & PC"), ("Type", "Joint Collaboration")],
+        "features": ["Realistic tactical combat", "Extraction-based gameplay", "Multiplayer modes", "Cross-platform support"],
+    },
+    {
+        "slug": "the-lost-hope",
+        "name": "The Lost Hope",
+        "set": "Gaming",
+        "category": "Video Games",
+        "tagline": "Survival adventure — joint collaboration",
+        "description": "A joint collaboration with the creators of The Lost Hope, an immersive survival adventure game set in a post-apocalyptic world where every decision matters.",
+        "specs": [("Genre", "Survival Adventure"), ("Platform", "PC & Console"), ("Type", "Joint Collaboration")],
+        "features": ["Open-world exploration", "Survival mechanics", "Story-driven campaign", "Dynamic weather system"],
+    },
+    {
+        "slug": "the-last-survival",
+        "name": "The Last Survival",
+        "set": "Gaming",
+        "category": "Video Games",
+        "tagline": "Battle royale survival — joint collaboration",
+        "description": "A joint collaboration with the creators of The Last Survival, a battle royale game where players fight to be the last one standing in a shrinking arena.",
+        "specs": [("Genre", "Battle Royale"), ("Platform", "Mobile & PC"), ("Type", "Joint Collaboration")],
+        "features": ["Battle royale gameplay", "Shrinking arena mechanic", "Squad & solo modes", "Ranked competitive play"],
+    },
+    {
+        "slug": "cybaltec-original-games",
+        "name": "Cybaltec Original Games",
+        "set": "Gaming",
+        "category": "Video Games",
+        "tagline": "Original game creation by Cybaltec",
+        "description": "Original games created in-house by Cybaltec's game development team, combining innovative gameplay with cutting-edge technology.",
+        "specs": [("Genre", "Various"), ("Platform", "Multi-platform"), ("Type", "Original Creation")],
+        "features": ["In-house development", "Innovative gameplay", "Cross-platform titles", "Custom engine technology"],
+    },
 ]
 
 # The hub groups products into sets; each set is shown as one card with a
 # "Read more" popup. Order here controls the order on the page.
-PRODUCT_SETS = ["Vulcan Series", "Eagle Series", "Black Hawk", "Robotics", "Ghanaian Crafts & Goods", "Apprhyno Services"]
+PRODUCT_SETS = ["Vulcan Series", "Eagle Series", "Black Hawk", "Robotics", "Gaming", "Ghanaian Crafts & Goods", "Apprhyno Services"]
 
 
 def _product_sets():
