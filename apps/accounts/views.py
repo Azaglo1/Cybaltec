@@ -49,27 +49,11 @@ class StaffPasswordChangeView(auth_views.PasswordChangeView):
 
 
 class StaffLogoutView(auth_views.LogoutView):
-    """Logout that closes the staff session and emails an activity digest."""
+    """Logout that redirects to the login page."""
 
     next_page = "/login/"
 
     def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            try:
-                now = timezone.localtime()
-                attendance = Attendance.objects.filter(
-                    employee=request.user, date=now.date()
-                ).first()
-                if attendance is not None and attendance.check_in is not None:
-                    attendance.check_out = now.time()
-                    if now.time() < time(17, 0):
-                        attendance.status = "half_day"
-                    elif attendance.status == "half_day":
-                        attendance.status = "late" if attendance.is_late else "present"
-                    attendance.save(update_fields=["check_out", "status"])
-                close_session_and_notify(request)
-            except Exception:
-                pass
         logout(request)
         return redirect("/login/")
 
