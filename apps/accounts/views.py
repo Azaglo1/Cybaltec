@@ -49,6 +49,8 @@ class StaffPasswordChangeView(auth_views.PasswordChangeView):
 class StaffLogoutView(auth_views.LogoutView):
     """Logout that closes the staff session and emails an activity digest."""
 
+    next_page = "/login/"
+
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             try:
