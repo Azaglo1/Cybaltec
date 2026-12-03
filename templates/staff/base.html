@@ -20,7 +20,7 @@
     <div class="staff-topbar__inner">
       <a class="staff-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" aria-label="Cybaltec staff portal home">
         <span class="staff-brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 9.2 17 19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <img src="{% static 'images/favicon.png' %}" alt="" width="28" height="28" />
         </span>
         <span class="staff-brand__text"><strong>Cybaltec</strong><small>STAFF PORTAL</small></span>
       </a>
