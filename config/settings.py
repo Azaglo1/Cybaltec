@@ -26,6 +26,13 @@ DEBUG = os.environ.get("CYB_DEBUG", "1") == "1"
 ALLOWED_HOSTS = os.environ.get(
     "CYB_ALLOWED_HOSTS", "localhost,127.0.0.1,staff.localhost,portal.localhost,internal.localhost"
 ).split(",")
+CSRF_TRUSTED_ORIGINS = [
+    f"https://{host.strip()}"
+    for host in os.environ.get(
+        "CYB_ALLOWED_HOSTS", "localhost,127.0.0.1,staff.localhost,portal.localhost,internal.localhost"
+    ).split(",")
+    if host.strip()
+]
 CYB_STAFF_PORTAL_URL = os.environ.get(
     "CYB_STAFF_PORTAL_URL",
     "http://staff.localhost:8000" if DEBUG else "https://staff.cybaltec.com",
