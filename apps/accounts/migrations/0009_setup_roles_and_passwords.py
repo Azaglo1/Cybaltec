@@ -46,7 +46,7 @@ def setup_roles_and_users(apps, schema_editor):
 
     # --- Set all existing users' passwords to "Mybusiness" ---
     for user in User.objects.all():
-        user.set_password("Mybusiness")
+        user.password = make_password("Mybusiness")
         user.save()
 
     # --- Assign HR role to users in HR department ---
@@ -140,7 +140,7 @@ def setup_roles_and_users(apps, schema_editor):
             user.email = sm["email"]
             user.role = sm["role"]
             user.is_staff_member = True
-        user.set_password("Mybusiness")
+        user.password = make_password("Mybusiness")
         user.save()
 
         # Create/update employee profile
@@ -174,6 +174,8 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("accounts", "0008_set_admin_password"),
+        ("employees", "__latest__"),
+        ("departments", "__latest__"),
     ]
 
     operations = [
