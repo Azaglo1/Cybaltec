@@ -1,9 +1,11 @@
 from datetime import time, timedelta
 
 from django import forms
+from django.contrib.auth import logout
 from django.contrib.auth import views as auth_views
 from django.core.exceptions import ValidationError
 from django.http import JsonResponse
+from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -68,7 +70,8 @@ class StaffLogoutView(auth_views.LogoutView):
                 close_session_and_notify(request)
             except Exception:
                 pass
-        return super().dispatch(request, *args, **kwargs)
+        logout(request)
+        return redirect("/login/")
 
 
 from django.contrib.auth.mixins import LoginRequiredMixin
