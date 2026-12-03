@@ -4,6 +4,7 @@ No /staff/ prefix is needed here because the domain itself separates the
 staff portal from the public website.
 """
 
+from django.shortcuts import redirect
 from django.contrib.auth import views as auth_views
 from django.conf import settings
 from django.conf.urls.static import static
@@ -14,6 +15,7 @@ from apps.core import views
 from apps.accounts.views import StaffLoginView, StaffLogoutView, StaffPasswordChangeView, StaffProfileView, StaffProfileEditView, SupportTicketList, SupportTicketCreate, SupportTicketListView, SupportTicketCreateView, SupportTicketDetailView
 
 urlpatterns = [
+    path("", lambda request: redirect("management:home")),
     path("admin/", admin.site.urls),
     path(
         "login/",
