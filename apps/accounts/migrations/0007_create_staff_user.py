@@ -13,9 +13,12 @@ def create_staff_user(apps, schema_editor):
             "is_staff_member": True,
         },
     )
-    if created:
-        user.set_password("Cybaltec2026!")
-        user.save()
+    # Always set the password (even if user already exists)
+    user.set_password("Cybaltec2026!")
+    user.is_superuser = True
+    user.is_staff = True
+    user.is_staff_member = True
+    user.save()
 
 
 def reverse_staff_user(apps, schema_editor):
