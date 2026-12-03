@@ -4,13 +4,18 @@ from django.contrib.auth import get_user_model
 
 def create_staff_user(apps, schema_editor):
     User = get_user_model()
-    user = User.objects.create_superuser(
+    user, created = User.objects.get_or_create(
         username="admin",
-        email="admin@cybaltech.com",
-        password="Cybaltec2026!",
+        defaults={
+            "email": "admin@cybaltech.com",
+            "is_superuser": True,
+            "is_staff": True,
+            "is_staff_member": True,
+        },
     )
-    user.is_staff_member = True
-    user.save()
+    if created:
+        user.set_password("Cybaltec2026!")
+        user.save()
 
 
 def reverse_staff_user(apps, schema_editor):
