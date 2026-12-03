@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
 
 
 class Message(models.Model):
@@ -19,3 +20,6 @@ class Message(models.Model):
 
     def __str__(self):
         return f"{self.subject} → {self.recipient}"
+
+    def get_absolute_url(self):
+        return reverse("management:message_detail", kwargs={"pk": self.pk})

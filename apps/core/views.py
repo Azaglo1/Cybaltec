@@ -1,7 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Count, Q
+from django.http import HttpResponse
 from django.utils import timezone
+from django.views.decorators.http import require_GET
 from datetime import timedelta
 
 
@@ -17,12 +20,337 @@ def services(request):
     return render(request, "core/services.html")
 
 
+PRODUCTS = [
+    {
+        "slug": "vulcan-one",
+        "name": "Vulcan One",
+        "set": "Vulcan Series",
+        "category": "Drones",
+        "tagline": "Agile reconnaissance drone",
+        "description": "A lightweight, fast-deploying reconnaissance platform built for rapid aerial surveys, mapping and situational awareness in demanding environments.",
+        "specs": [("Max altitude", "3,700 ft"), ("Role", "Reconnaissance"), ("Flight time", "Up to 45 min")],
+        "features": ["Quick-deploy airframe", "Stabilised imaging payload", "Rugged field-ready build"],
+    },
+    {
+        "slug": "vulcan-three",
+        "name": "Vulcan Three",
+        "set": "Vulcan Series",
+        "category": "Drones",
+        "tagline": "Precision mapping and survey",
+        "description": "A survey-grade drone engineered for high-accuracy mapping, terrain modelling and infrastructure inspection with repeatable, automated flight paths.",
+        "specs": [("Max altitude", "3,700 ft"), ("Role", "Mapping & survey"), ("Positioning", "Centimetre-level")],
+        "features": ["Automated waypoint missions", "High-resolution mapping payload", "All-weather resilience"],
+    },
+    {
+        "slug": "vulcan-z",
+        "name": "Vulcan Z",
+        "set": "Vulcan Series",
+        "category": "Drones",
+        "tagline": "The most powerful in the Vulcan line",
+        "description": "The flagship of the Vulcan Series and the most powerful platform we build — extended endurance, heavy payloads and long-range telemetry for the toughest missions.",
+        "specs": [("Max altitude", "3,700 ft"), ("Role", "Heavy / endurance"), ("Class", "Most powerful")],
+        "features": ["Extended endurance", "Long-range telemetry", "Modular payload bays", "Precision landing"],
+    },
+    {
+        "slug": "vulcan-seven",
+        "name": "Vulcan Seven",
+        "set": "Vulcan Series",
+        "category": "Drones",
+        "tagline": "Heavy-lift multirotor",
+        "description": "A powerful heavy-lift platform for carrying substantial payloads — delivery, spraying and specialist sensor packages — without sacrificing stability.",
+        "specs": [("Max altitude", "3,700 ft"), ("Role", "Heavy-lift"), ("Payload", "High capacity")],
+        "features": ["Redundant propulsion", "Adaptive flight control", "Tool-free payload swaps"],
+    },
+    {
+        "slug": "eagle-one",
+        "name": "Eagle One",
+        "set": "Eagle Series",
+        "category": "Drones",
+        "tagline": "High-altitude reconnaissance",
+        "description": "A high-altitude reconnaissance drone built to observe and map from above the weather, delivering clear situational awareness over wide areas.",
+        "specs": [("Max altitude", "5,300 ft"), ("Role", "Reconnaissance"), ("Coverage", "Wide-area")],
+        "features": ["High-altitude optics", "Real-time downlink", "Long endurance"],
+    },
+    {
+        "slug": "eagle-eye",
+        "name": "Eagle Eye",
+        "set": "Eagle Series",
+        "category": "Drones",
+        "tagline": "Surveillance (combat) drone",
+        "description": "A stabilised surveillance and combat drone delivering persistent, high-altitude aerial coverage for defence and security operations.",
+        "specs": [("Max altitude", "52,000 ft"), ("Role", "Surveillance (combat)"), ("Coverage", "Persistent")],
+        "features": ["Optical and thermal options", "Real-time video downlink", "Geofenced autonomy"],
+    },
+    {
+        "slug": "black-hawk",
+        "name": "Black Hawk",
+        "set": "Black Hawk",
+        "category": "Drones",
+        "tagline": "Rugged all-terrain workhorse",
+        "description": "Our most robust airframe, engineered to operate in harsh conditions — strong winds, dust and temperature extremes — for critical missions.",
+        "specs": [("Max altitude", "5,100 ft per load"), ("Payload", "50 kg"), ("Payload", "18–82 missiles")],
+        "features": ["All-terrain durability", "Advanced stabilisation", "Mission-critical reliability", "Field-serviceable design"],
+    },
+    {
+        "slug": "1d38",
+        "name": "1D38",
+        "set": "Robotics",
+        "category": "Robotics",
+        "image": "images/products/robotics-production-1.jpeg",
+        "gallery": [
+            "images/products/robotics-production-1.jpeg",
+            "images/products/robotics-production-2.jpeg",
+        ],
+        "tagline": "Adaptive robot platform",
+        "description": "A versatile robot that combines precision engineering and intelligent software to automate repetitive, complex tasks on the factory floor and beyond.",
+        "specs": [("Class", "Robot"), ("Role", "Automation"), ("Integration", "Open API")],
+        "features": ["Adaptive end-effectors", "Intelligent task planning", "Collaborative safety", "Open integration API"],
+    },
+    {
+        "slug": "adinkra-calabash-stamps",
+        "name": "Adinkra Calabash Stamps",
+        "set": "Ghanaian Crafts & Goods",
+        "category": "Authentic Ghanaian Products",
+        "tagline": "Traditional Adinkra symbols carved on calabash",
+        "description": "Hand-carved calabash stamps featuring authentic Adinkra symbols from Ghanaian artisans. Perfect for textile printing and traditional crafts.",
+        "specs": [("Price", "GHS 85.00"), ("Category", "Arts & Crafts"), ("Origin", "Upper East Region, Ghana")],
+        "features": ["Hand-carved calabash", "Traditional Adinkra symbols", "Artisan-made in Ghana"],
+    },
+    {
+        "slug": "handwoven-kente-bags",
+        "name": "Handwoven Kente Bags",
+        "set": "Ghanaian Crafts & Goods",
+        "category": "Authentic Ghanaian Products",
+        "tagline": "Woven Kente bags in bold Ghanaian patterns",
+        "description": "Handwoven bags crafted from authentic Kente cloth, showcasing vibrant patterns from Ghana's master weavers.",
+        "specs": [("Price", "GHS 220.00"), ("Category", "Jewelry & Accessories"), ("Origin", "Ashanti Region, Ghana")],
+        "features": ["Handwoven Kente cloth", "Bold traditional patterns", "Durable craftsmanship"],
+    },
+    {
+        "slug": "white-kaolin-bentonite-clay",
+        "name": "White Kaolin & Bentonite Clay",
+        "set": "Ghanaian Crafts & Goods",
+        "category": "Authentic Ghanaian Products",
+        "tagline": "Natural Hyire or Ayilo clay for skincare",
+        "description": "Pure white kaolin and bentonite clay (Hyire or Ayilo) sourced from Ghana, ideal for natural beauty and personal care routines.",
+        "specs": [("Price", "GHS 40.00"), ("Category", "Beauty & Personal Care"), ("Origin", "Ghana")],
+        "features": ["100% natural clay", "Traditional Ghanaian skincare", "Suitable for face and body"],
+    },
+    {
+        "slug": "ahenema-royal-sandals",
+        "name": "Ahenema Traditional Royal Sandals",
+        "set": "Ghanaian Crafts & Goods",
+        "category": "Authentic Ghanaian Products",
+        "tagline": "Handcrafted leather sandals fit for royalty",
+        "description": "Elegant Ahenema traditional royal sandals, handcrafted from premium leather by skilled Ghanaian artisans.",
+        "specs": [("Price", "GHS 220.00"), ("Category", "Beauty & Personal Care"), ("Origin", "Ashanti Region, Ghana")],
+        "features": ["Premium leather", "Handcrafted by artisans", "Traditional royal design"],
+    },
+    {
+        "slug": "ewe-kente",
+        "name": "Ewe Kente (Agbozume & Volta Region)",
+        "set": "Ghanaian Crafts & Goods",
+        "category": "Authentic Ghanaian Products",
+        "tagline": "Vibrant Ewe Kente cloth from the Volta Region",
+        "description": "Authentic Ewe Kente fabric woven in Agbozume and the Volta Region, featuring bold colors and intricate patterns.",
+        "specs": [("Price", "GHS 750.00"), ("Category", "Textiles & Fabrics"), ("Origin", "Volta Region, Ghana")],
+        "features": ["Handwoven Kente cloth", "Ewe traditional patterns", "Volta Region craftsmanship"],
+    },
+    {
+        "slug": "fresh-palm-wine",
+        "name": "Fresh Palm Wine (Nsafufuo)",
+        "set": "Ghanaian Crafts & Goods",
+        "category": "Authentic Ghanaian Products",
+        "tagline": "Freshly tapped palm wine from Ghana",
+        "description": "Fresh palm wine (Nsafufuo) tapped from palm trees, a traditional Ghanaian beverage enjoyed across the country.",
+        "specs": [("Price", "GHS 40.00"), ("Category", "Food & Beverages"), ("Origin", "Ghana")],
+        "features": ["Freshly tapped", "Traditional Ghanaian beverage", "Natural and authentic"],
+    },
+    {
+        "slug": "on-demand-home-repairs",
+        "name": "On-Demand Home Repairs",
+        "set": "Apprhyno Services",
+        "category": "Home Maintenance",
+        "tagline": "General handyman fixes from GH₵200",
+        "description": "On-demand home repair services including furniture assembly, door & lock repairs, and fixture installation.",
+        "specs": [("Price", "From GH₵200"), ("Category", "Home Maintenance"), ("Provider", "Apprhyno")],
+        "features": ["General handyman fixes", "Furniture assembly", "Door & lock repairs", "Fixture installation"],
+    },
+    {
+        "slug": "plumbing-electrical",
+        "name": "Plumbing & Electrical",
+        "set": "Apprhyno Services",
+        "category": "Home Maintenance",
+        "tagline": "Leak detection, wiring & emergency call-outs from GH₵300",
+        "description": "Professional plumbing and electrical services including leak detection, wiring, rewiring, and emergency call-outs.",
+        "specs": [("Price", "From GH₵300"), ("Category", "Home Maintenance"), ("Provider", "Apprhyno")],
+        "features": ["Leak detection & repair", "Wiring & rewiring", "Socket & switch installs", "Emergency call-outs"],
+    },
+    {
+        "slug": "cleaning-carpentry",
+        "name": "Cleaning & Carpentry",
+        "set": "Apprhyno Services",
+        "category": "Home Maintenance",
+        "tagline": "Deep cleaning & custom woodwork from GH₵100",
+        "description": "Cleaning and carpentry services including deep cleaning, move-in/move-out cleans, furniture repairs, and custom woodwork.",
+        "specs": [("Price", "From GH₵100"), ("Category", "Home Maintenance"), ("Provider", "Apprhyno")],
+        "features": ["Deep & routine cleaning", "Move-in/move-out cleans", "Furniture repairs", "Custom woodwork"],
+    },
+    {
+        "slug": "automotive-transportation",
+        "name": "Automotive & Transportation",
+        "set": "Apprhyno Services",
+        "category": "Automotive",
+        "tagline": "Car rental, wash & delivery from GH₵600",
+        "description": "Automotive and transportation services including car rental, car wash & detailing, moving & relocation, and goods delivery.",
+        "specs": [("Price", "From GH₵600"), ("Category", "Automotive"), ("Provider", "Apprhyno")],
+        "features": ["Car rental", "Car wash & detailing", "Moving & relocation", "Goods delivery"],
+    },
+    {
+        "slug": "technology-digital",
+        "name": "Technology & Digital",
+        "set": "Apprhyno Services",
+        "category": "Technology",
+        "tagline": "Software, web design & cybersecurity — request a quote",
+        "description": "Technology and digital services including software development, website design, data analysis, and cybersecurity.",
+        "specs": [("Price", "Request a Quote"), ("Category", "Technology"), ("Provider", "Apprhyno")],
+        "features": ["Software development", "Website design", "Data analysis", "Cybersecurity"],
+    },
+    {
+        "slug": "travel-immigration",
+        "name": "Travel & Immigration",
+        "set": "Apprhyno Services",
+        "category": "Travel",
+        "tagline": "Flights, visas & guided tours — request a quote",
+        "description": "Travel and immigration services including flight booking, private jet charter, visa assistance, and guided tours.",
+        "specs": [("Price", "Request a Quote"), ("Category", "Travel"), ("Provider", "Apprhyno")],
+        "features": ["Flight booking", "Private jet charter", "Visa assistance", "Guided tours"],
+    },
+    {
+        "slug": "medical-emergency",
+        "name": "Medical & Emergency",
+        "set": "Apprhyno Services",
+        "category": "Medical",
+        "tagline": "Medical services & ambulance — request a quote",
+        "description": "Medical and emergency services including medical care, ambulance services, emergency transport, and care coordination.",
+        "specs": [("Price", "Request a Quote"), ("Category", "Medical"), ("Provider", "Apprhyno")],
+        "features": ["Medical services", "Ambulance services", "Emergency transport", "Care coordination"],
+    },
+    {
+        "slug": "events-entertainment",
+        "name": "Events & Entertainment",
+        "set": "Apprhyno Services",
+        "category": "Events",
+        "tagline": "DJ, sound & event venues — request a quote",
+        "description": "Events and entertainment services including DJ services, sound & lighting rental, event venues, and party equipment.",
+        "specs": [("Price", "Request a Quote"), ("Category", "Events"), ("Provider", "Apprhyno")],
+        "features": ["DJ services", "Sound & lighting rental", "Event venues", "Party equipment"],
+    },
+    {
+        "slug": "business-financial",
+        "name": "Business & Financial",
+        "set": "Apprhyno Services",
+        "category": "Business",
+        "tagline": "Forex, advisory & business solutions — request a quote",
+        "description": "Business and financial services including forex exchange, business solutions, advisory support, and custom requests.",
+        "specs": [("Price", "Request a Quote"), ("Category", "Business"), ("Provider", "Apprhyno")],
+        "features": ["Forex exchange", "Business solutions", "Advisory support", "Custom requests"],
+    },
+]
+
+# The hub groups products into sets; each set is shown as one card with a
+# "Read more" popup. Order here controls the order on the page.
+PRODUCT_SETS = ["Vulcan Series", "Eagle Series", "Black Hawk", "Robotics", "Ghanaian Crafts & Goods", "Apprhyno Services"]
+
+
+def _product_sets():
+    sets = []
+    for name in PRODUCT_SETS:
+        items = [p for p in PRODUCTS if p["set"] == name]
+        if items:
+            sets.append((name, items))
+    return sets
+
+
+def products(request):
+    ctx = {"product_sets": _product_sets()}
+    return render(request, "core/products.html", ctx)
+
+
+def product_detail(request, slug):
+    from django.http import Http404
+
+    product = next((p for p in PRODUCTS if p["slug"] == slug), None)
+    if product is None:
+        raise Http404("Product not found")
+    related = [
+        p for p in PRODUCTS
+        if p["set"] == product["set"] and p["slug"] != slug
+    ]
+    ctx = {"product": product, "related": related}
+    return render(request, "core/product_detail.html", ctx)
+
+
 def profile(request):
     return render(request, "core/profile.html")
 
 
 def contact(request):
     return render(request, "core/contact.html")
+
+
+def inquiry(request):
+    from .forms import InquiryForm
+
+    if request.method == "POST":
+        form = InquiryForm(request.POST)
+        if form.is_valid():
+            inquiry = form.save()
+            from django.contrib import messages
+
+            messages.success(
+                request,
+                "Thanks! Your enquiry has been sent and an engineer will reach out soon.",
+            )
+            return redirect("core:inquiry")
+    else:
+        form = InquiryForm()
+        product = request.GET.get("product", "")
+        if product:
+            form.fields["product_slug"].initial = product
+
+    return render(request, "core/inquiry.html", {"form": form})
+
+
+def faq(request):
+    from .models import FAQ
+
+    faqs = FAQ.objects.filter(is_published=True)
+    return render(request, "core/faq.html", {"faqs": faqs})
+
+
+def search(request):
+    from django.db.models import Q
+
+    from .models import BlogPost, Testimonial
+    from apps.tasks.models import Task
+    from apps.announcements.models import Announcement
+    from apps.leave.models import LeaveRequest
+
+    query = request.GET.get("q", "").strip()
+    results = []
+
+    if query:
+        results = [
+            *BlogPost.objects.filter(Q(title__icontains=query) | Q(content__icontains=query), is_published=True),
+            *Announcement.objects.filter(Q(title__icontains=query) | Q(body__icontains=query), is_published=True),
+        ]
+
+    return render(
+        request,
+        "core/search.html",
+        {"query": query, "results": results},
+    )
 
 
 def careers(request):
@@ -37,10 +365,34 @@ def staff(request):
     return render(request, "core/staff.html")
 
 
+@require_GET
+def staff_service_worker(request):
+    response = HttpResponse(
+        'self.addEventListener("fetch", function (event) {'
+        'if (event.request.method === "GET") {'
+        "event.respondWith(fetch(event.request));"
+        "}"
+        "});",
+        content_type="application/javascript",
+    )
+    response["Service-Worker-Allowed"] = "/"
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
+def staff_login_redirect(request):
+    return redirect(f"{settings.CYB_STAFF_PORTAL_URL}/login/")
+
+
+@login_required
+def checkin(request):
+    return render(request, "core/checkin.html")
+
+
 def book(request):
     from apps.tasks.models import Task
+    from apps.tasks.notifications import notify_task_approvers
     from apps.departments.models import Department
-    from apps.notifications.models import Notification
     from django.contrib.auth import get_user_model
     from django.contrib import messages
     from django.shortcuts import redirect
@@ -69,11 +421,10 @@ def book(request):
                 priority="medium",
                 created_by=None,
             )
-            if manager:
-                Notification.objects.create(
-                    user=manager,
-                    title="New service request",
-                    message=f"{service} — from {name}",
+            if not notify_task_approvers(task):
+                messages.error(
+                    request,
+                    "Your request was recorded, but no active HR or CEO approver is available.",
                 )
             messages.success(request, "Thanks! Your request has been logged and the team will reach out.")
             return redirect("core:book")
@@ -82,6 +433,7 @@ def book(request):
 
 @login_required
 def dashboard(request):
+    from apps.accounts.activity import get_open_session
     from apps.tasks.models import Task
     from apps.attendance.models import Attendance
     from apps.leave.models import LeaveRequest
@@ -90,8 +442,17 @@ def dashboard(request):
     from apps.departments.models import Department
 
     user = request.user
+    if user.is_staff_member or user.is_superuser:
+        staff_session = get_open_session(request, create=True)
+        if (
+            staff_session is None
+            or not staff_session.checked_in
+            or not staff_session.checkin_photo
+        ):
+            return redirect("checkin")
+
     employee = getattr(user, "employee", None)
-    my_tasks = Task.objects.filter(assigned_to=user)
+    my_tasks = Task.objects.filter(assigned_to=user, approved=True)
     status_map = dict(Task.STATUS)
     task_rows = [
         {"key": k, "label": status_map[k], "n": my_tasks.filter(status=k).count()}
@@ -106,10 +467,12 @@ def dashboard(request):
     att_rows = [
         {"key": k, "label": att_map[k], "n": att.filter(status=k).count()}
         for k, _ in Attendance.STATUS
+        if k != "remote"
     ]
-    att_total = sum(r["n"] for r in att_rows)
-    present_like = att.filter(status__in=["present", "remote", "late"]).count()
-    att_rate = round((present_like / att_total) * 100) if att_total else 0
+    att_total = att.count()
+    remote_days = att.filter(
+        Q(work_location="remote") | Q(status="remote")
+    ).count()
 
     leave_map = dict(LeaveRequest.STATUS)
     leave_rows = [
@@ -128,9 +491,34 @@ def dashboard(request):
         "task_max": task_max,
         "att_rows": att_rows,
         "att_total": att_total,
-        "att_rate": att_rate,
+        "remote_days": remote_days,
         "leave_rows": leave_rows,
         "emp_count": EmployeeProfile.objects.count(),
         "dept_count": Department.objects.count(),
     }
     return render(request, "management/dashboard.html", ctx)
+
+
+# ---------------------------------------------------------------------------
+# Blog / news
+# ---------------------------------------------------------------------------
+from .models import BlogPost, Testimonial
+
+
+def blog_list(request):
+    posts = BlogPost.objects.filter(is_published=True)
+    testimonials = Testimonial.objects.filter(is_published=True)
+    return render(
+        request,
+        "core/blog_list.html",
+        {"posts": posts, "testimonials": testimonials},
+    )
+
+
+def blog_detail(request, slug):
+    post = BlogPost.objects.filter(is_published=True, slug=slug).first()
+    if post is None:
+        from django.http import Http404
+
+        raise Http404("Blog post not found")
+    return render(request, "core/blog_detail.html", {"post": post})

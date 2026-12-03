@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Products &amp; Solutions :: Cybaltec{% endblock %}
+
+{% block content %}
+<style>
+  .prod-set { position: relative; }
+  .prod-set__image,
+  .prod-set__gallery { width: 100%; aspect-ratio: 16 / 9; margin-bottom: 18px; overflow: hidden; border-radius: 14px; background: var(--ink-900); }
+  .prod-set__image img { width: 100%; height: 100%; object-fit: cover; }
+  .prod-set__gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+  .prod-set__gallery img { width: 100%; height: 100%; min-width: 0; object-fit: cover; }
+  .prod-set__specs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .prod-set__specs .tag { font-size: .72rem; }
+  .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(2,10,16,.72); z-index: 120; }
+  .modal.is-open { display: flex; }
+  .modal__box { width: min(760px, 100%); max-height: 86vh; overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .modal__close { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--text-soft); }
+  .modal__close:hover { background: var(--paper-2); color: var(--text); }
+  .modal__item { padding: 16px 0; border-top: 1px solid var(--line); }
+  .modal__item:first-of-type { border-top: none; padding-top: 6px; }
+  .modal__item h4 { font-family: var(--font-head); font-size: 1.05rem; }
+  .modal__specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 10px; }
+  .modal__spec { background: var(--paper-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .modal__spec b { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-soft); }
+  .modal__spec span { font-family: var(--font-head); font-weight: 700; }
+  .modal__image { width: 100%; max-height: 260px; margin: 12px 0; border-radius: 12px; object-fit: cover; background: var(--ink-900); }
+</style>
+
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Products &amp; Solutions</div>
+    <span class="eyebrow">Built by Cybaltec</span>
+    <h1>Platforms engineered for the <span class="accent">real world.</span></h1>
+    <p>Explore our drone families and robotics. Open any set with <b>Read more</b> for full specifications, then enquire to talk to an engineer.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--2">
+      {% for name, items in product_sets %}
+      <article class="card prod-set reveal" data-delay="{{ forloop.counter }}">
+        {% if items.0.gallery %}
+        <div class="prod-set__gallery">
+          {% for image in items.0.gallery %}<img src="{% static image %}" alt="{{ name }} showcase {{ forloop.counter }}" loading="lazy" />{% endfor %}
+        </div>
+        {% elif items.0.image %}
+        <div class="prod-set__image"><img src="{% static items.0.image %}" alt="{{ name }} showcase" loading="lazy" /></div>
+        {% else %}
+        <div class="prod-set__image"><div class="card__icon" aria-hidden="true" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-soft);font-size:3rem;"><svg viewBox="0 0 24 24" fill="none"><path d="M12 12l6-6M12 12l-6-6M12 12v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="6" r="1.6" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="1.6" stroke="currentColor" stroke-width="1.8"/></svg></div><div style="padding-top:4px;text-align:center;font-size:.75rem;color:var(--text-soft)">No image available</div></div>
+        {% endif %}
+        <span class="tag">{{ items.0.category }}</span>
+        <h3 style="margin-top:8px">{{ name }}</h3>
+        <p style="margin-top:6px">{{ items.0.description|truncatewords:20 }}</p>
+        <div class="prod-set__specs">
+          {% for product in items %}<span class="tag">{{ product.name }}</span>{% endfor %}
+        </div>
+        <div class="hero__actions" style="margin-top:16px;gap:10px">
+          <button type="button" class="btn btn--primary btn--sm" data-modal-open="set-{{ forloop.counter }}">Read more</button>
+          {% if name == "Ghanaian Crafts & Goods" %}
+          <a href="https://export-ghana-151f.onrender.com/" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer">Enquire</a>
+          {% elif name == "Apprhyno Services" %}
+          <a href="https://apprhyno-com.onrender.com/" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer">Enquire</a>
+          {% else %}
+          <a href="{% url 'core:contact' %}" class="btn btn--ghost btn--sm">Enquire</a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% for name, items in product_sets %}
+<div class="modal" id="set-{{ forloop.counter }}" role="dialog" aria-modal="true" aria-label="{{ name }}">
+  <div class="modal__box">
+    <div class="modal__head">
+      <div>
+        <span class="eyebrow">{{ items.0.category }}</span>
+        <h2 class="section-title" style="font-size:1.5rem">{{ name }}</h2>
+      </div>
+      <button type="button" class="modal__close" data-modal-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    {% for product in items %}
+    <div class="modal__item">
+      {% if product.gallery %}
+      <div class="prod-set__gallery">
+        {% for image in product.gallery %}<img src="{% static image %}" alt="{{ product.name }} showcase {{ forloop.counter }}" loading="lazy" />{% endfor %}
+      </div>
+      {% elif product.image %}
+      <img class="modal__image" src="{% static product.image %}" alt="{{ product.name }} illustrative image" loading="lazy" />
+      {% else %}
+      <div class="card__icon" aria-hidden="true" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-soft);font-size:3rem;"><svg viewBox="0 0 24 24" fill="none"><path d="M12 12l6-6M12 12l-6-6M12 12v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="6" r="1.6" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="1.6" stroke="currentColor" stroke-width="1.8"/></svg></div><div style="padding-top:4px;text-align:center;font-size:.75rem;color:var(--text-soft)">No image available</div>
+      {% endif %}
+      <div class="modal__head">
+        <div>
+          <h4>{{ product.name }}</h4>
+          <p style="font-family:var(--font-head);color:var(--a2-deep);font-size:.85rem">{{ product.tagline }}</p>
+        </div>
+        <a href="{% url 'core:product_detail' product.slug %}" class="btn btn--ghost btn--sm">Full page</a>
+      </div>
+      <p style="margin-top:8px">{{ product.description }}</p>
+      <div class="modal__specs">
+        {% for label, value in product.specs %}
+        <div class="modal__spec"><b>{{ label }}</b><span>{{ value }}</span></div>
+        {% endfor %}
+      </div>
+      {% if name == "Ghanaian Crafts & Goods" %}
+      <a href="https://export-ghana-151f.onrender.com/" class="card__link" target="_blank" rel="noopener noreferrer" style="margin-top:12px">Enquire about {{ product.name }} <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      {% elif name == "Apprhyno Services" %}
+      <a href="https://apprhyno-com.onrender.com/" class="card__link" target="_blank" rel="noopener noreferrer" style="margin-top:12px">Enquire about {{ product.name }} <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      {% else %}
+      <a href="{% url 'core:contact' %}?product={{ product.slug }}" class="card__link" style="margin-top:12px">Enquire about {{ product.name }} <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+<section class="section section--dark">
+  <div class="container center reveal">
+    <span class="eyebrow">Talk to an engineer</span>
+    <h2 class="section-title">Find the right platform.</h2>
+    <p class="section-lead">Tell us your mission and we'll recommend the right Cybaltec platform.</p>
+    <div class="hero__actions" style="justify-content:center">
+      <a href="{% url 'core:contact' %}" class="btn btn--primary btn--lg">Make an enquiry
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="{% url 'core:book' %}" class="btn btn--ghost btn--lg">Book a Consultation</a>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  function openModal(id) {
+    var m = document.getElementById(id);
+    if (m) { m.classList.add('is-open'); document.body.style.overflow = 'hidden'; }
+  }
+  function closeModal(m) {
+    if (m) { m.classList.remove('is-open'); document.body.style.overflow = ''; }
+  }
+  document.querySelectorAll('[data-modal-open]').forEach(function (btn) {
+    btn.addEventListener('click', function () { openModal(btn.dataset.modalOpen); });
+  });
+  document.querySelectorAll('.modal').forEach(function (m) {
+    m.addEventListener('click', function (e) { if (e.target === m) closeModal(m); });
+    m.querySelectorAll('[data-modal-close]').forEach(function (b) {
+      b.addEventListener('click', function () { closeModal(m); });
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal.is-open').forEach(closeModal);
+    }
+  });
+})();
+</script>
+{% endblock %}

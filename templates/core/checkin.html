@@ -1,0 +1,152 @@
+{% extends "staff/base.html" %}
+{% block title %}Check-in :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb">Staff Portal<span>/</span>Check-in</div>
+    <span class="eyebrow">Staff Portal</span>
+    <h1>Check in to <span class="accent">start your day.</span></h1>
+    <p>Complete your check-in before entering the dashboard. Your in-app activity is logged during this session and a summary is emailed to the IT administrator on logout.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="auth-wrap">
+      <div class="auth-card reveal">
+        <h2>Check-in photo</h2>
+        <p style="font-size:.85rem;color:var(--text-soft)">
+          A photo is required to complete check-in. Allow camera access, capture your photo, and confirm that it may be stored with this staff session.
+        </p>
+
+        <div style="display:flex;gap:16px;align-items:flex-start;margin-top:16px;flex-wrap:wrap">
+          <video id="checkin-video" autoplay playsinline muted
+                 style="width:260px;height:195px;border-radius:12px;background:#04121a;object-fit:cover"></video>
+          <canvas id="checkin-canvas" width="260" height="195" style="display:none"></canvas>
+          <div style="display:flex;flex-direction:column;gap:10px;min-width:220px;flex:1">
+            <fieldset>
+              <legend>Where are you working today?</legend>
+              <label class="checkbox"><input type="radio" name="work-location" value="office" /> In the office</label>
+              <label class="checkbox"><input type="radio" name="work-location" value="remote" /> Remote</label>
+            </fieldset>
+            <label class="checkbox"><input type="checkbox" id="checkin-consent" required /> I understand and agree to storing this required check-in photo.</label>
+            <button type="button" class="btn btn--primary btn--block" id="checkin-btn" disabled>Capture &amp; check in</button>
+            <span id="checkin-status" role="status" aria-live="polite" style="font-size:.82rem;color:var(--text-soft)"></span>
+          </div>
+        </div>
+
+        <form id="checkin-form" class="mt-2" style="display:none">{% csrf_token %}</form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var video = document.getElementById('checkin-video');
+  var canvas = document.getElementById('checkin-canvas');
+  var btn = document.getElementById('checkin-btn');
+  var consent = document.getElementById('checkin-consent');
+  var locationOptions = document.querySelectorAll('input[name="work-location"]');
+  var statusEl = document.getElementById('checkin-status');
+  var csrf = document.querySelector('#checkin-form [name=csrfmiddlewaretoken]').value;
+  var dashboardUrl = '{% url "dashboard" %}';
+  var cameraReady = false;
+
+  function setStatus(msg) { if (statusEl) statusEl.textContent = msg; }
+
+  function postCheckin() {
+    var data = new FormData();
+    data.append('consent', 'on');
+    var selectedLocation = document.querySelector('input[name="work-location"]:checked');
+    if (!selectedLocation) {
+      setStatus('Choose whether you are working in the office or remotely.');
+      return;
+    }
+    data.append('work_location', selectedLocation.value);
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    var blob = dataURLtoBlob(canvas.toDataURL('image/jpeg', 0.9));
+    data.append('photo', blob, 'checkin.jpg');
+    btn.disabled = true;
+    setStatus('Checking in…');
+    fetch('{% url "accounts:checkin" %}', {
+      method: 'POST',
+      body: data,
+      headers: { 'X-CSRFToken': csrf }
+    }).then(function (r) {
+      return r.json().then(function (body) {
+        if (!r.ok) { throw new Error(body.error || 'checkin_failed'); }
+        return body;
+      });
+    })
+      .then(function (d) {
+        if (d.ok) { window.location.href = dashboardUrl; }
+        else { throw new Error('checkin_failed'); }
+      })
+      .catch(function (error) {
+        btn.disabled = false;
+        if (error.message === 'photo_required' || error.message === 'invalid_photo') {
+          setStatus('A valid camera photo is required. Please capture it again.');
+        } else if (error.message === 'photo_too_large') {
+          setStatus('The captured photo is too large. Please try again.');
+        } else if (error.message === 'work_location_required') {
+          setStatus('Choose whether you are working in the office or remotely.');
+        } else {
+          setStatus('Check-in failed. Please try again.');
+        }
+      });
+  }
+
+  function dataURLtoBlob(dataurl) {
+    var arr = dataurl.split(',');
+    var mime = arr[0].match(/:(.*?);/)[1];
+    var bstr = atob(arr[1]);
+    var n = bstr.length;
+    var u8 = new Uint8Array(n);
+    while (n--) { u8[n] = bstr.charCodeAt(n); }
+    return new Blob([u8], { type: mime });
+  }
+
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      .then(function (stream) {
+        video.srcObject = stream;
+        video.onloadedmetadata = function () {
+          cameraReady = true;
+          updateButtonState();
+        };
+      })
+      .catch(function () {
+        setStatus('Camera unavailable or permission denied. Allow camera access to check in.');
+      });
+  } else {
+    setStatus('Camera not supported on this device/browser. Use a camera-enabled browser to check in.');
+  }
+
+  consent.addEventListener('change', function () {
+    updateButtonState();
+  });
+
+  function updateButtonState() {
+    var hasLocation = !!document.querySelector('input[name="work-location"]:checked');
+    btn.disabled = !consent.checked || !cameraReady || !hasLocation;
+  }
+
+  Array.prototype.forEach.call(locationOptions, function (option) {
+    option.addEventListener('change', updateButtonState);
+  });
+
+  btn.addEventListener('click', function () {
+    if (!consent.checked) { setStatus('Please confirm the photo notice before checking in.'); return; }
+    if (!document.querySelector('input[name="work-location"]:checked')) {
+      setStatus('Choose whether you are working in the office or remotely.');
+      return;
+    }
+    if (!cameraReady || !video.videoWidth) { setStatus('Camera is not ready yet.'); return; }
+    postCheckin();
+  });
+})();
+</script>
+{% endblock %}

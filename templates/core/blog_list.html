@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}News & Updates :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>News &amp; Updates</div>
+    <span class="eyebrow">Newsroom</span>
+    <h1>Latest <span class="accent">from Cybaltec.</span></h1>
+    <p>Engineering updates, company news, and insights from our teams across Africa, Europe and North America.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if testimonials %}
+    <div class="center reveal mt-4"><span class="eyebrow">Client Stories</span><h2 class="section-title">What our clients say.</h2></div>
+    <div class="grid grid--2 mt-4">
+      {% for t in testimonials %}
+      <figure class="quote reveal" data-delay="{{ forloop.counter }}">
+        <div class="quote__mark" aria-hidden="true">&ldquo;</div>
+        <p>{{ t.quote }}</p>
+        <figcaption class="quote__author"><span class="quote__avatar">{{ t.avatar_initials|default:"?" }}</span><div><b>{{ t.name }}</b><span>{{ t.role }}{% if t.company %}, {{ t.company }}{% endif %}</span></div></figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="center reveal mt-6"><span class="eyebrow">Newsroom</span><h2 class="section-title">Recent updates.</h2></div>
+    <div class="grid grid--3 mt-4">
+      {% for post in posts %}
+      <article class="card reveal" data-delay="{{ forloop.counter }}">
+        {% if post.featured_image %}
+        <img src="{% static post.featured_image.url %}" alt="{{ post.title }}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--ink-900)" />
+        {% else %}
+        <div class="card__icon" aria-hidden="true" style="height:200px;display:grid;place-items:center;background:var(--ink-900);border-radius:12px"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18V3H3zM19 9v2M9 9v2M12 12v2M9 12v2M15 12v2M9 17v2M15 17v2M12 17v2M9 7v2M15 7v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        {% endif %}
+        <div style="padding:16px">
+          <span class="tag" style="font-size:.72rem">{{ post.published_at|date:"M d, Y" }}</span>
+          <h3 style="margin-top:8px">{{ post.title }}</h3>
+          <p style="color:var(--text-soft);font-size:.88rem;margin-top:8px">{{ post.excerpt|default:post.content|truncatewords:25 }}</p>
+          <a href="{% url 'core:blog_detail' post.slug %}" class="card__link" style="margin-top:12px">Read more <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </article>
+      {% empty %}
+      <p style="text-align:center;color:var(--text-soft)">No news articles yet. Check back soon.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

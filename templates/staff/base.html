@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1628" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>{% block title %}Staff Portal :: Cybaltec{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/staff.css' %}" />
+  <link rel="manifest" href="{% static 'staff/manifest.webmanifest' %}" />
+  <link rel="icon" href="{% static 'images/favicon.ico' %}" sizes="any" />
+  <link rel="icon" type="image/png" sizes="256x256" href="{% static 'images/favicon.png' %}" />
+  <link rel="apple-touch-icon" href="{% static 'images/staff-pwa-192.png' %}" />
+</head>
+<body class="staff-portal" data-theme="light">
+  <header class="staff-topbar">
+    <div class="staff-topbar__inner">
+      <a class="staff-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" aria-label="Cybaltec staff portal home">
+        <span class="staff-brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 9.2 17 19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="staff-brand__text"><strong>Cybaltec</strong><small>STAFF PORTAL</small></span>
+      </a>
+      <div class="staff-topbar__right">
+        <button id="install-staff-app" class="btn btn--ghost btn--sm" type="button" hidden>Install app</button>
+        <span class="staff-secure"><span aria-hidden="true"></span>Secure workspace</span>
+        {% if user.is_authenticated %}
+        <div class="staff-account">
+          <span class="staff-account__avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+          <span class="staff-account__meta"><strong>{{ user.get_full_name|default:user.username }}</strong><small>Staff account</small></span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <main class="staff-content">{% block content %}{% endblock %}</main>
+  <footer class="staff-footer">
+    <div class="staff-footer__inner"><span>Cybaltec Staff Portal</span><span>Authorized staff only</span></div>
+  </footer>
+  <script src="{% static 'js/main.js' %}?v=3"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("{% url 'staff_service_worker' %}", { scope: "/" })
+          .catch(function (error) {
+            console.error("Staff portal service worker registration failed.", error);
+          });
+      });
+    }
+
+    (function () {
+      var installButton = document.getElementById("install-staff-app");
+      var installPrompt = null;
+
+      window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.hidden = false;
+      });
+
+      installButton.addEventListener("click", async function () {
+        if (!installPrompt) {
+          return;
+        }
+        await installPrompt.prompt();
+        installPrompt = null;
+        installButton.hidden = true;
+      });
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

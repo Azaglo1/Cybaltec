@@ -1,0 +1,41 @@
+{% extends "management/base.html" %}
+{% load cyb_extras %}
+
+{% block mgmt %}
+<div class="mgmt-head">
+  <h1>Message Detail</h1>
+  <a href="{% url 'management:message_list' %}" class="btn btn--ghost">← Back to messages</a>
+</div>
+
+<div class="card">
+  <h2>{{ message.subject }}</h2>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px">
+    <div class="card__field">
+      <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">From</b>
+      <div style="margin-top:4px">{{ message.sender.get_full_name|default:message.sender.username }} ({{ message.sender.email }})</div>
+    </div>
+    <div class="card__field">
+      <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">To</b>
+      <div style="margin-top:4px">{{ message.recipient.get_full_name|default:message.recipient.username }} ({{ message.recipient.email }})</div>
+    </div>
+    <div class="card__field">
+      <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">Status</b>
+      <div style="margin-top:4px"><span class="badge">{{ message.is_read|yesno:"Read,Unread" }}</span></div>
+    </div>
+    <div class="card__field">
+      <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">Sent at</b>
+      <div style="margin-top:4px">{{ message.sent_at|date:"Y-m-d H:i" }}</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">Message</b>
+    <div style="margin-top:8px;line-height:1.6;white-space:pre-wrap">{{ message.body }}</div>
+  </div>
+
+  <div style="margin-top:24px">
+    <a href="{% url 'management:message_create' %}" class="btn btn--primary btn--sm">Reply</a>
+  </div>
+</div>
+{% endblock %}

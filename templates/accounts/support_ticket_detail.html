@@ -1,0 +1,52 @@
+{% extends "staff/base.html" %}
+{% load static %}
+{% block title %}Ticket {{ ticket.subject }} :: Staff Portal{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb">Staff Portal<span>/</span>IT Support<span>/</span>Ticket {{ ticket.pk }}</div>
+    <span class="eyebrow">IT Support</span>
+    <h1>Ticket #{{ ticket.pk }} <span class="accent">{{ ticket.subject }}</span></h1>
+    <p style="color:var(--text-soft);margin-top:8px">{{ ticket.get_status_display }} · {{ ticket.get_priority_display }} priority</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--2">
+      <div class="card reveal">
+        <h3 style="margin-top:0">Description</h3>
+        <p style="white-space:pre-wrap;line-height:1.6">{{ ticket.description }}</p>
+      </div>
+
+      <div class="card reveal" data-delay="2">
+        <h3 style="margin-top:0">Details</h3>
+        <dl style="display:grid;grid-template-columns:140px 1fr;gap:8px 16px;margin-top:12px">
+          <dt style="color:var(--text-soft);font-size:.82rem">Ticket ID</dt>
+          <dd style="font-family:var(--font-head);font-weight:600">#{{ ticket.pk }}</dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Status</dt>
+          <dd><span class="tag">{{ ticket.get_status_display }}</span></dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Priority</dt>
+          <dd><span class="tag">{{ ticket.get_priority_display }}</span></dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Submitted by</dt>
+          <dd>{{ ticket.user.get_full_name|default:ticket.user.username }}</dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Created</dt>
+          <dd style="font-size:.85rem;color:var(--text-soft)">{{ ticket.created_at|date:"d M Y, H:i" }}</dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Updated</dt>
+          <dd style="font-size:.85rem;color:var(--text-soft)">{{ ticket.updated_at|date:"d M Y, H:i" }}</dd>
+          {% if ticket.resolved_at %}
+          <dt style="color:var(--text-soft);font-size:.82rem">Resolved</dt>
+          <dd style="font-size:.85rem;color:var(--text-soft)">{{ ticket.resolved_at|date:"d M Y, H:i" }}</dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+
+    <div class="hero__actions" style="margin-top:24px;justify-content:flex-start;gap:10px">
+      <a href="{% url 'accounts:support_ticket_list' urlconf='config.staff_urls' %}" class="btn btn--ghost">Back to tickets</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

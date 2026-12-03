@@ -9,7 +9,7 @@
     {% if employee %}
     <div class="emp-strip">
       <span class="badge badge--ok">{{ employee.employee_id }}</span>
-      <span class="emp-strip__dept">{{ employee.department.name|default:"Unassigned" }}</span>
+      <span class="emp-strip__dept">{{ employee.department_display }}</span>
       {% if employee.job_title %}<span class="emp-strip__role">{{ employee.job_title }}</span>{% endif %}
     </div>
     {% endif %}
@@ -20,17 +20,14 @@
   </div>
 </div>
 
-<div class="grid grid--4">
+<div class="grid grid--3">
   <div class="card reveal">
     <div class="kpi"><span class="kpi__num">{{ task_count }}</span><span class="kpi__sub">My tasks</span></div>
   </div>
   <div class="card reveal" data-delay="1">
-    <div class="kpi"><span class="kpi__num">{{ att_rate }}%</span><span class="kpi__sub">Attendance (30d)</span></div>
-  </div>
-  <div class="card reveal" data-delay="2">
     <div class="kpi"><span class="kpi__num">{{ pending_leaves }}</span><span class="kpi__sub">Pending leaves</span></div>
   </div>
-  <div class="card reveal" data-delay="3">
+  <div class="card reveal" data-delay="2">
     <div class="kpi"><span class="kpi__num">{{ unread_notifications }}</span><span class="kpi__sub">Unread alerts</span></div>
   </div>
 </div>
@@ -60,6 +57,7 @@
       </div>
       {% endfor %}
     </div>
+    <p class="mt-2">Remote work days: {{ remote_days }}</p>
     {% else %}
     <p class="mt-2">No attendance marked in the last 30 days.</p>
     {% endif %}

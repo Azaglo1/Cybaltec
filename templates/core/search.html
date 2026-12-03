@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Search :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Search</div>
+    <span class="eyebrow">Search</span>
+    <h1>Search results<span class="accent"> {% if query %}for "{{ query }}"{% endif %}</span></h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <form method="get" action="{% url 'core:search' %}" class="search-form" style="display:flex;gap:8px;margin-bottom:24px;max-width:560px">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search news, announcements..." class="form-input" style="flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-family:var(--font-body);font-size:1rem" />
+      <button type="submit" class="btn btn--primary">Search</button>
+    </form>
+
+    {% if query and not results %}
+    <div class="empty-state">No results found for "{{ query }}".</div>
+    {% elif results %}
+    <div class="grid grid--2 mt-2">
+      {% for result in results %}
+      <article class="card reveal">
+        <span class="tag">{% if result._meta.model_name == 'blogpost' %}News{% else %}Announcement{% endif %}</span>
+        <h3 style="margin-top:8px">{{ result.title }}</h3>
+        <p style="margin-top:6px;color:var(--text-soft)">{{ result.body|truncatewords:30|default:result.content|truncatewords:30 }}</p>
+        <a href="{% if result._meta.model_name == 'blogpost' %}{% url 'core:blog_detail' result.slug %}{% else %}#{% endif %}" class="btn btn--ghost btn--sm">Read more</a>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">Enter a search term above to find news and announcements.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

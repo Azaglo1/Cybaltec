@@ -1,0 +1,46 @@
+{% extends "staff/base.html" %}
+{% load static %}
+{% block title %}New IT Support Ticket :: Staff Portal{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb">Staff Portal<span>/</span>IT Support<span>/</span>New Ticket</div>
+    <span class="eyebrow">IT Support</span>
+    <h1>New <span class="accent">Ticket.</span></h1>
+    <p>Report an issue to the IT team. Include as much detail as possible.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card reveal" style="max-width:640px">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field mt-3">
+          <label for="id_subject">Subject</label>
+          {{ form.subject }}
+          {% for error in form.subject.errors %}<span class="error-msg">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="field mt-3">
+          <label for="id_description">Description</label>
+          {{ form.description }}
+          {% for error in form.description.errors %}<span class="error-msg">{{ error }}</span>{% endfor %}
+          <p class="form-note mt-2" style="font-size:.8rem">Describe the issue, steps to reproduce, and any error messages you see.</p>
+        </div>
+        <div class="field mt-3">
+          <label for="id_priority">Priority</label>
+          {{ form.priority }}
+          {% for error in form.priority.errors %}<span class="error-msg">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="hero__actions" style="margin-top:24px;gap:10px">
+          <button type="submit" class="btn btn--primary">Submit ticket</button>
+          <a href="{% url 'accounts:support_ticket_list' urlconf='config.staff_urls' %}" class="btn btn--ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -16,6 +16,7 @@
       <th>Title</th>
       <th>Assigned to</th>
       <th>Department</th>
+      <th>Approval</th>
       <th>Status</th>
       <th>Priority</th>
       <th>Due date</th>
@@ -25,9 +26,10 @@
   <tbody>
     {% for t in object_list %}
     <tr>
-      <td>{{ t.title }}</td>
+      <td><a href="{% url 'management:task_detail' pk=t.pk %}">{{ t.title }}</a></td>
       <td>{{ t.assigned_to|default:"—" }}</td>
       <td>{{ t.department|default:"—" }}</td>
+      <td>{% if t.approved %}<span class="badge">Approved</span>{% else %}<span class="badge">Awaiting HR/CEO</span>{% endif %}</td>
       <td><span class="badge">{{ t.get_status_display }}</span></td>
       <td>{{ t.get_priority_display }}</td>
       <td>{{ t.due_date|default:"—" }}</td>

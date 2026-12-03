@@ -1,10 +1,10 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 from django.views import View
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django.shortcuts import redirect
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseForbidden
 import csv
 
 
@@ -27,8 +27,7 @@ class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
             from django.conf import settings
 
             return redirect(f"{settings.LOGIN_URL}?next={self.request.path}")
-        messages.error(self.request, "You need staff access to view that page.")
-        return redirect("core:home")
+        return HttpResponseForbidden("You need staff access to view that page.")
 
 
 class PrivilegedRequiredMixin(StaffRequiredMixin):
@@ -78,6 +77,18 @@ class EntityListView(StaffRequiredMixin, ListView):
             ctx["update_url"] = f"management:{self.slug}_update"
             ctx["delete_url"] = f"management:{self.slug}_delete"
         return ctx
+
+
+class PrivilegedEntityListView(EntityListView):
+    def test_func(self):
+        user = self.request.user
+        return super().test_func() and bool(
+            user.is_superuser
+            or (
+                getattr(user, "role", None)
+                and user.role.is_privileged
+            )
+        )
 
 
 class EntityCreateView(PrivilegedRequiredMixin, CreateView):
@@ -175,6 +186,15 @@ from apps.departments.models import Department
 from apps.notifications.models import Notification
 from apps.reports.models import Report
 from apps.management.models import Note
+from apps.tasks.notifications import (
+    notify_task_approvers,
+    notify_task_assignee,
+    notify_leave_approvers,
+)
+from apps.tasks.permissions import (
+    can_approve_task,
+    can_view_all_tasks,
+)
 
 
 # Tasks
@@ -185,6 +205,14 @@ class TaskList(EntityListView):
     entity = "Tasks"
     slug = "task"
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if can_approve_task(self.request.user):
+            return queryset
+        if can_view_all_tasks(self.request.user):
+            return queryset.filter(approved=True)
+        return queryset.filter(assigned_to=self.request.user, approved=True)
+
 
 class TaskCreate(EntityCreateView):
     model = Task
@@ -194,14 +222,13 @@ class TaskCreate(EntityCreateView):
 
     def form_valid(self, form):
         form.instance.created_by = self.request.user
-        resp = super().form_valid(form)
-        if form.instance.assigned_to:
-            Notification.objects.create(
-                user=form.instance.assigned_to,
-                title="New task assigned",
-                message=form.instance.title,
+        response = super().form_valid(form)
+        if not notify_task_approvers(self.object):
+            messages.error(
+                self.request,
+                "The task is pending, but no active HR or CEO approver is available.",
             )
-        return resp
+        return response
 
 
 class TaskUpdate(StaffUpdateView):
@@ -210,12 +237,40 @@ class TaskUpdate(StaffUpdateView):
     entity = "Task"
     success_url = reverse_lazy("management:task_list")
 
+    def form_valid(self, form):
+        old_task = Task.objects.get(pk=form.instance.pk)
+        approval_details_changed = any(
+            getattr(old_task, field) != getattr(form.instance, field)
+            for field in (
+                "title",
+                "description",
+                "assigned_to_id",
+                "department_id",
+                "priority",
+                "due_date",
+            )
+        )
+        if old_task.approved and approval_details_changed:
+            form.instance.approved = False
+            form.instance.approved_by = None
+
+        response = super().form_valid(form)
+        if approval_details_changed:
+            if not notify_task_approvers(self.object):
+                messages.error(
+                    self.request,
+                    "The task is pending, but no active HR or CEO approver is available.",
+                )
+        return response
+
     def get_queryset(self):
         qs = super().get_queryset()
         u = self.request.user
-        if u.is_superuser or (getattr(u, "role", None) and u.role.is_privileged):
+        if can_approve_task(u):
             return qs
-        return qs.filter(assigned_to=u)
+        if can_view_all_tasks(u):
+            return qs.filter(approved=True)
+        return qs.filter(assigned_to=u, approved=True)
 
 
 class TaskDelete(EntityDeleteView):
@@ -224,32 +279,125 @@ class TaskDelete(EntityDeleteView):
     success_url = reverse_lazy("management:task_list")
 
 
+class TaskDetail(StaffRequiredMixin, DetailView):
+    """Full task detail view — read before approving."""
+    model = Task
+    template_name = "management/task_detail.html"
+    context_object_name = "task"
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        user = self.request.user
+        if can_approve_task(user):
+            return queryset
+        if can_view_all_tasks(user):
+            return queryset.filter(approved=True)
+        return queryset.filter(assigned_to=user, approved=True)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["can_approve_task"] = can_approve_task(self.request.user)
+        context["comments"] = self.object.comments.select_related("author").all()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        from apps.tasks.models import TaskComment
+
+        self.object = self.get_object()
+        body = request.POST.get("body", "").strip()
+        if body:
+            TaskComment.objects.create(
+                task=self.object,
+                author=request.user,
+                body=body,
+            )
+            from django.contrib import messages
+
+            messages.success(request, "Comment added.")
+        return redirect("management:task_detail", pk=self.object.pk)
+
+
+class TaskApproverRequiredMixin(StaffRequiredMixin):
+    def test_func(self):
+        return super().test_func() and can_approve_task(self.request.user)
+
+
+class TaskApprove(TaskApproverRequiredMixin, View):
+    """Allow an HR approver or the CEO to release a task to its assignee."""
+
+    def post(self, request, pk):
+        from django.shortcuts import get_object_or_404
+
+        task = get_object_or_404(Task, pk=pk)
+        if not task.approved:
+            task.approved = True
+            task.approved_by = request.user
+            task.save(update_fields=["approved", "approved_by"])
+            notify_task_assignee(task)
+            messages.success(request, f"Task “{task.title}” approved.")
+        else:
+            messages.info(request, f"Task “{task.title}” is already approved.")
+        return redirect("management:task_list")
+
+
 # Attendance
-class AttendanceList(EntityListView):
+class AttendanceList(PrivilegedEntityListView):
     model = Attendance
-    list_fields = ["employee", "date", "check_in", "check_out", "status"]
+    list_fields = [
+        "employee",
+        "date",
+        "check_in",
+        "check_out",
+        "status_display",
+        "work_location_display",
+        "arrival_status",
+    ]
+    field_labels = {
+        "status_display": "Status",
+        "work_location_display": "Work location",
+        "arrival_status": "Arrival",
+    }
     entity = "Attendance"
     slug = "attendance"
-    staff_can_create = True
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        user = self.request.user
+        if user.is_superuser or (
+            getattr(user, "role", None) and user.role.is_privileged
+        ):
+            return queryset
+        return queryset.filter(employee=user)
 
 
-class AttendanceCreate(StaffCreateView):
+class AttendanceCreate(EntityCreateView):
     model = Attendance
-    fields = ["employee", "date", "check_in", "check_out", "status", "note"]
+    fields = [
+        "employee",
+        "date",
+        "check_in",
+        "check_out",
+        "status",
+        "work_location",
+        "is_late",
+        "note",
+    ]
     entity = "Attendance record"
     success_url = reverse_lazy("management:attendance_list")
-
-    def form_valid(self, form):
-        u = self.request.user
-        privileged = u.is_superuser or (getattr(u, "role", None) and u.role.is_privileged)
-        if not privileged:
-            form.instance.employee = u
-        return super().form_valid(form)
 
 
 class AttendanceUpdate(EntityUpdateView):
     model = Attendance
-    fields = ["employee", "date", "check_in", "check_out", "status", "note"]
+    fields = [
+        "employee",
+        "date",
+        "check_in",
+        "check_out",
+        "status",
+        "work_location",
+        "is_late",
+        "note",
+    ]
     entity = "Attendance record"
     success_url = reverse_lazy("management:attendance_list")
 
@@ -277,7 +425,9 @@ class LeaveCreate(StaffCreateView):
 
     def form_valid(self, form):
         form.instance.employee = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        notify_leave_approvers(self.object)
+        return response
 
 
 class LeaveUpdate(EntityUpdateView):
@@ -364,13 +514,42 @@ class DocumentDelete(EntityDeleteView):
 class MessageList(EntityListView):
     model = Message
     list_fields = ["subject", "sender", "recipient", "is_read", "sent_at"]
+    field_labels = {"is_read": "Read"}
+    link_fields = ["subject"]
     entity = "Messages"
+    slug = "message"
     create_url_name = "management:message_create"
     staff_can_create = True
 
     def get_queryset(self):
         u = self.request.user
         return Message.objects.filter(recipient=u) | Message.objects.filter(sender=u)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        # Messages are not editable through the list view, but can be deleted
+        ctx.pop("update_url", None)
+        return ctx
+
+
+class MessageDetail(StaffRequiredMixin, DetailView):
+    """View a single message's full body."""
+
+    model = Message
+    template_name = "management/message_detail.html"
+    context_object_name = "message"
+
+    def get_queryset(self):
+        u = self.request.user
+        return Message.objects.filter(recipient=u) | Message.objects.filter(sender=u)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        message = self.object
+        if message.recipient == self.request.user and not message.is_read:
+            message.is_read = True
+            message.save(update_fields=["is_read"])
+        return ctx
 
 
 class MessageCreate(StaffCreateView):
@@ -388,6 +567,16 @@ class MessageCreate(StaffCreateView):
             message=form.instance.subject,
         )
         return resp
+
+
+class MessageDelete(StaffDeleteView):
+    model = Message
+    entity = "Message"
+    success_url = reverse_lazy("management:message_list")
+
+    def get_queryset(self):
+        u = self.request.user
+        return Message.objects.filter(sender=u) | Message.objects.filter(recipient=u)
 
 
 # Meetings
@@ -424,23 +613,30 @@ class MeetingDelete(EntityDeleteView):
 
 
 # Employees
-class EmployeeList(EntityListView):
+class EmployeeList(PrivilegedEntityListView):
     model = EmployeeProfile
-    list_fields = ["employee_id", "user", "department", "job_title", "is_active"]
+    list_fields = [
+        "profile_photo",
+        "employee_id",
+        "user",
+        "department_display",
+        "job_title",
+        "is_active",
+    ]
     entity = "Employees"
     slug = "employee"
 
 
 class EmployeeCreate(EntityCreateView):
     model = EmployeeProfile
-    fields = ["user", "employee_id", "department", "job_title", "employment_type", "phone", "address", "hire_date", "is_active"]
+    fields = ["user", "employee_id", "profile_photo", "department", "additional_departments", "job_title", "employment_type", "phone", "address", "hire_date", "is_active"]
     entity = "Employee"
     success_url = reverse_lazy("management:employee_list")
 
 
 class EmployeeUpdate(EntityUpdateView):
     model = EmployeeProfile
-    fields = ["user", "employee_id", "department", "job_title", "employment_type", "phone", "address", "hire_date", "is_active"]
+    fields = ["user", "employee_id", "profile_photo", "department", "additional_departments", "job_title", "employment_type", "phone", "address", "hire_date", "is_active"]
     entity = "Employee"
     success_url = reverse_lazy("management:employee_list")
 
@@ -452,7 +648,7 @@ class EmployeeDelete(EntityDeleteView):
 
 
 # Departments
-class DepartmentList(EntityListView):
+class DepartmentList(PrivilegedEntityListView):
     model = Department
     list_fields = ["name", "code", "manager", "created_at"]
     entity = "Departments"
@@ -569,10 +765,13 @@ class NoteDelete(StaffDeleteView):
 
 class TaskExport(StaffRequiredMixin, View):
     def get(self, request):
-        privileged = request.user.is_superuser or (
-            getattr(request.user, "role", None) and request.user.role.is_privileged
-        )
-        qs = Task.objects.all() if privileged else Task.objects.filter(assigned_to=request.user)
+        user = request.user
+        if can_approve_task(user):
+            qs = Task.objects.all()
+        elif can_view_all_tasks(user):
+            qs = Task.objects.filter(approved=True)
+        else:
+            qs = Task.objects.filter(assigned_to=user, approved=True)
         resp = HttpResponse(content_type="text/csv")
         resp["Content-Disposition"] = 'attachment; filename="cybaltec-tasks.csv"'
         writer = csv.writer(resp)

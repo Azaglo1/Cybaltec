@@ -1,0 +1,41 @@
+{
+  "name": "cybaltec-staff-portal-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Always-on-top desktop window for the Cybaltec staff portal",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.cybaltec.staffportal",
+    "productName": "Cybaltec Staff Portal",
+    "disableAsarIntegrity": true,
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icons/staff.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.business",
+      "icon": "icons/staff.icns"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Office",
+      "icon": "../static/images/staff-pwa-512.png"
+    }
+  }
+}

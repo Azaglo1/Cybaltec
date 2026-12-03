@@ -16,12 +16,20 @@ class EmployeeProfile(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="employee"
     )
     employee_id = models.CharField(max_length=30, unique=True)
+    profile_photo = models.ImageField(
+        upload_to="employee_photos/", null=True, blank=True
+    )
     department = models.ForeignKey(
         "departments.Department",
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
         related_name="employees",
+    )
+    additional_departments = models.ManyToManyField(
+        "departments.Department",
+        blank=True,
+        related_name="additional_employees",
     )
     job_title = models.CharField(max_length=100, blank=True)
     employment_type = models.CharField(
@@ -37,3 +45,13 @@ class EmployeeProfile(models.Model):
 
     def __str__(self):
         return f"{self.user.get_full_name()} ({self.employee_id})"
+
+    @property
+    def department_display(self):
+        names = [self.department.name] if self.department_id else []
+        names.extend(
+            self.additional_departments.exclude(pk=self.department_id)
+            .order_by("name")
+            .values_list("name", flat=True)
+        )
+        return ", ".join(names) or "Unassigned"

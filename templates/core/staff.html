@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "staff/base.html" %}
 {% block title %}Staff Login :: Cybaltec{% endblock %}
 
 {% block content %}
@@ -16,16 +16,12 @@
   .announce__date span { font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-soft); }
   .announce h4 { font-size: .98rem; }
   .announce p { font-size: .86rem; color: var(--text-soft); margin-top: 3px; }
-  .leader { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--radius-sm); background: var(--paper); border: 1px solid var(--line); }
-  .leader__av { width: 50px; height: 50px; border-radius: 50%; background: var(--grad); display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; color: #04121a; flex: none; }
-  .leader b { display: block; font-family: var(--font-head); font-size: .95rem; }
-  .leader span { font-size: .82rem; color: var(--text-soft); }
 </style>
 
 <section class="page-hero">
   <div class="page-hero__bg" aria-hidden="true"></div>
   <div class="container">
-    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Staff Login</div>
+    <div class="breadcrumb">Staff Portal<span>/</span>Staff Login</div>
     <span class="eyebrow">Internal Portal</span>
     <h1>Staff <span class="accent">Login.</span></h1>
     <p>Your hub for internal resources, HR, IT support and company updates. Sign in with your staff credentials.</p>
@@ -38,24 +34,32 @@
         <div class="auth-card reveal">
         <h2>Staff sign in</h2>
         <p>Use your Cybaltec staff credentials to access the internal portal.</p>
+        <div class="alert mt-2 staff-activity-notice" style="font-size:.82rem">
+          <b>Activity notice:</b> By signing in you consent to your in-app activity
+          being logged during this session. The portal records activity while
+          you use it; it cannot collect browser activity while the browser is
+          closed. A check-in photo is required. Sign out to end your session.
+        </div>
         {% if form.errors %}
         <div class="alert alert--error is-visible mt-2">Invalid username or password. Please try again.</div>
         {% endif %}
-        <form class="mt-2" method="post" action="{% url 'accounts:login' %}" novalidate>
+        <form class="mt-2" method="post" novalidate>
           {% csrf_token %}
-          <input type="hidden" name="next" value="{% url 'core:dashboard' %}" />
+          <input type="hidden" name="next" value="{% url 'checkin' %}" />
           <div class="field"><label for="st-id">Username or Staff ID</label><input id="st-id" name="username" type="text" required placeholder="e.g. admin or CB0002671" /><span class="error-msg">Please enter your username.</span></div>
           <div class="field"><label for="st-pass">Password</label>
             <div class="pass-wrap"><input id="st-pass" name="password" type="password" required placeholder="Your password" />
               <button type="button" class="pass-toggle" data-toggle-pass="st-pass" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg></button>
             </div><span class="error-msg">Password must be at least 6 characters.</span>
           </div>
-          <label class="checkbox"><input type="checkbox" /> Keep me signed in on this device</label>
+          <label class="checkbox"><input type="checkbox" name="keep_signed_in" checked /> Keep me signed in for this workday (8 hours)</label>
+          <p class="form-note">Uncheck this on a shared device. Your session remains available after closing the browser, but portal activity is recorded only while you use the site.</p>
+          <p class="form-note">Install the mobile portal from your browser menu. On iPhone or iPad, choose Share, then Add to Home Screen. The installed portal stays open only while you are using it.</p>
           <button type="submit" class="btn btn--primary btn--block">Sign in
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </form>
-        <p class="form-note">Trouble signing in? <a href="{% url 'core:contact' %}">Contact IT support</a></p>
+        <p class="form-note">Trouble signing in? <a href="mailto:info.cybaltec@gmail.com">Contact IT support</a></p>
       </div>
 
       <aside class="reveal" data-delay="2" style="display:flex;flex-direction:column;gap:20px">
@@ -70,9 +74,27 @@
         <div class="card">
           <h3>Leadership</h3>
           <div class="mt-2" style="display:grid;gap:12px">
-            <div class="leader"><span class="leader__av">FC</span><div><b>Founder &amp; CEO</b><span>Executive Office</span></div></div>
-            <div class="leader"><span class="leader__av">CT</span><div><b>Chief Technology Officer</b><span>Engineering &amp; IT</span></div></div>
-            <div class="leader"><span class="leader__av">HR</span><div><b>Head of People</b><span>Human Resources</span></div></div>
+            <div class="leader">
+              <span class="leader__av" aria-hidden="true">FC</span>
+              <div class="leader__content">
+                <b class="leader__title">Founder &amp; CEO</b>
+                <span class="leader__subtitle">Executive Office</span>
+              </div>
+            </div>
+            <div class="leader">
+              <span class="leader__av" aria-hidden="true">CT</span>
+              <div class="leader__content">
+                <b class="leader__title">Chief Technology Officer</b>
+                <span class="leader__subtitle">Engineering &amp; IT</span>
+              </div>
+            </div>
+            <div class="leader">
+              <span class="leader__av" aria-hidden="true">HR</span>
+              <div class="leader__content">
+                <b class="leader__title">Head of People</b>
+                <span class="leader__subtitle">Human Resources</span>
+              </div>
+            </div>
           </div>
         </div>
       </aside>
@@ -80,34 +102,4 @@
   </div>
 </section>
 
-<section class="section section--paper" id="directory">
-  <div class="container">
-    <div class="center reveal"><span class="eyebrow">Staff Directory</span><h2 class="section-title">Our people.</h2><p class="section-lead">Verified staff members of Cybaltec.</p></div>
-    <div class="grid grid--3 mt-4">
-      <article class="card reveal" data-delay="1" style="display:flex;gap:18px;align-items:center">
-        <span class="leader__av" style="width:64px;height:64px;font-size:1.1rem" aria-hidden="true">AG</span>
-        <div style="min-width:0">
-          <h3 style="font-size:1.1rem">Azaglo Gracelove</h3>
-          <p style="margin-top:4px;font-family:var(--font-head);font-size:.85rem;color:var(--a2-deep)">ID: CB0002671</p>
-          <p style="margin-top:2px;font-size:.82rem;color:var(--text-soft)">azaglogracelove@gmail.com</p>
-          <p style="margin-top:6px"><span style="display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0b8a6a;background:rgba(60,232,192,.14);padding:3px 10px;border-radius:999px">Active</span></p>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="section section--dark">
-  <div class="container center reveal">
-    <span class="eyebrow">Careers at Cybaltec</span>
-    <h2 class="section-title">Build the future with us.</h2>
-    <p class="section-lead">We're always looking for sharp engineers, developers and problem-solvers across Africa, Europe and North America.</p>
-    <div class="hero__actions" style="justify-content:center">
-      <a href="{% url 'core:contact' %}" class="btn btn--primary btn--lg">Apply / Refer a Candidate
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-      <a href="{% url 'accounts:login' %}" class="btn btn--ghost btn--lg">Internal Login</a>
-    </div>
-  </div>
-</section>
 {% endblock %}

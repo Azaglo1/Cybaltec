@@ -1,13 +1,25 @@
 from django.urls import path
-from django.contrib.auth import views as auth_views
+
+from .views import (
+    StaffLoginView,
+    StaffLogoutView,
+    StaffPasswordChangeView,
+    staff_checkin,
+)
 
 app_name = "accounts"
 
 urlpatterns = [
     path(
         "login/",
-        auth_views.LoginView.as_view(template_name="accounts/login.html"),
+        StaffLoginView.as_view(template_name="accounts/login.html"),
         name="login",
     ),
-    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("logout/", StaffLogoutView.as_view(), name="logout"),
+    path(
+        "password-change/",
+        StaffPasswordChangeView.as_view(),
+        name="password_change",
+    ),
+    path("checkin/", staff_checkin, name="checkin"),
 ]

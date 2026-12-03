@@ -1,0 +1,103 @@
+{% extends "management/base.html" %}
+{% load cyb_extras %}
+
+{% block mgmt %}
+<div class="mgmt-head">
+  <h1>Task Detail</h1>
+  <a href="{% url 'management:task_list' %}" class="btn btn--ghost">← Back to tasks</a>
+</div>
+
+<div class="card">
+  <h2>{{ task.title }}</h2>
+  <p style="color:var(--text-soft);margin-top:6px">{{ task.description|default:"No description." }}</p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px">
+    <div class="card__field">
+      <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">Assigned to</b>
+      <div style="margin-top:4px">{{ task.assigned_to|default:"—" }}</div>
+    </div>
+    <div class="card__field">
+      <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">Department</b>
+      <div style="margin-top:4px">{{ task.department|default:"—" }}</div>
+    </div>
+    <div class="card__field">
+      <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">Status</b>
+      <div style="margin-top:4px"><span class="badge">{{ task.get_status_display }}</span></div>
+    </div>
+    <div class="card__field">
+      <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">Priority</b>
+      <div style="margin-top:4px">{{ task.get_priority_display }}</div>
+    </div>
+    <div class="card__field">
+      <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">Due date</b>
+      <div style="margin-top:4px">{{ task.due_date|default:"—" }}</div>
+    </div>
+    <div class="card__field">
+      <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">Created by</b>
+      <div style="margin-top:4px">{{ task.created_by|default:"—" }}</div>
+    </div>
+    <div class="card__field">
+      <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">Created at</b>
+      <div style="margin-top:4px">{{ task.created_at|date:"Y-m-d H:i" }}</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <b style="font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">Approval</b>
+    <div style="margin-top:8px">
+      {% if task.approved %}
+        <span class="badge" style="background:var(--a2-deep);color:#fff">Approved by {{ task.approved_by|default:"—" }}</span>
+      {% else %}
+        {% if can_approve_task %}
+        <form action="{% url 'management:task_approve' pk=task.pk %}" method="post" style="display:inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--primary btn--sm" onclick="return confirm('Approve this task?')">Approve task</button>
+        </form>
+        {% else %}
+          <span style="font-size:.82rem;color:var(--text-soft)">Awaiting HR or CEO approval</span>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <div class="actions" style="gap:8px">
+      <a href="https://meet.example.com/room" class="btn btn--primary btn--sm" target="_blank" rel="noopener noreferrer">Join Google Meet</a>
+      {% if user.is_superuser or user.role.is_privileged or task.assigned_to == user %}
+      <a href="{% url 'management:task_update' pk=task.pk %}" class="btn btn--ghost btn--sm">Edit</a>
+      {% endif %}
+      {% if user.is_superuser or user.role.is_privileged %}
+      {% if not task.approved %}
+      <a href="{% url 'management:task_delete' pk=task.pk %}" class="btn btn--ghost btn--sm" style="color:var(--danger)">Delete</a>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <h3 style="margin-top:0">Activity</h3>
+  <form method="post" action="{% url 'management:task_detail' pk=task.pk %}" style="margin-bottom:16px">
+    {% csrf_token %}
+    <div style="display:flex;gap:8px">
+      <textarea name="body" rows="2" placeholder="Add a comment..." style="flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-family:inherit" required></textarea>
+      <button type="submit" class="btn btn--primary btn--sm">Add</button>
+    </div>
+  </form>
+  {% if comments %}
+  <div style="display:flex;flex-direction:column;gap:10px">
+    {% for comment in comments %}
+    <div style="border-left:3px solid var(--line);padding-left:12px;padding-bottom:10px">
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px">
+        <b style="font-size:.85rem">{{ comment.author.get_full_name|default:comment.author.username }}</b>
+        <span style="font-size:.75rem;color:var(--text-soft)">{{ comment.created_at|date:"Y-m-d H:i" }}</span>
+      </div>
+      <div style="white-space:pre-wrap;line-height:1.5;color:var(--text)">{{ comment.body }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="color:var(--text-soft);font-size:.85rem">No activity yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}FAQ :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>FAQ</div>
+    <span class="eyebrow">Frequently Asked Questions</span>
+    <h1>Questions? <span class="accent">We have answers.</span></h1>
+    <p>Common questions about our platforms, services, and how to get started.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if faqs %}
+    <div class="faq-grid">
+      {% for faq in faqs %}
+      <details class="faq-item card reveal">
+        <summary>{{ faq.question }}</summary>
+        <div style="padding:16px;line-height:1.6">{{ faq.answer|linebreaksbr }}</div>
+      </details>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">No FAQs available yet.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

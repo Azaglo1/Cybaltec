@@ -1,0 +1,65 @@
+{% extends "staff/base.html" %}
+{% load static %}
+{% block title %}My Profile :: Staff Portal{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb">Staff Portal<span>/</span>My Profile</div>
+    <span class="eyebrow">My Account</span>
+    <h1>{{ profile.user.get_full_name|default:profile.user.username }} <span class="accent">Profile.</span></h1>
+    <p>View and update your personal and employment details.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--2">
+      <div class="card reveal">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+          {% if profile.profile_photo %}
+          <img src="{% static profile.profile_photo.url %}" alt="Profile photo" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--line-strong)" />
+          {% else %}
+          <div class="leader__av" style="width:96px;height:96px;font-size:1.5rem">{{ profile.user.get_full_name|default:profile.user.username|slice:":1"|upper }}</div>
+          {% endif %}
+          <span class="tag">{{ profile.employment_type|title }}</span>
+        </div>
+        <h3 style="margin-top:12px;text-align:center">{{ profile.user.get_full_name|default:profile.user.username }}</h3>
+        <p style="text-align:center;color:var(--text-soft);font-size:.85rem">{{ profile.employee_id }}</p>
+        <div style="margin-top:16px;gap:8px;display:flex;flex-direction:column">
+          <a href="{% url 'accounts:profile_edit' urlconf='config.staff_urls' %}" class="btn btn--ghost btn--block">Edit profile</a>
+          <a href="{% url 'accounts:password_change' urlconf='config.staff_urls' %}" class="btn btn--ghost btn--block">Change password</a>
+        </div>
+      </div>
+
+      <div class="card reveal" data-delay="2">
+        <h3 style="margin-top:0">Details</h3>
+        <dl style="display:grid;grid-template-columns:150px 1fr;gap:8px 16px;margin-top:12px">
+          <dt style="color:var(--text-soft);font-size:.82rem">Employee ID</dt>
+          <dd style="font-family:var(--font-head);font-weight:600">{{ profile.employee_id }}</dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Job title</dt>
+          <dd>{{ profile.job_title|default:"—" }}</dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Department</dt>
+          <dd>{{ profile.department_display|default:"Unassigned" }}</dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Employment type</dt>
+          <dd>{{ profile.get_employment_type_display }}</dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Phone</dt>
+          <dd>{{ profile.phone|default:"—" }}</dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Address</dt>
+          <dd>{{ profile.address|default:"—" }}</dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Hire date</dt>
+          <dd>{{ profile.hire_date|date:"d M Y"|default:"—" }}</dd>
+          <dt style="color:var(--text-soft);font-size:.82rem">Status</dt>
+          <dd><span class="tag">{{ profile.is_active|yesno:"Active,Inactive" }}</span></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card reveal mt-4">
+      <h3>Your recent sessions</h3>
+      <p style="color:var(--text-soft);font-size:.85rem">Session activity is logged during your shifts and summarized to IT on logout.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

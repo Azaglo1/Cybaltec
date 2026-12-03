@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ product.name }} :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span><a href="{% url 'core:products' %}">Products &amp; Solutions</a><span>/</span>{{ product.name }}</div>
+    <span class="eyebrow">{{ product.category }}</span>
+    <h1>{{ product.name }} <span class="accent">{{ product.tagline }}.</span></h1>
+    <p>{{ product.description }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--2">
+      <div class="card reveal">
+        {% if product.image %}
+        <img src="{% static product.image %}" alt="{{ product.name }} illustrative image" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--ink-900)" />
+        {% else %}
+        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 12l6-6M12 12l-6-6M12 12v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="6" r="1.6" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="1.6" stroke="currentColor" stroke-width="1.8"/></svg></div>
+        <h3>Product image</h3>
+        <p style="color:var(--text-soft);font-size:.85rem;margin-top:6px">A product image will be added when one is available.</p>
+        {% endif %}
+      </div>
+      <div class="card reveal" data-delay="2">
+        <h3>Specifications</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px">
+          {% for label, value in product.specs %}
+          <div style="background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px">
+            <b style="display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft)">{{ label }}</b>
+            <span style="font-family:var(--font-head);font-weight:700">{{ value }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <h3 class="mt-4">Key features</h3>
+        <ul class="mt-2" style="display:grid;gap:10px">
+          {% for feature in product.features %}
+          <li style="display:flex;gap:10px;align-items:flex-start"><span class="tag">✓</span><span>{{ feature }}</span></li>
+          {% endfor %}
+        </ul>
+        <div class="hero__actions" style="margin-top:18px">
+          <a href="{% url 'core:inquiry' %}?product={{ product.slug }}" class="btn btn--primary">Enquire about {{ product.name }}
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <section class="section section--dark mt-6">
+      <div class="container center">
+        <h2 class="section-title">Ready to discuss {{ product.name }}?</h2>
+        <p class="section-lead">Get a tailored quote or schedule a demo with our engineering team.</p>
+        <a href="{% url 'core:inquiry' %}?product={{ product.slug }}" class="btn btn--primary btn--lg">Send an enquiry
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </section>
+
+    {% if related %}
+    <div class="center reveal mt-4"><span class="eyebrow">More in {{ product.set }}</span><h2 class="section-title">Related platforms.</h2></div>
+    <div class="grid grid--3 mt-2">
+      {% for item in related %}
+      <article class="card reveal">
+        <span class="tag">{{ item.category }}</span>
+        <h3 style="margin-top:8px">{{ item.name }}</h3>
+        <p style="font-family:var(--font-head);color:var(--a2-deep);font-size:.85rem;margin-top:2px">{{ item.tagline }}</p>
+        <a href="{% url 'core:product_detail' item.slug %}" class="card__link" style="margin-top:12px">View details <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

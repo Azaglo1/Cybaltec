@@ -24,8 +24,12 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get("CYB_DEBUG", "1") == "1"
 
 ALLOWED_HOSTS = os.environ.get(
-    "CYB_ALLOWED_HOSTS", "localhost,127.0.0.1"
+    "CYB_ALLOWED_HOSTS", "localhost,127.0.0.1,staff.localhost,portal.localhost,internal.localhost"
 ).split(",")
+CYB_STAFF_PORTAL_URL = os.environ.get(
+    "CYB_STAFF_PORTAL_URL",
+    "http://staff.localhost:8000" if DEBUG else "https://staff.cybaltec.com",
+).rstrip("/")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -59,6 +63,9 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.middleware.StaffActivityMiddleware",
+    "config.middleware.StaffDomainMiddleware",
+    "apps.accounts.middleware.RequirePasswordChangeMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -127,7 +134,7 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -136,9 +143,24 @@ AUTHENTICATION_BACKENDS = [
     "apps.accounts.backends.EmployeeIdBackend",
 ]
 
-LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "core:dashboard"
-LOGOUT_REDIRECT_URL = "core:home"
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "checkin"
+LOGOUT_REDIRECT_URL = "login"
+
+# Email: console backend in development, SMTP in production. Configure the
+# SMTP credentials via environment variables. Staff activity digests are sent
+# to STAFF_AUDIT_EMAIL on logout.
+if DEBUG:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.environ.get("CYB_EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.environ.get("CYB_EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.environ.get("CYB_EMAIL_TLS", "1") == "1"
+EMAIL_HOST_USER = os.environ.get("CYB_EMAIL_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("CYB_EMAIL_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.environ.get("CYB_EMAIL_FROM", "noreply@cybaltech.com")
+STAFF_AUDIT_EMAIL = os.environ.get("CYB_STAFF_AUDIT_EMAIL", "moneyrhyno@gmail.com")
 
 # Static files: WhiteNoise compressed + manifest storage in production.
 if not DEBUG:

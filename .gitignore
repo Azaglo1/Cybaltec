@@ -2,8 +2,21 @@
 db.sqlite3
 db.sqlite3-journal
 media/
+!media/
+!media/employee_photos/
+!media/employee_photos/edmond-thomas.jpeg
+!media/employee_photos/ryan-howard.png
+!media/employee_photos/eddie-jones.jpeg
+!media/employee_photos/owen-wills.png
+!media/employee_photos/oliver-rockson.png
+!media/employee_photos/mason-david.jpeg
+!media/employee_photos/frences-agyapong.jpeg
+!media/employee_photos/mawuyon-dericsson.jpeg
+!media/employee_photos/eric-lawrence.jpeg
 staticfiles/
 *.log
+desktop/node_modules/
+desktop/dist/
 
 # Python
 __pycache__/

@@ -11,6 +11,8 @@ urlpatterns = [
     path("tasks/new/", views.TaskCreate.as_view(), name="task_create"),
     path("tasks/<int:pk>/edit/", views.TaskUpdate.as_view(), name="task_update"),
     path("tasks/<int:pk>/delete/", views.TaskDelete.as_view(), name="task_delete"),
+    path("tasks/<int:pk>/", views.TaskDetail.as_view(), name="task_detail"),
+    path("tasks/<int:pk>/approve/", views.TaskApprove.as_view(), name="task_approve"),
     path("tasks/export.csv/", views.TaskExport.as_view(), name="task_export"),
     # Attendance
     path("attendance/", views.AttendanceList.as_view(), name="attendance_list"),
@@ -35,6 +37,8 @@ urlpatterns = [
     # Messages
     path("messages/", views.MessageList.as_view(), name="message_list"),
     path("messages/new/", views.MessageCreate.as_view(), name="message_create"),
+    path("messages/<int:pk>/", views.MessageDetail.as_view(), name="message_detail"),
+    path("messages/<int:pk>/delete/", views.MessageDelete.as_view(), name="message_delete"),
     # Meetings
     path("meetings/", views.MeetingList.as_view(), name="meeting_list"),
     path("meetings/new/", views.MeetingCreate.as_view(), name="meeting_create"),

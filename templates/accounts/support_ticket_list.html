@@ -1,0 +1,60 @@
+{% extends "staff/base.html" %}
+{% load static %}
+{% block title %}IT Support :: Staff Portal{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb">Staff Portal<span>/</span>IT Support</div>
+    <span class="eyebrow">IT Support</span>
+    <h1>Support <span class="accent">tickets.</span></h1>
+    <p>Track and manage your IT support requests.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="hero__actions" style="margin-bottom:16px;gap:10px">
+      <a href="{% url 'accounts:support_ticket_create' urlconf='config.staff_urls' %}" class="btn btn--primary">New ticket</a>
+    </div>
+
+    {% if tickets %}
+    <div class="card reveal">
+      <div class="data-table">
+        <table style="width:100%;border-collapse:collapse">
+          <thead>
+            <tr>
+              <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--staff-border);color:var(--staff-muted);font-size:.78rem">Subject</th>
+              <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--staff-border);color:var(--staff-muted);font-size:.78rem">Status</th>
+              <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--staff-border);color:var(--staff-muted);font-size:.78rem">Priority</th>
+              <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--staff-border);color:var(--staff-muted);font-size:.78rem">Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ticket in tickets %}
+            <tr>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--staff-border);color:var(--staff-text)">{{ ticket.subject }}</td>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--staff-border)">
+                <span class="badge--{{ ticket.status|default:'open' }}">{{ ticket.get_status_display }}</span>
+              </td>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--staff-border);color:var(--staff-text)">{{ ticket.get_priority_display }}</td>
+              <td style="padding:10px 12px;border-bottom:1px solid var(--staff-border);color:var(--staff-muted);font-size:.85rem">{{ ticket.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="card reveal" style="text-align:center;padding:48px 24px">
+      <div style="width:48px;height:48px;border-radius:12px;background:var(--line-strong);display:grid;place-items:center;margin:0 auto 16px">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 1.5 2.48 10 10 0 0 0 2 2 8.6 8.6 0 0 1 4.16 0 10 10 0 0 0 2-2 12.84 12.84 0 0 0 1.5-2.48A2 2 0 0 1 22 16.92z"/></svg>
+      </div>
+      <h3 style="margin-top:8px">No support tickets yet</h3>
+      <p style="color:var(--text-soft);margin-top:8px">Submit a new ticket to get help from the IT team.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

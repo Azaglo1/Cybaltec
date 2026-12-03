@@ -1,12 +1,16 @@
-# Cybaltec — Corporate Website + Internal Management System
+# Cybaltec — Corporate Website + Staff Portal
 
-A single Django project that contains:
+A single Django project and deployment serves two separate hostnames:
 
-1. **Corporate website** (public): Home, About, Services, Our Profile, Contact,
-   Founder & Executive Corner (membership tiers + member auth), Staff Login.
-2. **Internal management system** (staff only): employees, departments,
-   attendance, tasks, communication (messages), file sharing (documents),
-   announcements, meetings, leave, notifications and reports.
+1. **Main website** (`cybaltec.com`): Home, About, Services, Our Profile,
+   Contact, Founder & Executive Corner, and public service bookings.
+2. **Staff portal** (`staff.cybaltec.com`): login, dashboard, check-in,
+   management pages, and Django admin. Staff URLs are not served on the main
+   website. Both hostnames use the same Django service and database.
+
+The staff portal manages employees, departments, attendance, tasks,
+communication (messages), file sharing (documents), announcements, meetings,
+leave, notifications and reports.
 
 Backend: Python + Django 5.2. Database: PostgreSQL (SQLite automatically used
 for local development when `POSTGRES_DB` is not set).
@@ -18,7 +22,7 @@ Cybaltec/
   manage.py
   config/            # Django project (settings, urls, wsgi, asgi)
   apps/
-    core/            # public website + dashboard
+    core/            # public website + staff dashboard
     accounts/        # custom User, Role, auth
     departments/     # Department
     employees/       # EmployeeProfile
@@ -32,7 +36,7 @@ Cybaltec/
     notifications/   # Notification
     reports/         # Report
     management/      # internal portal hub
-  templates/         # base + core/management/accounts templates
+  templates/         # public and staff portal templates
   static/            # css, js
   media/             # user uploads (documents, reports)
 ```
@@ -46,31 +50,39 @@ pip install -r requirements.txt
 
 python manage.py makemigrations
 python manage.py migrate
-python manage.py seed_data        # roles, admin, Azaglo Gracelove (CB0002671)
+python manage.py seed_data        # roles, departments, and staff profiles
 python manage.py createsuperuser  # optional extra admin
 
 python manage.py runserver
 ```
 
 - Website: http://127.0.0.1:8000/
-- Admin:   http://127.0.0.1:8000/admin/  (admin / admin123 from seed)
-- Internal login: http://127.0.0.1:8000/accounts/login/
+- Staff portal: http://staff.localhost:8000/login/
+- Admin: http://staff.localhost:8000/admin/ (seeded accounts have no default password)
 
 ## PostgreSQL
 
 Copy `.env.example` to `.env`, set `POSTGRES_*` values, then run the same
 migrate/seed steps. The project reads `POSTGRES_DB` to switch engines.
 
-## Seeded accounts
+## Staff account passwords
 
-| Username | Password        | Role  | Notes                         |
-|----------|-----------------|-------|-------------------------------|
-| admin    | admin123        | Admin | Superuser                     |
-| azaglo   | Mummyakosua1@   | Staff | Azaglo Gracelove, CB0002671   |
+Seeded accounts do not receive a shared or hardcoded password. Configure the
+SMTP environment variables below, make sure every active account has a valid
+email address, and run `python manage.py issue_temporary_passwords`. Each
+account receives its own temporary password and must change it at first sign-in.
+The command refuses to use the development console email backend.
 
-> The Staff Login page (`/staff-login/`) now authenticates against the real
-> Django auth backend and accepts either a username or an employee/Staff ID
-> (e.g. `CB0002671`). Use `/accounts/login/` for the internal login form.
+## Installable staff portal
+
+The staff portal can be installed as a standalone mobile web app from
+`https://staff.cybaltec.com`. Android browsers offer **Install app**; on iPhone
+or iPad, use **Share → Add to Home Screen**. Mobile apps stay visible only
+while open and require an internet connection.
+
+For an always-on-top desktop window, use the Electron app in `desktop/`. It
+supports Windows, macOS, and Linux, and can be packaged on each target OS. See
+[desktop/README.md](./desktop/README.md) for run and packaging instructions.
 
 ## Deploy to Render
 
@@ -84,11 +96,18 @@ This repo ships a `render.yaml` blueprint (web service + free PostgreSQL):
 4. Set `DATABASE_URL` in the service **Environment** to your existing Render
    Postgres **Internal Database URL** (the blueprint leaves it as `sync: false`
    so it does NOT create a new database).
+5. Add both `cybaltec.com` and `staff.cybaltec.com` as custom domains on the
+   same Render web service and configure their DNS records as Render instructs.
+   Set `CYB_STAFF_PORTAL_URL=https://staff.cybaltec.com`.
 
 Environment:
 - `CYB_SECRET_KEY` — generated.
-- `CYB_DEBUG=0`, `CYB_ALLOWED_HOSTS=.onrender.com,localhost,127.0.0.1`.
+- `CYB_DEBUG=0`, `CYB_ALLOWED_HOSTS=.onrender.com,.cybaltec.com,localhost,127.0.0.1`.
+- `CYB_STAFF_PORTAL_URL` — public URL of the staff portal.
 - `DATABASE_URL` — set manually to the existing database connection string.
+- `CYB_EMAIL_HOST`, `CYB_EMAIL_PORT`, `CYB_EMAIL_TLS`, `CYB_EMAIL_USER`,
+  `CYB_EMAIL_PASSWORD`, `CYB_EMAIL_FROM` — SMTP delivery for account passwords
+  and staff activity emails.
 
 Static files are served by WhiteNoise. Note: uploaded media (documents/reports)
 lives on Render's ephemeral disk and resets on redeploy — attach a persistent
@@ -103,14 +122,15 @@ disk or object storage for long-term storage.
 
 ## Management system (built)
 
-A unified internal UI at `/management/` with a sidebar and role-based CRUD for
-every entity: Tasks, Attendance, Leave, Announcements, Documents, Messages,
-Meetings, Employees, Departments, Notifications and Reports.
+A unified internal UI at `/management/` provides role-based management pages.
+Task assignments follow this approval flow:
 
-- **Staff** (e.g. `azaglo`) can view lists and the dashboard.
-- **Privileged** roles (Admin/Manager) can create, edit and delete.
-- Creating a task assigned to someone, or sending a message, automatically
-  creates a **Notification** for the recipient.
-- Anonymous users are redirected to `/accounts/login/`.
-
-Access the dashboard at `/dashboard/` (or `/management/`) after signing in.
+- New or materially edited tasks are held for approval and are not visible to
+  their assignees.
+- Active users in the Human Resource department and the CEO are notified.
+- Either an HR approver or the CEO can approve a task. Approval notifies the
+  assignee and makes the task visible in their task workspace.
+- Non-privileged staff accounts are limited to approved tasks assigned to
+  them; HR approvers can also review the pending approval queue.
+- Privileged Admin/Manager accounts can manage tasks, but only HR or the CEO
+  can approve them.

@@ -121,6 +121,122 @@
     }
   }
 
+  /* ---------- Homepage engineering slideshow ---------- */
+  const slideshow = document.querySelector("[data-slideshow]");
+  if (slideshow) {
+    const slides = Array.from(slideshow.querySelectorAll("[data-slide]"));
+    const dots = Array.from(slideshow.querySelectorAll("[data-slide-to]"));
+    const previous = slideshow.querySelector("[data-slide-prev]");
+    const next = slideshow.querySelector("[data-slide-next]");
+    const toggle = slideshow.querySelector("[data-slide-toggle]");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let activeIndex = 0;
+    let paused = reducedMotion.matches;
+    let timer = null;
+
+    const stopTimer = () => {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    };
+
+    const playActiveVideo = () => {
+      const video = slides[activeIndex].querySelector("video");
+      if (video && !paused && !document.hidden) {
+        video.play().catch((error) => {
+          console.warn("Homepage showcase video could not autoplay.", error);
+        });
+      }
+    };
+
+    const updateToggle = () => {
+      toggle.setAttribute("aria-pressed", String(paused));
+      toggle.setAttribute("aria-label", paused ? "Resume slideshow" : "Pause slideshow");
+      toggle.innerHTML = paused
+        ? '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    };
+
+    const scheduleNext = () => {
+      stopTimer();
+      if (paused || document.hidden || slides[activeIndex].querySelector("video")) {
+        return;
+      }
+      timer = window.setTimeout(() => showSlide(activeIndex + 1), 6500);
+    };
+
+    function showSlide(index) {
+      stopTimer();
+      const currentVideo = slides[activeIndex].querySelector("video");
+      if (currentVideo) {
+        currentVideo.pause();
+        currentVideo.currentTime = 0;
+      }
+
+      activeIndex = (index + slides.length) % slides.length;
+      slides.forEach((slide, slideIndex) => {
+        const isActive = slideIndex === activeIndex;
+        slide.classList.toggle("is-active", isActive);
+        slide.setAttribute("aria-hidden", String(!isActive));
+        slide.inert = !isActive;
+      });
+      dots.forEach((dot, dotIndex) => {
+        const isActive = dotIndex === activeIndex;
+        dot.classList.toggle("is-active", isActive);
+        if (isActive) {
+          dot.setAttribute("aria-current", "true");
+        } else {
+          dot.removeAttribute("aria-current");
+        }
+      });
+
+      playActiveVideo();
+      scheduleNext();
+    }
+
+    previous.addEventListener("click", () => showSlide(activeIndex - 1));
+    next.addEventListener("click", () => showSlide(activeIndex + 1));
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => showSlide(Number(dot.dataset.slideTo)));
+    });
+    toggle.addEventListener("click", () => {
+      paused = !paused;
+      updateToggle();
+      if (paused) {
+        stopTimer();
+        const video = slides[activeIndex].querySelector("video");
+        if (video) video.pause();
+      } else {
+        playActiveVideo();
+        scheduleNext();
+      }
+    });
+    slides.forEach((slide) => {
+      const video = slide.querySelector("video");
+      if (video) {
+        video.addEventListener("ended", () => {
+          if (!paused && activeIndex === slides.indexOf(slide)) {
+            showSlide(activeIndex + 1);
+          }
+        });
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopTimer();
+        const video = slides[activeIndex].querySelector("video");
+        if (video) video.pause();
+      } else {
+        playActiveVideo();
+        scheduleNext();
+      }
+    });
+
+    updateToggle();
+    showSlide(0);
+  }
+
   /* ---------- Auth tabs (login / signup) ---------- */
   document.querySelectorAll("[data-tabs]").forEach((group) => {
     const tabs = group.querySelectorAll(".tab");

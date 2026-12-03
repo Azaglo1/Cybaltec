@@ -19,15 +19,25 @@
     <tr>
       {% for c in columns %}
       <td>
-        {% if c.link %}<a href="{{ item|attr:c.key }}" target="_blank" rel="noopener">Open</a>
+        {% if c.link %}
+          {% if item.get_absolute_url %}
+          <a href="{{ item.get_absolute_url }}">Open</a>
+          {% else %}
+          <a href="{{ item|attr:c.key }}" target="_blank" rel="noopener">Open</a>
+          {% endif %}
+        {% elif c.key == "profile_photo" %}
+          {% if item.profile_photo %}
+          <img src="{{ item.profile_photo.url }}" alt="{{ item.user.get_full_name }}"
+               style="width:48px;height:48px;object-fit:cover;border-radius:50%">
+          {% else %}—{% endif %}
         {% else %}{{ item|attr:c.key }}{% endif %}
       </td>
       {% endfor %}
-      {% if can_edit and update_url %}
+      {% if can_edit and update_url or delete_url %}
       <td>
         <div class="actions">
-          <a href="{% url update_url pk=item.pk %}">Edit</a>
-          <a href="{% url delete_url pk=item.pk %}">Delete</a>
+          {% if update_url %}<a href="{% url update_url pk=item.pk %}">Edit</a>{% endif %}
+          {% if delete_url %}<a href="{% url delete_url pk=item.pk %}">Delete</a>{% endif %}
         </div>
       </td>
       {% endif %}

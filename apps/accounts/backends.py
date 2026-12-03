@@ -34,3 +34,13 @@ class EmployeeIdBackend(ModelBackend):
         if user and user.check_password(password) and self.user_can_authenticate(user):
             return user
         return None
+
+    def user_can_authenticate(self, user):
+        """Allow active staff accounts to access their staff portal workspace."""
+        if not super().user_can_authenticate(user):
+            return False
+        return bool(
+            user.is_superuser
+            or getattr(user, "is_staff_member", False)
+            or (getattr(user, "role", None) is not None and user.role.is_privileged)
+        )
