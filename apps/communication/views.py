@@ -431,6 +431,5 @@ def get_client_ip(request):
 
 
 def chat_page(request):
-    """Redirect to home with chat widget auto-open."""
-    from django.shortcuts import redirect
-    return redirect("/?chat=1")
+    """Render full-page chat."""
+    return render(request, "communication/chat_page.html")

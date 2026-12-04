@@ -164,5 +164,8 @@
 
   <script src="{% static 'js/main.js' %}?v=3"></script>
   {% block scripts %}{% endblock %}
+  {% if request.GET.chat == "1" %}
+  {% include "communication/chat_widget_floating.html" %}
+  {% endif %}
 </body>
 </html>
