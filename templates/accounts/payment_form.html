@@ -1,0 +1,47 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Billing</span>
+    <h1>Record Payment</h1>
+    <p>Invoice: <a href="{% url 'accounts:invoice_detail' invoice.pk %}">{{ invoice.invoice_number }}</a> · Balance due: {{ invoice.currency }} {{ invoice.balance_due|floatformat:2|intcomma }}</p>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'accounts:invoice_detail' invoice.pk %}">Back to invoice</a>
+</div>
+
+<div class="card" style="max-width:600px">
+  <form method="post" class="form-layout">
+    {% csrf_token %}
+    <input type="hidden" name="invoice" value="{{ invoice.pk }}">
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.amount.id_for_label }}">Amount *</label>
+        {{ form.amount }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.method.id_for_label }}">Method *</label>
+        {{ form.method }}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.reference.id_for_label }}">Reference</label>
+        {{ form.reference }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.payment_date.id_for_label }}">Date *</label>
+        {{ form.payment_date }}
+      </div>
+    </div>
+    <div class="form-field">
+      <label for="{{ form.notes.id_for_label }}">Notes</label>
+      {{ form.notes }}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary">Record payment</button>
+      <a href="{% url 'accounts:invoice_detail' invoice.pk %}" class="btn btn--ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

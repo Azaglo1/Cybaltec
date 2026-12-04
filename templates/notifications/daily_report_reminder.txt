@@ -1,0 +1,18 @@
+<!-- Daily Report Reminder Notification -->
+{% load i18n %}
+{% autoescape off %}
+Hi {{ user.get_full_name|default:user.username }},
+
+This is a friendly reminder to submit your daily report before logging out.
+
+Please take a moment to complete your end-of-day report:
+- Summary of work accomplished today
+- Any blockers or issues encountered
+- Plans for tomorrow
+- Hours worked
+
+You can submit your report by logging into the staff portal and navigating to the Daily Reports section.
+
+Best regards,
+Cybaltec Management System
+{% endautoescape %}

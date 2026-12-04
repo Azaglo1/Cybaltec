@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Our Team :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Our Team</div>
+    <span class="eyebrow">People</span>
+    <h1>The minds behind <span class="accent">Cybaltec.</span></h1>
+    <p>A diverse group of engineers, makers, and problem-solvers united by a passion for building what's next.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--4" style="gap:28px">
+      {% for member in team_members %}
+      <article class="card reveal" data-delay="{{ forloop.counter|divisibleby:'4'|yesno:'4,1' }}">
+        {% if member.photo_url %}
+        <img src="{{ member.photo_url }}" alt="{{ member.name }}" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px 12px 0 0;background:var(--ink-900)" />
+        {% else %}
+        <div class="card__icon" aria-hidden="true" style="height:200px;display:grid;place-items:center;background:var(--ink-900);border-radius:12px 12px 0 0">
+          <span style="font-size:3rem;font-weight:700;color:var(--a1);font-family:var(--font-head)">{{ member.initials }}</span>
+        </div>
+        {% endif %}
+        <div style="padding:20px">
+          <h3 style="margin-bottom:4px">{{ member.name }}</h3>
+          <p style="color:var(--a2-deep);font-size:.9rem;font-weight:500;margin-bottom:4px">{{ member.role }}</p>
+          <p style="color:var(--text-soft);font-size:.82rem;margin-bottom:8px">{{ member.location }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--paper">
+  <div class="container">
+    <div class="center reveal">
+      <span class="eyebrow">Join Us</span>
+      <h2 class="section-title">We're always looking for exceptional talent.</h2>
+      <p class="section-lead">Think you'd be a great fit? Explore open roles or send us your portfolio.</p>
+      <a href="{% url 'core:careers' %}" class="btn btn--primary mt-3">View Careers
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

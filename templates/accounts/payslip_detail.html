@@ -1,0 +1,829 @@
+{% extends "accounts/portfolio_base.html" %}
+{% load static humanize %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>Payslip: {{ payslip.employee.user.get_full_name }}</h1>
+    <p class="payslip-meta">
+      <span class="meta-item"><strong>Employee ID:</strong> {{ payslip.employee.employee_id }}</span>
+      <span class="meta-divider">·</span>
+      <span class="meta-item"><strong>Period:</strong> {{ payslip.payroll_period.name }}</span>
+      <span class="meta-divider">·</span>
+      <span class="meta-item"><strong>{{ payslip.payroll_period.start_date|date:"M j, Y" }} – {{ payslip.payroll_period.end_date|date:"M j, Y" }}</strong></span>
+    </p>
+  </div>
+  <div class="toolbar">
+    <span class="status-badge status-{{ payslip.status }} status-badge--large">
+      {% if payslip.status == "paid" %}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      {% elif payslip.status == "generated" %}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+      {% else %}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+      {% endif %}
+      {{ payslip.get_status_display }}
+    </span>
+    
+    {% if payslip.status == "draft" %}
+    <a class="btn btn--primary" href="{% url 'accounts:payslip_update' payslip.pk %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+      </svg>
+      Edit
+    </a>
+    {% endif %}
+    <a class="btn btn--ghost" href="{% url 'accounts:payslip_line_create' payslip.pk %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Add Line
+    </a>
+    {% if payslip.status != "paid" %}
+    <a class="btn btn--ghost" href="{% url 'accounts:payroll_payment_create' %}?payslip={{ payslip.pk }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      Record Payment
+    </a>
+    {% endif %}
+    <a class="btn btn--ghost" href="{% url 'accounts:payslip_list' %}">Back to list</a>
+  </div>
+</div>
+
+<!-- Employee Info Card -->
+<div class="info-card">
+  <div class="employee-header">
+    <div class="employee-avatar-large">
+      {{ payslip.employee.user.first_name|first }}{{ payslip.employee.user.last_name|first }}
+    </div>
+    <div class="employee-info-main">
+      <h2>{{ payslip.employee.user.get_full_name }}</h2>
+      <div class="employee-meta">
+        <span class="meta-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          {{ payslip.employee.employee_id }}
+        </span>
+        <span class="meta-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          {{ payslip.employee.department.name|default:"—" }}
+        </span>
+        <span class="meta-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          {{ payslip.payroll_period.name }}
+        </span>
+        <span class="meta-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          {{ payslip.days_worked|floatformat:2 }} days worked
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="summary-grid">
+  <div class="summary-card summary-card--basic">
+    <div class="summary-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="1" x2="12" y2="23"></line>
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+      </svg>
+    </div>
+    <div class="summary-content">
+      <span class="summary-label">Basic Salary</span>
+      <span class="summary-value">{{ payslip.currency }} {{ payslip.basic_salary|floatformat:2|intcomma }}</span>
+    </div>
+  </div>
+  
+  <div class="summary-card summary-card--earnings">
+    <div class="summary-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+      </svg>
+    </div>
+    <div class="summary-content">
+      <span class="summary-label">Total Earnings</span>
+      <span class="summary-value">{{ payslip.currency }} {{ payslip.total_earnings|floatformat:2|intcomma }}</span>
+    </div>
+  </div>
+  
+  <div class="summary-card summary-card--deductions">
+    <div class="summary-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12H3M18 6v12M12 6v12M6 6v12"></path>
+      </svg>
+    </div>
+    <div class="summary-content">
+      <span class="summary-label">Total Deductions</span>
+      <span class="summary-value">{{ payslip.currency }} {{ payslip.total_deductions|floatformat:2|intcomma }}</span>
+    </div>
+  </div>
+  
+  <div class="summary-card summary-card--netpay">
+    <div class="summary-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+    </div>
+    <div class="summary-content">
+      <span class="summary-label">Net Pay</span>
+      <span class="summary-value">{{ payslip.currency }} {{ payslip.net_pay|floatformat:2|intcomma }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Earnings & Deductions Table -->
+<div class="card mt-6">
+  <div class="card-header">
+    <h3>Earnings & Deductions</h3>
+    <span class="lines-count">{{ payslip.lines.count }} components</span>
+  </div>
+  
+  {% if payslip.lines.all %}
+  <div class="table-container">
+    <table class="modern-table" id="linesTable">
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Type</th>
+          <th class="text-right">Amount</th>
+          <th>Taxable</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in payslip.lines.select_related "component" %}
+        <tr>
+          <td>
+            <div class="component-cell">
+              <span class="component-name">{{ line.component.name }}</span>
+              {% if line.component.description %}
+              <span class="component-description">{{ line.component.description }}</span>
+              {% endif %}
+            </div>
+          </td>
+          <td>
+            <span class="type-badge type-{{ line.component.component_type }}">
+              {% if line.component.component_type == "earning" %}
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              {% else %}
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              {% endif %}
+              {{ line.component.get_component_type_display }}
+            </span>
+          </td>
+          <td class="text-right">
+            <span class="amount amount-{{ line.component.component_type }}">
+              {{ payslip.currency }} {{ line.amount|floatformat:2|intcomma }}
+            </span>
+          </td>
+          <td>
+            {% if line.component.is_taxable %}
+              <span class="tax-badge taxable">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                Taxable
+              </span>
+            {% else %}
+              <span class="tax-badge non-taxable">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="15" y1="9" x2="9" y2="15"></line>
+                  <line x1="9" y1="9" x2="15" y2="15"></line>
+                </svg>
+                Non-taxable
+              </span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="action-buttons">
+              <a href="{% url 'accounts:payslip_line_update' line.pk %}" class="btn-icon" title="Edit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </a>
+              <a href="{% url 'accounts:payslip_line_delete' line.pk %}" class="btn-icon btn-icon--danger" title="Delete">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="totals-row">
+          <td colspan="2"><strong>Totals</strong></td>
+          <td class="text-right"><strong>{{ payslip.currency }} {{ payslip.total_earnings|floatformat:2|intcomma }}</strong></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr class="totals-row totals-row--deductions">
+          <td colspan="2"><strong>Total Deductions</strong></td>
+          <td class="text-right"><strong>{{ payslip.currency }} {{ payslip.total_deductions|floatformat:2|intcomma }}</strong></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr class="totals-row totals-row--netpay">
+          <td colspan="2"><strong>Net Pay</strong></td>
+          <td class="text-right"><strong>{{ payslip.currency }} {{ payslip.net_pay|floatformat:2|intcomma }}</strong></td>
+          <td></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state-inline">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+      <polyline points="14 2 14 8 20 8"></polyline>
+    </svg>
+    <p>No earnings or deductions added yet.</p>
+    <a href="{% url 'accounts:payslip_line_create' payslip.pk %}" class="btn btn--primary" style="margin-top: 12px;">
+      Add Component
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Payments Table -->
+<div class="card mt-6">
+  <div class="card-header">
+    <h3>Payments</h3>
+    <span class="lines-count">{{ payslip.payments.count }} payment(s)</span>
+  </div>
+  
+  {% if payslip.payments.all %}
+  <div class="table-container">
+    <table class="modern-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th class="text-right">Amount</th>
+          <th>Method</th>
+          <th>Reference</th>
+          <th>Processed By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for payment in payslip.payments.all %}
+        <tr>
+          <td>{{ payment.payment_date|date:"M j, Y" }}</td>
+          <td class="text-right"><strong>{{ payment.amount|floatformat:2|intcomma }} {{ payslip.currency }}</strong></td>
+          <td>
+            <span class="method-badge method-{{ payment.method }}">
+              {% if payment.method == "bank_transfer" %}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              {% elif payment.method == "mobile_money" %}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                  <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                </svg>
+              {% elif payment.method == "cash" %}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              {% else %}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                  <line x1="18" y1="12" x2="6" y2="12"></line>
+                </svg>
+              {% endif %}
+              {{ payment.get_method_display }}
+            </span>
+          </td>
+          <td>{{ payment.reference|default:"—" }}</td>
+          <td>{{ payment.processed_by.get_full_name|default:payment.processed_by.username }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="totals-row">
+          <td><strong>Total Paid</strong></td>
+          <td class="text-right"><strong>{{ payslip.paid_amount|floatformat:2|intcomma }} {{ payslip.currency }}</strong></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr class="totals-row totals-row--balance">
+          <td><strong>Balance Due</strong></td>
+          <td class="text-right"><strong>{{ payslip.balance_due|floatformat:2|intcomma }} {{ payslip.currency }}</strong></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state-inline">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <p>No payments recorded for this payslip.</p>
+    {% if payslip.status != "paid" %}
+    <a href="{% url 'accounts:payroll_payment_create' %}?payslip={{ payslip.pk }}" class="btn btn--primary" style="margin-top: 12px;">
+      Record Payment
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Notes -->
+{% if payslip.notes %}
+<div class="card mt-6">
+  <div class="card-header">
+    <h3>Notes</h3>
+  </div>
+  <div class="card-body">
+    <div class="notes-content">{{ payslip.notes|linebreaks }}</div>
+  </div>
+</div>
+{% endif %}
+
+<style>
+/* Payslip Meta */
+.payslip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.payslip-meta .meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.meta-divider {
+  color: var(--border-color);
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Status Badge Large */
+.status-badge--large {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Info Card */
+.info-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.employee-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  background: linear-gradient(135deg, var(--primary-bg) 0%, var(--info-bg) 100%);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.employee-avatar-large {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 28px;
+  box-shadow: var(--shadow-lg);
+}
+
+.employee-info-main h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.employee-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.meta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary-dark);
+}
+
+/* Summary Grid */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.2s ease;
+}
+
+.summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-light);
+}
+
+.summary-card--basic .summary-icon { background: var(--info-bg); color: var(--info); }
+.summary-card--earnings .summary-icon { background: var(--success-bg); color: var(--success); }
+.summary-card--deductions .summary-icon { background: var(--warning-bg); color: var(--warning); }
+.summary-card--netpay .summary-icon { background: var(--primary); color: white; }
+
+.summary-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.summary-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.summary-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 4px;
+}
+
+/* Card */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+}
+
+.card-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.lines-count {
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--bg);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.card-body {
+  padding: 24px;
+}
+
+.notes-content {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+/* Table */
+.table-container {
+  overflow-x: auto;
+}
+
+.modern-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.modern-table th {
+  text-align: left;
+  padding: 14px 20px;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.modern-table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.modern-table tbody tr {
+  transition: all 0.15s ease;
+}
+
+.modern-table tbody tr:hover {
+  background: var(--bg-secondary);
+}
+
+.modern-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.text-right {
+  text-align: right;
+}
+
+/* Component Cell */
+.component-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.component-name {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.component-description {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Type Badge */
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.type-earning { background: var(--success-bg); color: var(--success); }
+.type-deduction { background: var(--warning-bg); color: var(--warning); }
+
+/* Amount */
+.amount {
+  font-weight: 600;
+  font-family: monospace;
+  font-size: 14px;
+}
+
+.amount-earning { color: var(--success); }
+.amount-deduction { color: var(--warning); }
+
+/* Tax Badge */
+.tax-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.tax-badge.taxable { background: var(--success-bg); color: var(--success); }
+.tax-badge.non-taxable { background: var(--grey-bg); color: var(--text-muted); }
+
+/* Method Badge */
+.method-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.method-bank_transfer { background: var(--info-bg); color: var(--info); }
+.method-mobile_money { background: var(--success-bg); color: var(--success); }
+.method-cash { background: var(--warning-bg); color: var(--warning); }
+.method-cheque { background: var(--grey-bg); color: var(--text-muted); }
+.method-other { background: var(--primary-bg); color: var(--primary); }
+
+/* Action Buttons */
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-icon:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-bg);
+  transform: translateY(-1px);
+}
+
+.btn-icon--danger:hover {
+  color: white;
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.btn-icon--primary:hover {
+  color: white;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Totals Row */
+.totals-row {
+  background: var(--bg-secondary);
+}
+
+.totals-row td {
+  border-top: 2px solid var(--border-color);
+  border-bottom: none;
+  padding-top: 16px;
+}
+
+.totals-row--deductions td {
+  border-top: 1px solid var(--border-color);
+}
+
+.totals-row--netpay {
+  background: var(--primary-bg) !important;
+}
+
+.totals-row--netpay td {
+  border-top: 2px solid var(--primary);
+  color: var(--primary-dark);
+}
+
+.totals-row--balance td {
+  border-top: 2px solid var(--border-color);
+  color: var(--danger);
+}
+
+/* Empty State Inline */
+.empty-state-inline {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+
+.empty-state-inline svg {
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state-inline p {
+  margin: 0 0 16px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .modern-table th:nth-child(4),
+  .modern-table td:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .employee-header {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .employee-meta {
+    justify-content: center;
+  }
+  
+  .toolbar {
+    flex-direction: column;
+  }
+  
+  .toolbar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .modern-table th:nth-child(5),
+  .modern-table td:nth-child(5) {
+    display: none;
+  }
+}
+</style>
+{% endblock %}

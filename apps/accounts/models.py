@@ -2,20 +2,33 @@ from django.contrib.auth.models import AbstractUser
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.core.validators import MinValueValidator
+from decimal import Decimal
 
 
 class Role(models.Model):
     """Access role within the organisation (e.g. Admin, Manager, Staff)."""
 
     name = models.CharField(max_length=50, unique=True)
+    display_name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     is_privileged = models.BooleanField(default=False)
+    is_system = models.BooleanField(default=False, help_text="System roles cannot be deleted")
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, null=True)
 
     class Meta:
         ordering = ["name"]
 
     def __str__(self):
-        return self.name
+        return self.display_name or self.name
+
+    def has_permission(self, codename, app_label):
+        """Check if this role has a specific permission."""
+        return self.core_permissions.filter(
+            permission__codename=codename,
+            permission__content_type__app_label=app_label
+        ).exists()
 
 
 class User(AbstractUser):
@@ -140,3 +153,508 @@ class StaffActivity(models.Model):
 
     def __str__(self):
         return f"{self.method} {self.path} ({self.status_code})"
+
+
+# =====================================================================
+# BILLING / INVOICING
+# =====================================================================
+
+class Customer(models.Model):
+    """Customer from the main website or manual entry."""
+
+    name = models.CharField(max_length=200)
+    email = models.EmailField()
+    phone = models.CharField(max_length=30, blank=True)
+    company = models.CharField(max_length=200, blank=True)
+    address = models.TextField(blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    country = models.CharField(max_length=100, default="Ghana")
+    tax_id = models.CharField(max_length=50, blank=True, help_text="TIN/VAT number")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name} ({self.email})"
+
+
+class Invoice(models.Model):
+    """Invoice issued to a customer."""
+
+    STATUS_CHOICES = [
+        ("draft", "Draft"),
+        ("sent", "Sent"),
+        ("paid", "Paid"),
+        ("overdue", "Overdue"),
+        ("cancelled", "Cancelled"),
+    ]
+
+    invoice_number = models.CharField(max_length=30, unique=True)
+    customer = models.ForeignKey(
+        Customer, on_delete=models.PROTECT, related_name="invoices"
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="draft")
+    issue_date = models.DateField(default=timezone.localdate)
+    due_date = models.DateField()
+    currency = models.CharField(max_length=3, default="GHS")
+    subtotal = models.DecimalField(
+        max_digits=14, decimal_places=2, default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))]
+    )
+    tax_rate = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal("0.00"),
+        help_text="Percentage (e.g. 12.50 for 12.5%)"
+    )
+    tax_amount = models.DecimalField(
+        max_digits=14, decimal_places=2, default=Decimal("0.00")
+    )
+    total = models.DecimalField(
+        max_digits=14, decimal_places=2, default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))]
+    )
+    amount_paid = models.DecimalField(
+        max_digits=14, decimal_places=2, default=Decimal("0.00")
+    )
+    notes = models.TextField(blank=True)
+    terms = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="invoices_created",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-issue_date", "-invoice_number"]
+
+    def __str__(self):
+        return f"Invoice {self.invoice_number} — {self.customer.name}"
+
+    @property
+    def balance_due(self):
+        return self.total - self.amount_paid
+
+    @property
+    def is_overdue(self):
+        if self.status in ("paid", "cancelled"):
+            return False
+        return timezone.localdate() > self.due_date
+
+
+class InvoiceLine(models.Model):
+    """Line item on an invoice."""
+
+    invoice = models.ForeignKey(
+        Invoice, on_delete=models.CASCADE, related_name="lines"
+    )
+    description = models.CharField(max_length=300)
+    quantity = models.DecimalField(
+        max_digits=10, decimal_places=2, default=Decimal("1.00"),
+        validators=[MinValueValidator(Decimal("0.01"))]
+    )
+    unit_price = models.DecimalField(
+        max_digits=12, decimal_places=2, default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))]
+    )
+    line_total = models.DecimalField(
+        max_digits=14, decimal_places=2, default=Decimal("0.00")
+    )
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+
+    def __str__(self):
+        return f"{self.invoice.invoice_number} — {self.description}"
+
+    def save(self, *args, **kwargs):
+        self.line_total = self.quantity * self.unit_price
+        super().save(*args, **kwargs)
+
+
+class Payment(models.Model):
+    """Payment received against an invoice."""
+
+    METHOD_CHOICES = [
+        ("cash", "Cash"),
+        ("bank_transfer", "Bank Transfer"),
+        ("mobile_money", "Mobile Money"),
+        ("card", "Card"),
+        ("cheque", "Cheque"),
+        ("other", "Other"),
+    ]
+
+    invoice = models.ForeignKey(
+        Invoice, on_delete=models.CASCADE, related_name="payments"
+    )
+    amount = models.DecimalField(
+        max_digits=14, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))]
+    )
+    method = models.CharField(max_length=20, choices=METHOD_CHOICES)
+    reference = models.CharField(max_length=100, blank=True)
+    payment_date = models.DateField(default=timezone.localdate)
+    notes = models.TextField(blank=True)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="payments_recorded",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-payment_date", "-created_at"]
+
+    def __str__(self):
+        return f"Payment {self.amount} {self.invoice.currency} for {self.invoice.invoice_number}"
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # Update invoice amount_paid
+        self.invoice.amount_paid = sum(p.amount for p in self.invoice.payments.all())
+        if self.invoice.amount_paid >= self.invoice.total:
+            self.invoice.status = "paid"
+            self.invoice.paid_at = timezone.now()
+        elif self.invoice.amount_paid > 0:
+            self.invoice.status = "sent"  # partial payment
+        self.invoice.save(update_fields=["amount_paid", "status", "paid_at"])
+
+
+# =====================================================================
+# PAYROLL
+# =====================================================================
+
+class PayrollPeriod(models.Model):
+    """A payroll period (e.g., monthly)."""
+
+    PERIOD_TYPES = [
+        ("monthly", "Monthly"),
+        ("biweekly", "Bi-weekly"),
+        ("weekly", "Weekly"),
+    ]
+
+    name = models.CharField(max_length=50, help_text="e.g., December 2026")
+    period_type = models.CharField(max_length=20, choices=PERIOD_TYPES, default="monthly")
+    start_date = models.DateField()
+    end_date = models.DateField()
+    pay_date = models.DateField()
+    is_processed = models.BooleanField(default=False)
+    is_closed = models.BooleanField(default=False)
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="payroll_periods_created",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-start_date"]
+        constraints = [
+            models.UniqueConstraint(fields=["start_date", "end_date", "period_type"], name="unique_payroll_period")
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.start_date} to {self.end_date})"
+
+    @property
+    def duration_days(self):
+        return (self.end_date - self.start_date).days + 1
+
+    @property
+    def status(self):
+        if self.is_closed:
+            return "closed"
+        elif self.is_processed:
+            return "processed"
+        return "draft"
+
+    @property
+    def total_net_pay(self):
+        from decimal import Decimal
+        return self.payslips.aggregate(total=models.Sum("net_pay"))["total"] or Decimal("0")
+
+    @property
+    def currency(self):
+        first_payslip = self.payslips.first()
+        return first_payslip.currency if first_payslip else "GHS"
+
+
+class SalaryComponent(models.Model):
+    """A component of salary (basic, allowance, deduction, etc.)."""
+
+    COMPONENT_TYPES = [
+        ("earning", "Earning"),
+        ("deduction", "Deduction"),
+    ]
+
+    CALCULATION_TYPES = [
+        ("fixed", "Fixed Amount"),
+        ("percentage", "Percentage of Basic"),
+        ("per_day", "Per Day"),
+        ("per_hour", "Per Hour"),
+    ]
+
+    name = models.CharField(max_length=100)
+    component_type = models.CharField(max_length=20, choices=COMPONENT_TYPES)
+    calculation_type = models.CharField(max_length=20, choices=CALCULATION_TYPES, default="fixed")
+    default_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, default=Decimal("0.00")
+    )
+    percentage = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal("0.00"),
+        help_text="Used when calculation_type is 'percentage'"
+    )
+    is_taxable = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=True)
+    description = models.TextField(blank=True)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["component_type", "sort_order", "name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.get_component_type_display()})"
+
+
+class EmployeeSalary(models.Model):
+    """Employee's salary structure for a period."""
+
+    employee = models.ForeignKey(
+        "employees.EmployeeProfile",
+        on_delete=models.PROTECT,
+        related_name="salary_structures",
+    )
+    effective_from = models.DateField()
+    effective_to = models.DateField(null=True, blank=True)
+    basic_salary = models.DecimalField(
+        max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))]
+    )
+    currency = models.CharField(max_length=3, default="GHS")
+    is_active = models.BooleanField(default=True)
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="salary_structures_created",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-effective_from"]
+
+    def __str__(self):
+        return f"{self.employee} — {self.basic_salary} {self.currency} from {self.effective_from}"
+
+
+class EmployeeSalaryComponent(models.Model):
+    """Specific component values for an employee's salary."""
+
+    salary = models.ForeignKey(
+        EmployeeSalary, on_delete=models.CASCADE, related_name="components"
+    )
+    component = models.ForeignKey(
+        SalaryComponent, on_delete=models.PROTECT, related_name="employee_values"
+    )
+    amount = models.DecimalField(
+        max_digits=12, decimal_places=2, default=Decimal("0.00")
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        unique_together = ["salary", "component"]
+
+    def __str__(self):
+        return f"{self.salary.employee} — {self.component.name}: {self.amount}"
+
+
+class Payslip(models.Model):
+    """Generated payslip for an employee for a payroll period."""
+
+    STATUS_CHOICES = [
+        ("draft", "Draft"),
+        ("generated", "Generated"),
+        ("paid", "Paid"),
+    ]
+
+    payroll_period = models.ForeignKey(
+        PayrollPeriod, on_delete=models.PROTECT, related_name="payslips"
+    )
+    employee = models.ForeignKey(
+        "employees.EmployeeProfile",
+        on_delete=models.PROTECT,
+        related_name="payslips",
+    )
+    salary_structure = models.ForeignKey(
+        EmployeeSalary, on_delete=models.PROTECT, related_name="payslips"
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="draft")
+    basic_salary = models.DecimalField(max_digits=12, decimal_places=2)
+    total_earnings = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    total_deductions = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    net_pay = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    days_worked = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0.00"))
+    currency = models.CharField(max_length=3, default="GHS")
+    generated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="payslips_generated",
+        null=True, blank=True,
+    )
+    generated_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-payroll_period__start_date", "employee__employee_id"]
+        unique_together = ["payroll_period", "employee"]
+
+    def __str__(self):
+        return f"Payslip {self.employee} — {self.payroll_period.name}"
+
+    @property
+    def paid_amount(self):
+        from decimal import Decimal
+        return self.payments.aggregate(total=models.Sum("amount"))["total"] or Decimal("0")
+
+    @property
+    def balance_due(self):
+        return self.net_pay - self.paid_amount
+
+
+class PayslipLine(models.Model):
+    """Line item on a payslip."""
+
+    payslip = models.ForeignKey(
+        Payslip, on_delete=models.CASCADE, related_name="lines"
+    )
+    component = models.ForeignKey(
+        SalaryComponent, on_delete=models.PROTECT, related_name="payslip_lines"
+    )
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+
+    def __str__(self):
+        return f"{self.payslip} — {self.component.name}: {self.amount}"
+
+
+class PayrollPayment(models.Model):
+    """Payment record for payroll (bank transfer, cash, etc.)."""
+
+    METHOD_CHOICES = [
+        ("bank_transfer", "Bank Transfer"),
+        ("cash", "Cash"),
+        ("mobile_money", "Mobile Money"),
+        ("cheque", "Cheque"),
+    ]
+
+    payslip = models.ForeignKey(
+        Payslip, on_delete=models.CASCADE, related_name="payments"
+    )
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    method = models.CharField(max_length=20, choices=METHOD_CHOICES)
+    reference = models.CharField(max_length=100, blank=True)
+    payment_date = models.DateField(default=timezone.localdate)
+    processed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="payroll_payments_processed",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-payment_date"]
+
+    def __str__(self):
+        return f"Payroll payment {self.amount} for {self.payslip}"
+
+
+# =====================================================================
+# PORTFOLIO (existing)
+# =====================================================================
+
+class PortfolioStock(models.Model):
+    """A manually tracked company/security in the Accounts portfolio."""
+
+    company_name = models.CharField(max_length=160)
+    ticker = models.CharField(max_length=20, unique=True)
+    exchange = models.CharField(max_length=80, blank=True)
+    currency = models.CharField(max_length=3, default="GBP")
+    current_price = models.DecimalField(
+        max_digits=16, decimal_places=4, null=True, blank=True,
+        validators=[MinValueValidator(0)],
+    )
+    price_as_of = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["company_name"]
+
+    def __str__(self):
+        return f"{self.company_name} ({self.ticker})"
+
+
+class PortfolioTransaction(models.Model):
+    """A manually recorded portfolio entry; it does not place a trade."""
+
+    BUY = "buy"
+    SELL = "sell"
+    TRANSACTION_TYPES = [(BUY, "Buy"), (SELL, "Sell")]
+
+    stock = models.ForeignKey(
+        PortfolioStock, on_delete=models.PROTECT, related_name="transactions"
+    )
+    transaction_type = models.CharField(max_length=4, choices=TRANSACTION_TYPES)
+    quantity = models.DecimalField(
+        max_digits=16, decimal_places=4, validators=[MinValueValidator(0.0001)]
+    )
+    price_per_share = models.DecimalField(
+        max_digits=16, decimal_places=4, validators=[MinValueValidator(0.0001)]
+    )
+    transaction_date = models.DateField(default=timezone.localdate)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="portfolio_transactions",
+    )
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-transaction_date", "-recorded_at"]
+
+    def __str__(self):
+        return f"{self.get_transaction_type_display()} {self.quantity} {self.stock.ticker}"
+
+
+class PortfolioSnapshot(models.Model):
+    """A manually entered monthly portfolio value and performance figure."""
+
+    month = models.DateField(unique=True)
+    value_gbp = models.DecimalField(
+        max_digits=16, decimal_places=2, validators=[MinValueValidator(0)]
+    )
+    monthly_change_percent = models.DecimalField(
+        max_digits=8, decimal_places=2, null=True, blank=True
+    )
+    note = models.CharField(max_length=240, blank=True)
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="portfolio_snapshots",
+    )
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-month"]
+
+    def __str__(self):
+        return f"Portfolio snapshot for {self.month:%Y-%m}"

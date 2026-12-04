@@ -11,8 +11,8 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 
+from apps.accounts.views import StaffLoginView, StaffLogoutView, StaffPasswordChangeView, StaffProfileView, StaffProfileEditView, SupportTicketList, SupportTicketCreate, SupportTicketListView, SupportTicketCreateView, SupportTicketDetailView, staff_dashboard
 from apps.core import views
-from apps.accounts.views import StaffLoginView, StaffLogoutView, StaffPasswordChangeView, StaffProfileView, StaffProfileEditView, SupportTicketList, SupportTicketCreate, SupportTicketListView, SupportTicketCreateView, SupportTicketDetailView
 
 urlpatterns = [
     path("", lambda request: redirect("management:home")),
@@ -36,7 +36,7 @@ urlpatterns = [
     path("profile/edit/", StaffProfileEditView.as_view(), name="profile_edit"),
     path("support/", SupportTicketList.as_view(), name="support_ticket_list"),
     path("support/new/", SupportTicketCreate.as_view(), name="support_ticket_create"),
-    path("dashboard/", views.dashboard, name="dashboard"),
+    path("dashboard/", staff_dashboard, name="dashboard"),
     path("check-in/", views.checkin, name="checkin"),
     path("support/tickets/", SupportTicketListView.as_view(), name="support_ticket_list"),
     path("support/tickets/new/", SupportTicketCreateView.as_view(), name="support_ticket_create"),

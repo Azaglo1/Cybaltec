@@ -1,0 +1,60 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>{{ salary.employee.user.get_full_name }} ({{ salary.employee.employee_id }})</h1>
+    <p>Basic: {{ salary.currency }} {{ salary.basic_salary|floatformat:2|intcomma }} · Effective {{ salary.effective_from|date:"j M Y" }} {% if salary.effective_to %}to {{ salary.effective_to|date:"j M Y" }}{% endif %}</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn--primary" href="{% url 'accounts:employee_salary_component_create' salary.pk %}">Add component</a>
+    <a class="btn btn--ghost" href="{% url 'accounts:employee_salary_update' salary.pk %}">Edit</a>
+    <a class="btn btn--ghost" href="{% url 'accounts:employee_salary_list' %}">Back to list</a>
+  </div>
+</div>
+
+<div class="grid grid--2">
+  <div class="card">
+    <h3>Salary Details</h3>
+    <dl class="dl-horizontal">
+      <dt>Employee</dt><dd>{{ salary.employee.user.get_full_name }} ({{ salary.employee.employee_id }})</dd>
+      <dt>Department</dt><dd>{{ salary.employee.department.name|default:"—" }}</dd>
+      <dt>Basic salary</dt><dd>{{ salary.currency }} {{ salary.basic_salary|floatformat:2|intcomma }}</dd>
+      <dt>Currency</dt><dd>{{ salary.currency }}</dd>
+      <dt>Effective from</dt><dd>{{ salary.effective_from|date:"j M Y" }}</dd>
+      <dt>Effective to</dt><dd>{{ salary.effective_to|date:"j M Y"|default:"Open-ended" }}</dd>
+      <dt>Active</dt><dd>{{ salary.is_active|yesno:"Yes,No" }}</dd>
+      <dt>Created by</dt><dd>{{ salary.created_by.get_full_name|default:salary.created_by.username }}</dd>
+      <dt>Created</dt><dd>{{ salary.created_at|date:"j M Y H:i" }}</dd>
+    </dl>
+    {% if salary.notes %}
+    <h4 style="margin-top:16px">Notes</h4>
+    <p>{{ salary.notes|linebreaks }}</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Components</h3>
+    {% if salary.components.all %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Component</th><th>Type</th><th>Amount</th><th>Active</th><th></th></tr></thead>
+        <tbody>
+        {% for esc in salary.components.all.select_related("component") %}
+          <tr>
+            <td>{{ esc.component.name }}</td>
+            <td><span class="tag tag--{{ esc.component.component_type }}">{{ esc.component.get_component_type_display }}</span></td>
+            <td>{{ esc.amount|floatformat:2 }} {{ salary.currency }}</td>
+            <td>{{ esc.is_active|yesno:"Yes,No" }}</td>
+            <td><a href="{% url 'accounts:employee_salary_component_update' esc.pk %}">Edit</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p>No components assigned. <a href="{% url 'accounts:employee_salary_component_create' salary.pk %}">Add components</a>.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

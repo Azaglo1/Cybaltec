@@ -19,3 +19,25 @@ class Report(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class DailyReport(models.Model):
+    """End-of-day report submitted by staff before logging out."""
+    
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name="daily_reports",
+    )
+    date = models.DateField()
+    summary = models.TextField(help_text="What did you accomplish today?")
+    blockers = models.TextField(blank=True, help_text="Any blockers or issues?")
+    tomorrow_plan = models.TextField(blank=True, help_text="What's planned for tomorrow?")
+    hours_worked = models.DecimalField(max_digits=4, decimal_places=1, default=8.0)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ["user", "date"]
+        ordering = ["-date"]
+
+    def __str__(self):
+        return f"{self.user.get_full_name()} - {self.date}"

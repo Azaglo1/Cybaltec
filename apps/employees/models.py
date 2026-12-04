@@ -42,6 +42,10 @@ class EmployeeProfile(models.Model):
 
     class Meta:
         ordering = ["employee_id"]
+        permissions = [
+            ("view_own_profile", "Can view own profile"),
+            ("view_department", "Can view department"),
+        ]
 
     def __str__(self):
         return f"{self.user.get_full_name()} ({self.employee_id})"

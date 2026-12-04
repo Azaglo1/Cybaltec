@@ -1,0 +1,22 @@
+<!-- Task Completed Notification -->
+{% load i18n %}
+{% autoescape off %}
+Hi {{ user.get_full_name|default:user.username }},
+
+Your task has been marked as completed: "{{ task.title }}"
+
+Details:
+- Task: {{ task.title }}
+- Status: {{ task.get_status_display }}
+- Completed by: {{ task.approved_by.get_full_name|default:task.approved_by.username|default:"System" }}
+- Completed at: {{ task.updated_at|date:"M d, Y H:i"|default:"Just now" }}
+
+{% if task.description %}
+Description: {{ task.description }}
+{% endif %}
+
+Thank you for your work on this task.
+
+Best regards,
+Cybaltec Management System
+{% endautoescape %}

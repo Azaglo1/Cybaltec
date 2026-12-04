@@ -1,0 +1,23 @@
+<!-- Task Assignment Notification -->
+{% load i18n %}
+{% autoescape off %}
+Hi {{ user.get_full_name|default:user.username }},
+
+You have been assigned a new task: "{{ task.title }}"
+
+Details:
+- Task: {{ task.title }}
+- Description: {{ task.description|default:"No description provided" }}
+- Priority: {{ task.get_priority_display }}
+- Due Date: {{ task.due_date|date:"M d, Y"|default:"Not set" }}
+- Department: {{ task.department.name|default:"Not assigned" }}
+
+Please log in to the staff portal to view the full details and start working on this task.
+
+{% if task.meeting_url %}
+Meeting Link: {{ task.meeting_url }}
+{% endif %}
+
+Best regards,
+Cybaltec Management System
+{% endautoescape %}

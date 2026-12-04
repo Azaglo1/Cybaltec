@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Leave a Review :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Leave a Review</div>
+    <span class="eyebrow">Feedback</span>
+    <h1>Share your <span class="accent">experience.</span></h1>
+    <p>Your feedback helps us improve and helps others make informed decisions.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--2" style="gap:48px;align-items:start">
+      <div class="reveal">
+        <h2 class="section-title">What our clients say.</h2>
+        {% if testimonials %}
+        <div class="space-y-4 mt-4">
+          {% for t in testimonials %}
+          <figure class="quote">
+            <div class="quote__mark" aria-hidden="true">&ldquo;</div>
+            <p>{{ t.quote }}</p>
+            <figcaption class="quote__author">
+              <span class="quote__avatar">{{ t.avatar_initials|default:"?" }}</span>
+              <div><b>{{ t.name }}</b><span>{{ t.role }}{% if t.company %}, {{ t.company }}{% endif %}</span></div>
+            </figcaption>
+          </figure>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p style="color:var(--text-soft)">No reviews yet. Be the first to share your experience!</p>
+        {% endif %}
+      </div>
+
+      <div class="reveal">
+        <div class="auth-card" style="padding:32px">
+          <h3 style="margin-bottom:8px">Leave a review</h3>
+          <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:24px">We value your honest feedback. All reviews are moderated before publication.</p>
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+            
+            <div class="row-2">
+              <div class="field">{{ form.name.label_tag }} {{ form.name }}</div>
+              <div class="field">{{ form.role.label_tag }} {{ form.role }}</div>
+            </div>
+
+            <div class="field">{{ form.company.label_tag }} {{ form.company }}</div>
+
+            <div class="field">{{ form.quote.label_tag }} {{ form.quote }}</div>
+
+            <button type="submit" class="btn btn--primary btn--block" style="margin-top:8px">
+              Submit Review
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Billing</span>
+    <h1>Invoice {{ invoice.invoice_number }}</h1>
+    <p>{{ invoice.customer.name }} · {{ invoice.issue_date|date:"j M Y" }} · Due {{ invoice.due_date|date:"j M Y" }}</p>
+  </div>
+  <div class="toolbar">
+    {% if invoice.status != "sent" and invoice.status != "paid" %}
+    <a class="btn btn--primary" href="{% url 'accounts:invoice_update' invoice.pk %}">Edit</a>
+    {% endif %}
+    <a class="btn btn--ghost" href="{% url 'accounts:invoice_line_create' invoice.pk %}">Add line item</a>
+    <a class="btn btn--ghost" href="{% url 'accounts:payment_create' invoice.pk %}">Record payment</a>
+    <a class="btn btn--ghost" href="{% url 'accounts:invoice_list' %}">Back to list</a>
+  </div>
+</div>
+
+<div class="grid grid--2">
+  <div class="card">
+    <h3>Invoice Details</h3>
+    <dl class="dl-horizontal">
+      <dt>Customer</dt><dd><a href="{% url 'accounts:customer_detail' invoice.customer.pk %}">{{ invoice.customer.name }}</a></dd>
+      <dt>Email</dt><dd>{{ invoice.customer.email }}</dd>
+      <dt>Status</dt><dd><span class="tag tag--{{ invoice.status }}">{{ invoice.get_status_display }}</span></dd>
+      <dt>Issue date</dt><dd>{{ invoice.issue_date|date:"j M Y" }}</dd>
+      <dt>Due date</dt><dd>{{ invoice.due_date|date:"j M Y" }}</dd>
+      <dt>Currency</dt><dd>{{ invoice.currency }}</dd>
+      <dt>Tax rate</dt><dd>{{ invoice.tax_rate }}%</dd>
+      <dt>Created by</dt><dd>{{ invoice.created_by.get_full_name|default:invoice.created_by.username }}</dd>
+      <dt>Created</dt><dd>{{ invoice.created_at|date:"j M Y H:i" }}</dd>
+      {% if invoice.sent_at %}<dt>Sent</dt><dd>{{ invoice.sent_at|date:"j M Y H:i" }}</dd>{% endif %}
+      {% if invoice.paid_at %}<dt>Paid</dt><dd>{{ invoice.paid_at|date:"j M Y H:i" }}</dd>{% endif %}
+    </dl>
+  </div>
+  <div class="card">
+    <h3>Totals</h3>
+    <dl class="dl-horizontal" style="font-size:1.1rem">
+      <dt>Subtotal</dt><dd>{{ invoice.currency }} {{ invoice.subtotal|floatformat:2|intcomma }}</dd>
+      <dt>Tax ({{ invoice.tax_rate }}%)</dt><dd>{{ invoice.currency }} {{ invoice.tax_amount|floatformat:2|intcomma }}</dd>
+      <dt style="border-top:2px solid var(--line);padding-top:8px">Total</dt><dd style="border-top:2px solid var(--line);padding-top:8px;font-weight:700">{{ invoice.currency }} {{ invoice.total|floatformat:2|intcomma }}</dd>
+      <dt>Amount paid</dt><dd>{{ invoice.currency }} {{ invoice.amount_paid|floatformat:2|intcomma }}</dd>
+      <dt style="color:{% if invoice.balance_due > 0 %}var(--danger){% else %}var(--success){% endif %};font-weight:600">Balance due</dt>
+      <dd style="color:{% if invoice.balance_due > 0 %}var(--danger){% else %}var(--success){% endif %};font-weight:600">{{ invoice.currency }} {{ invoice.balance_due|floatformat:2|intcomma }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="mgmt-head" style="margin-bottom:12px">
+    <h2>Line Items</h2>
+  </div>
+  {% if invoice.lines.all %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Unit price</th><th>Total</th><th></th></tr></thead>
+      <tbody>
+      {% for line in invoice.lines.all %}
+        <tr>
+          <td>{{ line.sort_order }}</td>
+          <td>{{ line.description }}</td>
+          <td>{{ line.quantity|floatformat:2 }}</td>
+          <td>{{ invoice.currency }} {{ line.unit_price|floatformat:2|intcomma }}</td>
+          <td>{{ invoice.currency }} {{ line.line_total|floatformat:2|intcomma }}</td>
+          <td>
+            <a href="{% url 'accounts:invoice_line_update' line.pk %}">Edit</a>
+            <a href="{% url 'accounts:invoice_line_delete' line.pk %}" class="text-danger">Delete</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No line items. <a href="{% url 'accounts:invoice_line_create' invoice.pk %}">Add the first line item</a>.</p>
+  {% endif %}
+</div>
+
+<div class="card mt-4">
+  <h2>Payments</h2>
+  {% if invoice.payments.all %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th><th>Recorded by</th><th>Notes</th></tr></thead>
+      <tbody>
+      {% for payment in invoice.payments.all %}
+        <tr>
+          <td>{{ payment.payment_date|date:"j M Y" }}</td>
+          <td>{{ payment.amount|floatformat:2|intcomma }} {{ invoice.currency }}</td>
+          <td>{{ payment.get_method_display }}</td>
+          <td>{{ payment.reference|default:"—" }}</td>
+          <td>{{ payment.recorded_by.get_full_name|default:payment.recorded_by.username }}</td>
+          <td>{{ payment.notes|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No payments recorded.</p>
+  {% endif %}
+</div>
+
+{% if invoice.notes %}
+<div class="card mt-4">
+  <h3>Notes</h3>
+  <p>{{ invoice.notes|linebreaks }}</p>
+</div>
+{% endif %}
+
+{% if invoice.terms %}
+<div class="card mt-4">
+  <h3>Terms & Conditions</h3>
+  <p>{{ invoice.terms|linebreaks }}</p>
+</div>
+{% endif %}
+{% endblock %}

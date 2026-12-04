@@ -1,0 +1,24 @@
+<!-- Leave Request Approved Notification -->
+{% load i18n %}
+{% autoescape off %}
+Hi {{ user.get_full_name|default:user.username }},
+
+Your leave request has been approved!
+
+Leave Details:
+- Leave Type: {{ leave_request.get_leave_type_display }}
+- Start Date: {{ leave_request.start_date|date:"M d, Y" }}
+- End Date: {{ leave_request.end_date|date:"M d, Y" }}
+- Total Days: {{ leave_request.total_days }}
+- Approved by: {{ leave_request.reviewed_by.get_full_name|default:leave_request.reviewed_by.username|default:"System" }}
+- Approved at: {{ leave_request.updated_at|date:"M d, Y H:i"|default:"Just now" }}
+
+{% if leave_request.reason %}
+Reason: {{ leave_request.reason }}
+{% endif %}
+
+Enjoy your time off!
+
+Best regards,
+Cybaltec Management System
+{% endautoescape %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Trophy Room :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Trophy Room</div>
+    <span class="eyebrow">Achievements</span>
+    <h1>Our <span class="accent">recognition.</span></h1>
+    <p>Milestones, awards, and honors earned through engineering excellence and partnership.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if trophies %}
+    <div class="grid grid--3" style="gap:28px">
+      {% for trophy in trophies %}
+      <article class="card reveal" data-delay="{{ forloop.counter }}">
+        {% if trophy.image %}
+        <img src="{{ trophy.image.url }}" alt="{{ trophy.name }}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px 12px 0 0;background:var(--ink-900)" />
+        {% else %}
+        <div class="card__icon" aria-hidden="true" style="height:180px;display:grid;place-items:center;background:var(--ink-900);border-radius:12px 12px 0 0">
+          <svg viewBox="0 0 24 24" fill="none" width="48" height="48" style="color:var(--a1)"><path d="M12 2l2.4 4.8L20 8l-3.5 4 1 5.5L12 15l-5.5 2.5 1-5.5L4 8l5.6-1.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        {% endif %}
+        <div style="padding:20px;display:flex;flex-direction:column;height:100%">
+          <div style="margin-bottom:12px">
+            {% if trophy.category %}
+            <span class="tag" style="font-size:.7rem;background:var(--grad);color:#04121a;padding:4px 10px;border-radius:999px">{{ trophy.category }}</span>
+            {% endif %}
+            <span class="tag" style="font-size:.7rem;background:var(--ink-800);color:var(--text-inv);margin-left:8px">{{ trophy.year }}</span>
+          </div>
+          <h3 style="margin-bottom:8px">{{ trophy.name }}</h3>
+          {% if trophy.description %}
+          <p style="color:var(--text-soft);font-size:.9rem;flex:1">{{ trophy.description }}</p>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="center reveal" style="padding:80px 20px">
+      <div class="card__icon" aria-hidden="true" style="margin-bottom:24px">
+        <svg viewBox="0 0 24 24" fill="none" width="64" height="64" style="color:var(--text-soft)"><path d="M12 2l2.4 4.8L20 8l-3.5 4 1 5.5L12 15l-5.5 2.5 1-5.5L4 8l5.6-1.2z" stroke="currentColor" stroke-width="1.5"/></svg>
+      </div>
+      <h2 class="section-title">Trophy Room coming soon</h2>
+      <p class="section-lead">Our awards and achievements showcase is being prepared. Check back soon!</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section--paper">
+  <div class="container">
+    <div class="center reveal">
+      <span class="eyebrow">Partner with us</span>
+      <h2 class="section-title">Let's build something award-worthy together.</h2>
+      <p class="section-lead">From concept to deployment, we deliver engineering excellence that stands out.</p>
+      <a href="{% url 'core:contact' %}" class="btn btn--primary mt-3">Start a Project
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

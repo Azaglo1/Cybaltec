@@ -61,9 +61,11 @@
         <div class="hero__actions" style="margin-top:16px;gap:10px">
           <button type="button" class="btn btn--primary btn--sm" data-modal-open="set-{{ forloop.counter }}">Read more</button>
           {% if name == "Ghanaian Crafts & Goods" %}
-          <a href="https://export-ghana-151f.onrender.com/" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer">Enquire</a>
+          <a href="https://export-ghana-151f.onrender.com/" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer">Install</a>
           {% elif name == "Apprhyno Services" %}
-          <a href="https://apprhyno-com.onrender.com/" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer">Enquire</a>
+          <a href="https://apprhyno-com.onrender.com/" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer">Install</a>
+          {% elif name == "Express Ghana" %}
+          <a href="https://express-ghana-client-4spd.onrender.com/" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer">Install</a>
           {% else %}
           <a href="{% url 'core:contact' %}" class="btn btn--ghost btn--sm">Enquire</a>
           {% endif %}

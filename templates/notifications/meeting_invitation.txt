@@ -1,0 +1,20 @@
+<!-- Meeting Invitation -->
+{% load i18n %}
+{% autoescape off %}
+Hi {{ user.get_full_name|default:user.username }},
+
+You have been invited to a meeting: "{{ meeting.title }}"
+
+Details:
+- Meeting: {{ meeting.title }}
+- Date & Time: {{ meeting.scheduled_at|date:"M d, Y H:i" }}
+- Type: {{ meeting.get_meeting_type_display }}
+{% if meeting.meeting_url %}- Join Link: {{ meeting.meeting_url }}{% endif %}
+{% if meeting.location %}- Location: {{ meeting.location }}{% endif %}
+- Description: {{ meeting.description|default:"No description provided" }}
+
+Please log in to the staff portal to RSVP.
+
+Best regards,
+Cybaltec Management System
+{% endautoescape %}

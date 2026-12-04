@@ -34,6 +34,12 @@ class Task(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
         related_name="approved_tasks",
     )
+    declined = models.BooleanField(default=False)
+    declined_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="declined_tasks",
+    )
+    decline_reason = models.TextField(blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
         related_name="created_tasks",
@@ -42,6 +48,11 @@ class Task(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        permissions = [
+            ("approve_task", "Can approve task"),
+            ("decline_task", "Can decline task"),
+            ("change_own_task", "Can change own task"),
+        ]
 
     def __str__(self):
         return self.title

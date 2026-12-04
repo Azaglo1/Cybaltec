@@ -10,7 +10,7 @@ A single Django project and deployment serves two separate hostnames:
 
 The staff portal manages employees, departments, attendance, tasks,
 communication (messages), file sharing (documents), announcements, meetings,
-leave, notifications and reports.
+leave, notifications, reports, and an Accounts-only portfolio tracker.
 
 Backend: Python + Django 5.2. Database: PostgreSQL (SQLite automatically used
 for local development when `POSTGRES_DB` is not set).
@@ -134,3 +134,12 @@ Task assignments follow this approval flow:
   them; HR approvers can also review the pending approval queue.
 - Privileged Admin/Manager accounts can manage tasks, but only HR or the CEO
   can approve them.
+
+## Accounts portfolio
+
+The staff portal's `/accounts/portfolio/` workspace is available to staff
+assigned to the Accounting department, users with an Accounts/Accounting role,
+and superusers. It supports manually maintained stock prices, recorded buy/sell
+entries, and monthly portfolio snapshots entered in GBP. Transaction entries
+are for tracking only and do not place trades. There is no live market feed or
+currency conversion; only figures confirmed by Accounts should be entered.

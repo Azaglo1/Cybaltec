@@ -47,11 +47,27 @@
     <div style="margin-top:8px">
       {% if task.approved %}
         <span class="badge" style="background:var(--a2-deep);color:#fff">Approved by {{ task.approved_by|default:"—" }}</span>
+      {% elif task.declined %}
+        <span class="badge" style="background:var(--danger);color:#fff">Declined by {{ task.declined_by|default:"—" }}</span>
+        {% if task.decline_reason %}
+        <div style="margin-top:8px;padding:8px 12px;background:var(--danger-bg);border-radius:6px;font-size:.82rem;color:var(--danger)">
+          <strong>Reason:</strong> {{ task.decline_reason }}
+        </div>
+        {% endif %}
       {% else %}
         {% if can_approve_task %}
         <form action="{% url 'management:task_approve' pk=task.pk %}" method="post" style="display:inline">
           {% csrf_token %}
           <button type="submit" class="btn btn--primary btn--sm" onclick="return confirm('Approve this task?')">Approve task</button>
+        </form>
+        <button type="button" class="btn btn--ghost btn--sm" style="margin-left:8px;color:var(--danger)" onclick="document.getElementById('decline-form').style.display='block';this.style.display='none'">Decline</button>
+        <form id="decline-form" action="{% url 'management:task_decline' pk=task.pk %}" method="post" style="display:none;margin-top:8px">
+          {% csrf_token %}
+          <textarea name="decline_reason" rows="2" placeholder="Reason for declining (optional)..." style="width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:6px;font-family:inherit;margin-bottom:8px"></textarea>
+          <div style="display:flex;gap:8px">
+            <button type="submit" class="btn btn--ghost btn--sm" style="color:var(--danger)" onclick="return confirm('Decline this task?')">Confirm Decline</button>
+            <button type="button" class="btn btn--ghost btn--sm" onclick="document.getElementById('decline-form').style.display='none';document.querySelector('[onclick*=\'decline-form\']').style.display='inline-block'">Cancel</button>
+          </div>
         </form>
         {% else %}
           <span style="font-size:.82rem;color:var(--text-soft)">Awaiting HR or CEO approval</span>

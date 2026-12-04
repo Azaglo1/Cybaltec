@@ -1,0 +1,149 @@
+{% extends "management/base.html" %}
+{% load static %}
+
+{% block title %}{% if object %}Edit{% else %}Create{% endif %} Canned Response{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">{% if object %}Edit{% else %}New{% endif %} Canned Response</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="cannedForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="id_title" class="form-label fw-medium">Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="id_title" name="title" required
+                               value="{{ form.title.value|default:'' }}" placeholder="e.g., Welcome Greeting, Business Hours, Pricing Info">
+                        <div class="form-text">A descriptive name for this response</div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="id_shortcut" class="form-label fw-medium">Shortcut</label>
+                            <div class="input-group">
+                                <span class="input-group-text">/</span>
+                                <input type="text" class="form-control" id="id_shortcut" name="shortcut"
+                                       value="{{ form.shortcut.value|default:'' }}" placeholder="greeting, hours, pricing"
+                                       pattern="[a-zA-Z0-9_-]+" maxlength="30">
+                            </div>
+                            <div class="form-text">Type <code>/shortcut</code> in chat to insert. Letters, numbers, underscore, hyphen only.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_category" class="form-label fw-medium">Category</label>
+                            <input type="text" class="form-control" id="id_category" name="category"
+                                   value="{{ form.category.value|default:'' }}" placeholder="e.g., Greetings, Sales, Technical, Billing"
+                                   list="categorySuggestions">
+                            <datalist id="categorySuggestions">
+                                <option value="Greetings">
+                                <option value="Sales">
+                                <option value="Technical Support">
+                                <option value="Billing">
+                                <option value="General">
+                                <option value="Onboarding">
+                                <option value="Troubleshooting">
+                            </datalist>
+                            <div class="form-text">Optional: group responses by category</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="id_content" class="form-label fw-medium">Content <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="id_content" name="content" rows="10" required
+                                  placeholder="Enter the full response content here...&#10;&#10;You can use multiple lines.&#10;Variables like {{ client_name }} will be replaced automatically.">{{ form.content.value|default:'' }}</textarea>
+                        <div class="form-text">
+                            <strong>Available variables:</strong>
+                            <code class="ms-2">{{ client_name }}</code>,
+                            <code>{{ client_email }}</code>,
+                            <code>{{ agent_name }}</code>,
+                            <code>{{ department_name }}</code>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="id_is_active" name="is_active" {% if form.is_active.value|default:True %}checked{% endif %}>
+                            <label class="form-check-label fw-medium" for="id_is_active">Active</label>
+                        </div>
+                        <div class="form-text">Inactive responses won't appear in the chat quick-reply list</div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <svg class="me-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            {% if object %}Update{% else %}Create{% endif %}
+                        </button>
+                        <a href="{% url 'chat_canned_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Usage Tips</h5>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0 small text-muted">
+                    <li>Keep responses concise but complete — agents can edit before sending</li>
+                    <li>Use variables like <code>{{ client_name }}</code> for personalization</li>
+                    <li>Create shortcuts for frequently used responses (e.g., <code>/hello</code>, <code>/hours</code>)</li>
+                    <li>Organize with categories for easy browsing in the chat sidebar</li>
+                    <li>Test your responses by previewing in a chat room</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('cannedForm');
+    const shortcutInput = document.getElementById('id_shortcut');
+    
+    // Sanitize shortcut input
+    shortcutInput?.addEventListener('input', function() {
+        this.value = this.value.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    });
+    
+    // Character counter for content
+    const contentTextarea = document.getElementById('id_content');
+    if (contentTextarea) {
+        const counter = document.createElement('div');
+        counter.className = 'form-text text-end';
+        contentTextarea.parentNode.appendChild(counter);
+        
+        function updateCounter() {
+            const len = contentTextarea.value.length;
+            counter.textContent = `${len} characters`;
+            counter.style.color = len > 2000 ? '#ef4444' : '#9ca3af';
+        }
+        
+        contentTextarea.addEventListener('input', updateCounter);
+        updateCounter();
+    }
+    
+    // Form validation
+    form?.addEventListener('submit', function(e) {
+        const title = document.getElementById('id_title').value.trim();
+        const content = document.getElementById('id_content').value.trim();
+        
+        if (!title) {
+            e.preventDefault();
+            alert('Title is required');
+            return;
+        }
+        if (!content) {
+            e.preventDefault();
+            alert('Content is required');
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}

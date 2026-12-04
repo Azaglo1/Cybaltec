@@ -1,0 +1,65 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Billing</span>
+    <h1>{{ page_title|default:"Add customer" }}</h1>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'accounts:customer_list' %}">Back to list</a>
+</div>
+
+<div class="card" style="max-width:600px">
+  <form method="post" class="form-layout">
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.name.id_for_label }}">Name *</label>
+        {{ form.name }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.email.id_for_label }}">Email *</label>
+        {{ form.email }}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.phone.id_for_label }}">Phone</label>
+        {{ form.phone }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.company.id_for_label }}">Company</label>
+        {{ form.company }}
+      </div>
+    </div>
+    <div class="form-field">
+      <label for="{{ form.address.id_for_label }}">Address</label>
+      {{ form.address }}
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.city.id_for_label }}">City</label>
+        {{ form.city }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.country.id_for_label }}">Country</label>
+        {{ form.country }}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.tax_id.id_for_label }}">Tax ID (TIN/VAT)</label>
+        {{ form.tax_id }}
+      </div>
+      <div class="form-field form-field--checkbox">
+        {{ form.is_active }}
+        <label for="{{ form.is_active.id_for_label }}">Active</label>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary">Save</button>
+      <a href="{% url 'accounts:customer_list' %}" class="btn btn--ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

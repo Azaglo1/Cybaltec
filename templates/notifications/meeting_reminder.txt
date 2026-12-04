@@ -1,0 +1,26 @@
+<!-- Meeting Reminder Notification -->
+{% load i18n %}
+{% autoescape off %}
+Hi {{ user.get_full_name|default:user.username }},
+
+This is a reminder for your upcoming meeting: "{{ meeting.title }}"
+
+Meeting Details:
+- Title: {{ meeting.title }}
+- Date & Time: {{ meeting.scheduled_at|date:"M d, Y" }} at {{ meeting.scheduled_at|date:"H:i" }}
+- Type: {{ meeting.get_meeting_type_display }}
+{% if meeting.meeting_url %}
+- Join Link: {{ meeting.meeting_url }}
+{% endif %}
+{% if meeting.location %}
+- Location: {{ meeting.location }}
+{% endif %}
+{% if meeting.description %}
+- Description: {{ meeting.description }}
+{% endif %}
+
+Please join the meeting on time.
+
+Best regards,
+Cybaltec Management System
+{% endautoescape %}

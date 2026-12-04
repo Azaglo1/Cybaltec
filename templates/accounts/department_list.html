@@ -1,0 +1,63 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>Departments</h1>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" class="search-form" style="margin-bottom:1rem">
+    <div style="display:flex;gap:8px;max-width:400px">
+      <input type="text" name="q" value="{{ search_query }}" placeholder="Search departments..." class="input" style="flex:1">
+      <button type="submit" class="btn btn--primary btn--sm">Search</button>
+      {% if search_query %}
+      <a href="{% url 'accounts:department_list' %}" class="btn btn--ghost btn--sm">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if departments %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Department</th>
+          <th>Code</th>
+          <th>Manager</th>
+          <th>Active Employees</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for dept in departments %}
+        <tr>
+          <td><strong>{{ dept.name }}</strong></td>
+          <td>{{ dept.code }}</td>
+          <td>{{ dept.manager.get_full_name|default:"—" }}</td>
+          <td>{{ dept.employee_count }}</td>
+          <td class="hint">{{ dept.description|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <div class="pagination" style="display:flex;gap:4px;justify-content:center;margin-top:1rem">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn--ghost btn--sm">Previous</a>
+    {% endif %}
+    <span class="btn btn--ghost btn--sm" style="pointer-events:none">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn--ghost btn--sm">Next</a>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="empty-state">No departments found.</div>
+  {% endif %}
+</div>
+{% endblock %}

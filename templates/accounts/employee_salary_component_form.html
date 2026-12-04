@@ -1,0 +1,36 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>{{ page_title|default:"Add salary component" }}</h1>
+    <p>Salary: <a href="{% url 'accounts:employee_salary_detail' salary.pk %}">{{ salary.employee.user.get_full_name }} — {{ salary.currency }} {{ salary.basic_salary|floatformat:2|intcomma }}</a></p>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'accounts:employee_salary_detail' salary.pk %}">Back to salary</a>
+</div>
+
+<div class="card" style="max-width:600px">
+  <form method="post" class="form-layout">
+    {% csrf_token %}
+    <div class="form-field">
+      <label for="{{ form.component.id_for_label }}">Component *</label>
+      {{ form.component }}
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.amount.id_for_label }}">Amount *</label>
+        {{ form.amount }}
+      </div>
+      <div class="form-field form-field--checkbox">
+        {{ form.is_active }}
+        <label for="{{ form.is_active.id_for_label }}">Active</label>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary">Save</button>
+      <a href="{% url 'accounts:employee_salary_detail' salary.pk %}" class="btn btn--ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

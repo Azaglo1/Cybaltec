@@ -1,0 +1,19 @@
+<!-- Task Approved Notification -->
+{% load i18n %}
+{% autoescape off %}
+Hi {{ user.get_full_name|default:user.username }},
+
+Your task "{{ task.title }}" has been approved by {{ approved_by.get_full_name|default:approved_by.username }}.
+
+You can now start working on this task.
+
+Details:
+- Task: {{ task.title }}
+- Priority: {{ task.get_priority_display }}
+- Due Date: {{ task.due_date|date:"M d, Y"|default:"Not set" }}
+
+Please log in to the staff portal to view the full details.
+
+Best regards,
+Cybaltec Management System
+{% endautoescape %}

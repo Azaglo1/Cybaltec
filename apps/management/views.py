@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 from django.views import View
@@ -6,6 +7,8 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from django.http import HttpResponse, HttpResponseForbidden
 import csv
+
+from apps.tasks.permissions import can_approve_task, can_view_all_tasks
 
 
 # ---------------------------------------------------------------------------
@@ -25,8 +28,10 @@ class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
     def handle_no_permission(self):
         if not self.request.user.is_authenticated:
             from django.conf import settings
+            from django.urls import reverse
 
-            return redirect(f"{settings.LOGIN_URL}?next={self.request.path}")
+            login_url = reverse("login")  # Resolves to /login/
+            return redirect(f"{login_url}?next={self.request.path}")
         return HttpResponseForbidden("You need staff access to view that page.")
 
 
@@ -190,6 +195,10 @@ from apps.tasks.notifications import (
     notify_task_approvers,
     notify_task_assignee,
     notify_leave_approvers,
+    notify_task_completed,
+    notify_leave_approved,
+    notify_leave_declined,
+    notify_meeting_invitation,
 )
 from apps.tasks.permissions import (
     can_approve_task,
@@ -220,10 +229,23 @@ class TaskCreate(EntityCreateView):
     entity = "Task"
     success_url = reverse_lazy("management:task_list")
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["due_date"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        return form
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["is_approver"] = can_approve_task(self.request.user)
+        return ctx
+
     def form_valid(self, form):
         form.instance.created_by = self.request.user
+        if can_approve_task(self.request.user):
+            form.instance.approved = True
+            form.instance.approved_by = self.request.user
         response = super().form_valid(form)
-        if not notify_task_approvers(self.object):
+        if not can_approve_task(self.request.user) and not notify_task_approvers(self.object):
             messages.error(
                 self.request,
                 "The task is pending, but no active HR or CEO approver is available.",
@@ -237,24 +259,27 @@ class TaskUpdate(StaffUpdateView):
     entity = "Task"
     success_url = reverse_lazy("management:task_list")
 
-    def form_valid(self, form):
-        old_task = Task.objects.get(pk=form.instance.pk)
-        approval_details_changed = any(
-            getattr(old_task, field) != getattr(form.instance, field)
-            for field in (
-                "title",
-                "description",
-                "assigned_to_id",
-                "department_id",
-                "priority",
-                "due_date",
-            )
-        )
-        if old_task.approved and approval_details_changed:
-            form.instance.approved = False
-            form.instance.approved_by = None
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["due_date"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        return form
 
+    def form_valid(self, form):
+        # Track status before save to detect completion
+        old_status = None
+        if self.object.pk:
+            old_status = Task.objects.get(pk=self.object.pk).status
+        
         response = super().form_valid(form)
+        
+        # Notify if task status changed to "done"
+        if old_status and old_status != "done" and self.object.status == "done":
+            notify_task_completed(self.object)
+        
+        # Notify approvers if approval details changed
+        approval_details_changed = (
+            "assigned_to" in form.changed_data or "department" in form.changed_data
+        )
         if approval_details_changed:
             if not notify_task_approvers(self.object):
                 messages.error(
@@ -292,7 +317,8 @@ class TaskDetail(StaffRequiredMixin, DetailView):
             return queryset
         if can_view_all_tasks(user):
             return queryset.filter(approved=True)
-        return queryset.filter(assigned_to=user, approved=True)
+        # Assignees can view their tasks even before approval
+        return queryset.filter(assigned_to=user)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -317,6 +343,26 @@ class TaskDetail(StaffRequiredMixin, DetailView):
         return redirect("management:task_detail", pk=self.object.pk)
 
 
+def user_department_api(request):
+    """API endpoint to get a user's department."""
+    from django.http import JsonResponse
+    from django.contrib.auth import get_user_model
+    from apps.employees.models import EmployeeProfile
+
+    user_id = request.GET.get("user_id")
+    if not user_id:
+        return JsonResponse({"department_id": None, "department_name": None})
+
+    try:
+        user = get_user_model().objects.get(pk=user_id)
+        profile = EmployeeProfile.objects.select_related("department").filter(user=user).first()
+        if profile and profile.department:
+            return JsonResponse({"department_id": profile.department.pk, "department_name": profile.department.name})
+    except get_user_model().DoesNotExist:
+        pass
+    return JsonResponse({"department_id": None, "department_name": None})
+
+
 class TaskApproverRequiredMixin(StaffRequiredMixin):
     def test_func(self):
         return super().test_func() and can_approve_task(self.request.user)
@@ -337,6 +383,27 @@ class TaskApprove(TaskApproverRequiredMixin, View):
             messages.success(request, f"Task “{task.title}” approved.")
         else:
             messages.info(request, f"Task “{task.title}” is already approved.")
+        return redirect("management:task_list")
+
+
+class TaskDecline(TaskApproverRequiredMixin, View):
+    """Allow an HR approver or the CEO to decline a task."""
+
+    def post(self, request, pk):
+        from django.shortcuts import get_object_or_404
+
+        task = get_object_or_404(Task, pk=pk)
+        if not task.declined and not task.approved:
+            task.declined = True
+            task.declined_by = request.user
+            task.decline_reason = request.POST.get("decline_reason", "")
+            task.save(update_fields=["declined", "declined_by", "decline_reason"])
+            notify_task_declined(task, task.decline_reason)
+            messages.success(request, f"Task “{task.title}” declined.")
+        elif task.approved:
+            messages.error(request, f"Task “{task.title}” is already approved and cannot be declined.")
+        else:
+            messages.info(request, f"Task “{task.title}” is already declined.")
         return redirect("management:task_list")
 
 
@@ -385,6 +452,11 @@ class AttendanceCreate(EntityCreateView):
     entity = "Attendance record"
     success_url = reverse_lazy("management:attendance_list")
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["date"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        return form
+
 
 class AttendanceUpdate(EntityUpdateView):
     model = Attendance
@@ -400,6 +472,11 @@ class AttendanceUpdate(EntityUpdateView):
     ]
     entity = "Attendance record"
     success_url = reverse_lazy("management:attendance_list")
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["date"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        return form
 
 
 class AttendanceDelete(EntityDeleteView):
@@ -423,6 +500,12 @@ class LeaveCreate(StaffCreateView):
     entity = "Leave request"
     success_url = reverse_lazy("management:leave_list")
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["start_date"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        form.fields["end_date"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        return form
+
     def form_valid(self, form):
         form.instance.employee = self.request.user
         response = super().form_valid(form)
@@ -435,6 +518,28 @@ class LeaveUpdate(EntityUpdateView):
     fields = ["leave_type", "start_date", "end_date", "reason", "status"]
     entity = "Leave request"
     success_url = reverse_lazy("management:leave_list")
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["start_date"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        form.fields["end_date"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        return form
+
+    def form_valid(self, form):
+        old_status = None
+        if self.object.pk:
+            old_status = LeaveRequest.objects.get(pk=self.object.pk).status
+        
+        response = super().form_valid(form)
+        
+        # Send notification on status change
+        if old_status and old_status != self.object.status:
+            if self.object.status == "approved":
+                notify_leave_approved(self.object)
+            elif self.object.status == "rejected":
+                notify_leave_declined(self.object)
+        
+        return response
 
 
 class LeaveDelete(EntityDeleteView):
@@ -583,27 +688,62 @@ class MessageDelete(StaffDeleteView):
 class MeetingList(EntityListView):
     model = Meeting
     template_name = "management/meeting_list.html"
-    list_fields = ["title", "scheduled_at", "location", "organizer"]
+    list_fields = ["title", "scheduled_at", "meeting_type_display", "location", "organizer"]
     entity = "Meetings"
     slug = "meeting"
 
 
 class MeetingCreate(EntityCreateView):
     model = Meeting
-    fields = ["title", "description", "scheduled_at", "location", "attendees"]
+    fields = ["title", "description", "scheduled_at", "meeting_type", "meeting_url", "location", "attendees"]
     entity = "Meeting"
     success_url = reverse_lazy("management:meeting_list")
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["scheduled_at"].widget = forms.DateTimeInput(attrs={"type": "datetime-local", "class": "input"})
+        return form
+
     def form_valid(self, form):
         form.instance.organizer = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        # Send meeting invitations to attendees
+        if self.object.attendees.exists():
+            notify_meeting_invitation(self.object)
+        return response
 
 
 class MeetingUpdate(EntityUpdateView):
     model = Meeting
-    fields = ["title", "description", "scheduled_at", "location", "attendees"]
+    fields = ["title", "description", "scheduled_at", "meeting_type", "meeting_url", "location", "attendees"]
     entity = "Meeting"
     success_url = reverse_lazy("management:meeting_list")
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["scheduled_at"].widget = forms.DateTimeInput(attrs={"type": "datetime-local", "class": "input"})
+        return form
+
+    def form_valid(self, form):
+        old_attendees = set()
+        if self.object.pk:
+            old_attendees = set(Meeting.objects.get(pk=self.object.pk).attendees.all())
+        
+        response = super().form_valid(form)
+        
+        # Send invitations to new attendees
+        new_attendees = set(self.object.attendees.all()) - old_attendees
+        if new_attendees:
+            for attendee in new_attendees:
+                from apps.notifications.services import create_notification
+                create_notification(
+                    user=attendee,
+                    notification_type="meeting_invitation",
+                    title="Meeting invitation",
+                    message=f"You have been invited to '{self.object.title}' on {self.object.scheduled_at.strftime('%b %d, %Y at %H:%M')}.",
+                    related_object=self.object,
+                )
+        return response
 
 
 class MeetingDelete(EntityDeleteView):
@@ -625,6 +765,21 @@ class EmployeeList(PrivilegedEntityListView):
     ]
     entity = "Employees"
     slug = "employee"
+    template_name = "management/employee_list.html"
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        department_id = self.request.GET.get("department")
+        if department_id:
+            queryset = queryset.filter(department_id=department_id)
+        return queryset.select_related("user", "department")
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        from apps.departments.models import Department
+        ctx["departments"] = Department.objects.all().order_by("name")
+        ctx["selected_department"] = self.request.GET.get("department", "")
+        return ctx
 
 
 class EmployeeCreate(EntityCreateView):
@@ -633,12 +788,22 @@ class EmployeeCreate(EntityCreateView):
     entity = "Employee"
     success_url = reverse_lazy("management:employee_list")
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["hire_date"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        return form
+
 
 class EmployeeUpdate(EntityUpdateView):
     model = EmployeeProfile
     fields = ["user", "employee_id", "profile_photo", "department", "additional_departments", "job_title", "employment_type", "phone", "address", "hire_date", "is_active"]
     entity = "Employee"
     success_url = reverse_lazy("management:employee_list")
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["hire_date"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        return form
 
 
 class EmployeeDelete(EntityDeleteView):
@@ -700,6 +865,12 @@ class ReportCreate(EntityCreateView):
     entity = "Report"
     success_url = reverse_lazy("management:report_list")
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["period_start"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        form.fields["period_end"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        return form
+
     def form_valid(self, form):
         form.instance.generated_by = self.request.user
         return super().form_valid(form)
@@ -710,6 +881,12 @@ class ReportUpdate(EntityUpdateView):
     fields = ["title", "summary", "period_start", "period_end", "file"]
     entity = "Report"
     success_url = reverse_lazy("management:report_list")
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["period_start"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        form.fields["period_end"].widget = forms.DateInput(attrs={"type": "date", "class": "input"})
+        return form
 
 
 class ReportDelete(EntityDeleteView):
@@ -792,6 +969,61 @@ class NotificationRead(StaffRequiredMixin, View):
     def post(self, request):
         Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
         return redirect("management:notification_list")
+
+
+class NotificationMarkRead(StaffRequiredMixin, View):
+    """Mark a single notification as read."""
+    def post(self, request, pk):
+        from django.shortcuts import get_object_or_404
+        notification = get_object_or_404(Notification, pk=pk, user=request.user)
+        notification.mark_read()
+        return redirect("management:notification_list")
+
+
+class NotificationUnreadCount(StaffRequiredMixin, View):
+    """Get unread notification count for badge (AJAX)."""
+    def get(self, request):
+        from django.http import JsonResponse
+        from apps.notifications.services import get_unread_count
+        count = get_unread_count(request.user)
+        return JsonResponse({"count": count})
+
+
+class NotificationPreferences(StaffRequiredMixin, View):
+    """View for managing notification preferences."""
+    template_name = "management/notification_preferences.html"
+
+    def get(self, request):
+        from apps.notifications.models import NotificationPreference
+        prefs, _ = NotificationPreference.objects.get_or_create(user=request.user)
+        return render(request, self.template_name, {"prefs": prefs})
+
+    def post(self, request):
+        from apps.notifications.models import NotificationPreference
+        prefs, _ = NotificationPreference.objects.get_or_create(user=request.user)
+        
+        # Update all boolean fields from POST data
+        boolean_fields = [
+            "email_enabled",
+            "email_on_task_assigned",
+            "email_on_task_approved",
+            "email_on_task_declined",
+            "email_on_leave_submitted",
+            "email_on_leave_approved",
+            "email_on_leave_declined",
+            "email_on_meeting_invitation",
+            "email_on_meeting_reminder",
+            "email_on_daily_report_reminder",
+            "email_on_announcement",
+            "in_app_enabled",
+        ]
+        
+        for field in boolean_fields:
+            setattr(prefs, field, request.POST.get(field) == "on")
+        
+        prefs.save()
+        messages.success(request, "Notification preferences updated.")
+        return redirect("management:notification_preferences")
 
 
 class MeetingJoin(StaffRequiredMixin, View):

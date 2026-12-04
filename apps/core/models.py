@@ -2,6 +2,8 @@ from django.db import models
 from django.utils.text import slugify
 from django.urls import reverse
 from django.conf import settings
+from django.contrib.contenttypes.models import ContentType
+from django.contrib.auth.models import Permission
 
 
 class BlogPost(models.Model):
@@ -95,3 +97,41 @@ class FAQ(models.Model):
 
     def __str__(self):
         return self.question
+
+
+class RolePermission(models.Model):
+    """Granular permission assignment to roles."""
+    role = models.ForeignKey('accounts.Role', on_delete=models.CASCADE, related_name="core_permissions")
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    permission = models.ForeignKey(Permission, on_delete=models.CASCADE)
+    granted_at = models.DateTimeField(auto_now_add=True)
+    granted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="granted_core_permissions"
+    )
+
+    class Meta:
+        unique_together = ["role", "permission"]
+        ordering = ["content_type__app_label", "content_type__model", "permission__codename"]
+
+    def __str__(self):
+        return f"{self.role.name} - {self.permission.codename}"
+
+
+class Trophy(models.Model):
+    """Award/achievement for the Trophy Room page."""
+
+    name = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    category = models.CharField(max_length=100, blank=True)
+    year = models.PositiveIntegerField()
+    image = models.ImageField(upload_to="trophies/", null=True, blank=True)
+    is_published = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-year", "order", "-created_at"]
+
+    def __str__(self):
+        return f"{self.name} ({self.year})"

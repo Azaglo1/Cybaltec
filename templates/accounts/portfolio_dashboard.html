@@ -1,0 +1,109 @@
+{% extends "accounts/portfolio_base.html" %}
+{% load humanize %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts · Manual portfolio tracking</span>
+    <h1>Investment portfolio</h1>
+    <p>Track AI and technology company stocks, portfolio entries, and confirmed monthly figures.</p>
+  </div>
+  <div class="toolbar">
+    <a class="btn btn--primary btn--sm" href="{% url 'accounts:portfolio_stock_create' %}">Add company</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'accounts:portfolio_transaction_create' %}">Record buy / sell</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'accounts:portfolio_snapshot_create' %}">Monthly figures</a>
+  </div>
+</div>
+
+<div class="grid grid--2">
+  <div class="card">
+    <div class="kpi">
+      {% if latest_snapshot %}
+      <span class="kpi__num">£{{ latest_snapshot.value_gbp|floatformat:2|intcomma }}</span>
+      <span class="kpi__sub">Recorded portfolio value · {{ latest_snapshot.month|date:"F Y" }}</span>
+      {% else %}
+      <span class="kpi__num">Not recorded</span>
+      <span class="kpi__sub">Add a confirmed monthly portfolio value to begin.</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="kpi">
+      {% if latest_snapshot and latest_snapshot.monthly_change_percent != None %}
+      <span class="kpi__num">{{ latest_snapshot.monthly_change_percent|floatformat:2 }}%</span>
+      <span class="kpi__sub">Change for {{ latest_snapshot.month|date:"F Y" }}</span>
+      {% else %}
+      <span class="kpi__num">Not recorded</span>
+      <span class="kpi__sub">No confirmed monthly change has been entered.</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="mgmt-head">
+    <div><h2>Tracked companies</h2><p>Prices are entered by Accounts; displayed positions use each stock's own quote currency.</p></div>
+  </div>
+  {% if stock_rows %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Company</th><th>Ticker</th><th>Shares held</th><th>Price</th><th>Position value</th><th></th></tr></thead>
+      <tbody>
+      {% for row in stock_rows %}
+        <tr>
+          <td>{{ row.stock.company_name }}{% if row.stock.exchange %}<small class="muted d-block">{{ row.stock.exchange }}</small>{% endif %}</td>
+          <td>{{ row.stock.ticker }}</td>
+          <td>{{ row.shares_held|floatformat:4 }}</td>
+          <td>
+            {% if row.stock.current_price != None %}
+              {{ row.stock.currency }} {{ row.stock.current_price|floatformat:4 }}{% if row.stock.price_as_of %}<small class="muted d-block">As of {{ row.stock.price_as_of|date:"j M Y" }}</small>{% endif %}
+            {% else %}Not entered{% endif %}
+          </td>
+          <td>{% if row.position_value != None %}{{ row.stock.currency }} {{ row.position_value|floatformat:2|intcomma }}{% else %}—{% endif %}</td>
+          <td><a href="{% url 'accounts:portfolio_price_update' row.stock.pk %}">Update price</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No companies have been added. Add a company to start tracking manually.</p>
+  {% endif %}
+</div>
+
+<div class="grid grid--2 mt-4">
+  <div class="card">
+    <h2>Recent portfolio entries</h2>
+    {% if transactions %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Company</th><th>Type</th><th>Shares</th><th>Price per share</th></tr></thead>
+        <tbody>
+        {% for entry in transactions %}
+          <tr><td>{{ entry.transaction_date|date:"j M Y" }}</td><td>{{ entry.stock.ticker }}</td><td>{{ entry.get_transaction_type_display }}</td><td>{{ entry.quantity|floatformat:4 }}</td><td>{{ entry.stock.currency }} {{ entry.price_per_share|floatformat:4 }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p>No buys or sells have been recorded.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Monthly figures (GBP)</h2>
+    {% if snapshots %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Month</th><th>Portfolio value</th><th>Monthly change</th></tr></thead>
+        <tbody>
+        {% for snapshot in snapshots %}
+          <tr><td>{{ snapshot.month|date:"F Y" }}</td><td>£{{ snapshot.value_gbp|floatformat:2|intcomma }}</td><td>{% if snapshot.monthly_change_percent != None %}{{ snapshot.monthly_change_percent|floatformat:2 }}%{% else %}—{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p>No confirmed monthly figures have been recorded.</p>{% endif %}
+  </div>
+</div>
+
+<p class="hint mt-4">Manual records only. This portal does not place trades, fetch live prices, or convert currencies. No exchange rate has been assumed and unconfirmed figures have not been added.</p>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Billing</span>
+    <h1>{{ page_title|default:"Create invoice" }}</h1>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'accounts:invoice_list' %}">Back to list</a>
+</div>
+
+<div class="card" style="max-width:800px">
+  <form method="post" class="form-layout">
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.customer.id_for_label }}">Customer *</label>
+        {{ form.customer }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.invoice_number.id_for_label }}">Invoice # *</label>
+        {{ form.invoice_number }}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.status.id_for_label }}">Status</label>
+        {{ form.status }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.currency.id_for_label }}">Currency</label>
+        {{ form.currency }}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.issue_date.id_for_label }}">Issue date *</label>
+        {{ form.issue_date }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.due_date.id_for_label }}">Due date *</label>
+        {{ form.due_date }}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.tax_rate.id_for_label }}">Tax rate (%)</label>
+        {{ form.tax_rate }}
+      </div>
+    </div>
+    <div class="form-field">
+      <label for="{{ form.notes.id_for_label }}">Notes</label>
+      {{ form.notes }}
+    </div>
+    <div class="form-field">
+      <label for="{{ form.terms.id_for_label }}">Terms & Conditions</label>
+      {{ form.terms }}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary">Save</button>
+      <a href="{% url 'accounts:invoice_list' %}" class="btn btn--ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

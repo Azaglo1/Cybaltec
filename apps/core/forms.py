@@ -1,5 +1,5 @@
 from django import forms
-from .models import Inquiry
+from .models import Inquiry, Testimonial
 
 
 class InquiryForm(forms.ModelForm):
@@ -24,6 +24,30 @@ class InquiryForm(forms.ModelForm):
                 attrs={
                     "placeholder": "Briefly describe your project...",
                     "rows": 4,
+                    "class": "form-input",
+                }
+            ),
+        }
+
+
+class TestimonialForm(forms.ModelForm):
+    class Meta:
+        model = Testimonial
+        fields = ["name", "role", "company", "quote"]
+        widgets = {
+            "name": forms.TextInput(
+                attrs={"placeholder": "Your name", "class": "form-input"}
+            ),
+            "role": forms.TextInput(
+                attrs={"placeholder": "Your role/title", "class": "form-input"}
+            ),
+            "company": forms.TextInput(
+                attrs={"placeholder": "Company (optional)", "class": "form-input"}
+            ),
+            "quote": forms.Textarea(
+                attrs={
+                    "placeholder": "Share your experience with Cybaltec...",
+                    "rows": 5,
                     "class": "form-input",
                 }
             ),

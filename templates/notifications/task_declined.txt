@@ -1,0 +1,16 @@
+<!-- Task Declined Notification -->
+{% load i18n %}
+{% autoescape off %}
+Hi {{ user.get_full_name|default:user.username }},
+
+Your task "{{ task.title }}" has been declined by {{ declined_by.get_full_name|default:declined_by.username }}.
+
+{% if decline_reason %}
+Reason: {{ decline_reason }}
+{% endif %}
+
+Please review the task and discuss with your manager if needed.
+
+Best regards,
+Cybaltec Management System
+{% endautoescape %}

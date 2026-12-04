@@ -1,0 +1,50 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Billing</span>
+    <h1>Customers</h1>
+    <p>Manage customer records for invoicing.</p>
+  </div>
+  <a class="btn btn--primary" href="{% url 'accounts:customer_create' %}">Add customer</a>
+</div>
+
+<form method="get" class="search-form" style="margin-bottom:16px">
+  <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search customers..." class="form-input" style="max-width:300px">
+  <button type="submit" class="btn btn--ghost btn--sm">Search</button>
+</form>
+
+{% if customers %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr><th>Name</th><th>Email</th><th>Company</th><th>Phone</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for customer in customers %}
+      <tr>
+        <td><a href="{% url 'accounts:customer_detail' customer.pk %}">{{ customer.name }}</a></td>
+        <td>{{ customer.email }}</td>
+        <td>{{ customer.company|default:"—" }}</td>
+        <td>{{ customer.phone|default:"—" }}</td>
+        <td><span class="tag {% if customer.is_active %}tag--green{% else %}tag--red{% endif %}">{{ customer.is_active|yesno:"Active,Inactive" }}</span></td>
+        <td><a href="{% url 'accounts:customer_update' customer.pk %}">Edit</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if customers.has_other_pages %}
+<nav class="pagination" style="margin-top:16px">
+  {% if customers.has_previous %}<a class="btn btn--ghost btn--sm" href="?page={{ customers.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Previous</a>{% endif %}
+  <span class="pagination__info">Page {{ customers.number }} of {{ customers.paginator.num_pages }}</span>
+  {% if customers.has_next %}<a class="btn btn--ghost btn--sm" href="?page={{ customers.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Next</a>{% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<p>No customers yet. <a href="{% url 'accounts:customer_create' %}">Add your first customer</a>.</p>
+{% endif %}
+{% endblock %}

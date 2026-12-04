@@ -1,0 +1,64 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Billing</span>
+    <h1>Invoices</h1>
+    <p>Create and manage customer invoices.</p>
+  </div>
+  <a class="btn btn--primary" href="{% url 'accounts:invoice_create' %}">New invoice</a>
+</div>
+
+<form method="get" class="search-form" style="margin-bottom:16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+  <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search invoices..." class="form-input" style="max-width:300px">
+  <select name="status" class="form-input" style="max-width:180px">
+    <option value="">All statuses</option>
+    {% for val, label in invoice_status_choices %}
+    <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn--ghost btn--sm">Filter</button>
+  {% if request.GET.q or request.GET.status %}
+  <a href="{% url 'accounts:invoice_list' %}" class="btn btn--ghost btn--sm">Clear</a>
+  {% endif %}
+</form>
+
+{% if invoices %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr><th>Invoice #</th><th>Customer</th><th>Issue date</th><th>Due date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for inv in invoices %}
+      <tr>
+        <td><a href="{% url 'accounts:invoice_detail' inv.pk %}">{{ inv.invoice_number }}</a></td>
+        <td><a href="{% url 'accounts:customer_detail' inv.customer.pk %}">{{ inv.customer.name }}</a></td>
+        <td>{{ inv.issue_date|date:"j M Y" }}</td>
+        <td>{{ inv.due_date|date:"j M Y" }}</td>
+        <td>{{ inv.currency }} {{ inv.total|floatformat:2|intcomma }}</td>
+        <td>{{ inv.currency }} {{ inv.amount_paid|floatformat:2|intcomma }}</td>
+        <td style="color:{% if inv.balance_due > 0 %}var(--danger){% else %}var(--success){% endif %};font-weight:600">
+          {{ inv.currency }} {{ inv.balance_due|floatformat:2|intcomma }}
+        </td>
+        <td><span class="tag tag--{{ inv.status }}">{{ inv.get_status_display }}</span></td>
+        <td><a href="{% url 'accounts:invoice_detail' inv.pk %}">View</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if invoices.has_other_pages %}
+<nav class="pagination" style="margin-top:16px">
+  {% if invoices.has_previous %}<a class="btn btn--ghost btn--sm" href="?page={{ invoices.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Previous</a>{% endif %}
+  <span class="pagination__info">Page {{ invoices.number }} of {{ invoices.paginator.num_pages }}</span>
+  {% if invoices.has_next %}<a class="btn btn--ghost btn--sm" href="?page={{ invoices.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Next</a>{% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<p>No invoices yet. <a href="{% url 'accounts:invoice_create' %}">Create your first invoice</a>.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>{{ page_title|default:"Add salary component" }}</h1>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'accounts:salary_component_list' %}">Back to list</a>
+</div>
+
+<div class="card" style="max-width:700px">
+  <form method="post" class="form-layout">
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.name.id_for_label }}">Name *</label>
+        {{ form.name }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.component_type.id_for_label }}">Type *</label>
+        {{ form.component_type }}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.calculation_type.id_for_label }}">Calculation type *</label>
+        {{ form.calculation_type }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.default_amount.id_for_label }}">Default amount</label>
+        {{ form.default_amount }}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.percentage.id_for_label }}">Percentage (if % type)</label>
+        {{ form.percentage }}
+      </div>
+      <div class="form-field form-field--checkbox">
+        {{ form.is_taxable }}
+        <label for="{{ form.is_taxable.id_for_label }}">Taxable</label>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field form-field--checkbox">
+        {{ form.is_active }}
+        <label for="{{ form.is_active.id_for_label }}">Active</label>
+      </div>
+      <div class="form-field">
+        <label for="{{ form.sort_order.id_for_label }}">Sort order</label>
+        {{ form.sort_order }}
+      </div>
+    </div>
+    <div class="form-field">
+      <label for="{{ form.description.id_for_label }}">Description</label>
+      {{ form.description }}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary">Save</button>
+      <a href="{% url 'accounts:salary_component_list' %}" class="btn btn--ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

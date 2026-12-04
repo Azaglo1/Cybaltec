@@ -1,0 +1,36 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>{{ page_title|default:"Add payslip line" }}</h1>
+    <p>Payslip: <a href="{% url 'accounts:payslip_detail' payslip.pk %}">{{ payslip.employee.user.get_full_name }} — {{ payslip.payroll_period.name }}</a></p>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'accounts:payslip_detail' payslip.pk %}">Back to payslip</a>
+</div>
+
+<div class="card" style="max-width:600px">
+  <form method="post" class="form-layout">
+    {% csrf_token %}
+    <div class="form-field">
+      <label for="{{ form.component.id_for_label }}">Component *</label>
+      {{ form.component }}
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.amount.id_for_label }}">Amount *</label>
+        {{ form.amount }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.sort_order.id_for_label }}">Sort order</label>
+        {{ form.sort_order }}
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary">Save</button>
+      <a href="{% url 'accounts:payslip_detail' payslip.pk %}" class="btn btn--ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

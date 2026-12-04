@@ -4,6 +4,16 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
+from django.utils import timezone
+
+from apps.departments.models import Department
+from apps.employees.models import EmployeeProfile
+from .models import (
+    PortfolioSnapshot,
+    PortfolioStock,
+    PortfolioTransaction,
+    StaffSession,
+)
 
 User = get_user_model()
 
@@ -145,3 +155,141 @@ class IssueTemporaryPasswordsTests(TestCase):
         user.refresh_from_db()
         self.assertTrue(user.check_password("Existing-Password-384!"))
         self.assertFalse(user.temporary_password_issued)
+
+
+class AccountsPortfolioTests(TestCase):
+    def setUp(self):
+        self.accountant = User.objects.create_user(
+            username="accounts-user",
+            password="Portfolio-Password-543!",
+            is_staff_member=True,
+        )
+        accounting = Department.objects.create(name="Accounting", code="ACC")
+        EmployeeProfile.objects.create(
+            user=self.accountant,
+            employee_id="ACC-001",
+            department=accounting,
+            job_title="Accountant",
+        )
+        self.client.force_login(self.accountant)
+
+    def test_accounting_department_can_access_its_portfolio(self):
+        response = self.client.get(
+            "/accounts/portfolio/", HTTP_HOST="staff.localhost:8000"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Investment portfolio")
+        self.assertContains(response, "No confirmed monthly change")
+
+    def test_staff_dashboard_routes_checked_in_accounting_users_to_portfolio(self):
+        session = self.client.session
+        session.save()
+        StaffSession.objects.create(
+            user=self.accountant,
+            session_key=session.session_key,
+            checked_in=True,
+            checkin_photo="staff_checkin/test-photo.jpg",
+        )
+
+        response = self.client.get(
+            "/dashboard/", HTTP_HOST="staff.localhost:8000"
+        )
+
+        self.assertRedirects(
+            response,
+            "/accounts/portfolio/",
+            fetch_redirect_response=False,
+        )
+
+    def test_other_staff_cannot_view_or_change_portfolio(self):
+        other_staff = User.objects.create_user(
+            username="other-staff",
+            password="Staff-Password-765!",
+            is_staff_member=True,
+        )
+        self.client.force_login(other_staff)
+
+        response = self.client.get(
+            "/accounts/portfolio/", HTTP_HOST="staff.localhost:8000"
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+        response = self.client.post(
+            "/accounts/portfolio/snapshots/new/",
+            {
+                "month": timezone.localdate().replace(day=1).isoformat(),
+                "value_gbp": "31000.00",
+                "monthly_change_percent": "1.70",
+            },
+            HTTP_HOST="staff.localhost:8000",
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(PortfolioSnapshot.objects.count(), 0)
+
+    def test_transactions_track_holdings_and_reject_overselling(self):
+        stock = PortfolioStock.objects.create(
+            company_name="Example AI Systems",
+            ticker="EXAI",
+            currency="USD",
+            current_price="100.00",
+            price_as_of=timezone.localdate(),
+        )
+        today = timezone.localdate().isoformat()
+        buy_response = self.client.post(
+            "/accounts/portfolio/transactions/new/",
+            {
+                "stock": stock.pk,
+                "transaction_type": PortfolioTransaction.BUY,
+                "quantity": "5",
+                "price_per_share": "100",
+                "transaction_date": today,
+            },
+            HTTP_HOST="staff.localhost:8000",
+        )
+        self.assertEqual(buy_response.status_code, 302)
+        self.assertEqual(PortfolioTransaction.objects.count(), 1)
+        dashboard = self.client.get(
+            "/accounts/portfolio/", HTTP_HOST="staff.localhost:8000"
+        )
+        self.assertContains(dashboard, "USD 500.00")
+
+        sell_response = self.client.post(
+            "/accounts/portfolio/transactions/new/",
+            {
+                "stock": stock.pk,
+                "transaction_type": PortfolioTransaction.SELL,
+                "quantity": "6",
+                "price_per_share": "110",
+                "transaction_date": today,
+            },
+            HTTP_HOST="staff.localhost:8000",
+        )
+        self.assertEqual(sell_response.status_code, 200)
+        self.assertEqual(PortfolioTransaction.objects.count(), 1)
+        self.assertContains(sell_response, "Only 5 shares are recorded as available to sell.")
+
+    def test_monthly_figures_are_manual_and_use_gbp(self):
+        month = timezone.localdate().replace(day=1)
+        response = self.client.post(
+            "/accounts/portfolio/snapshots/new/",
+            {
+                "month": month.isoformat(),
+                "value_gbp": "31000.00",
+                "monthly_change_percent": "1.70",
+                "note": "",
+            },
+            HTTP_HOST="staff.localhost:8000",
+        )
+
+        self.assertEqual(response.status_code, 302)
+        snapshot = PortfolioSnapshot.objects.get()
+        self.assertEqual(snapshot.value_gbp, 31000)
+        self.assertEqual(str(snapshot.monthly_change_percent), "1.70")
+        self.assertEqual(snapshot.recorded_by, self.accountant)
+        dashboard = self.client.get(
+            "/accounts/portfolio/", HTTP_HOST="staff.localhost:8000"
+        )
+        self.assertContains(dashboard, "£31,000.00")
+        self.assertContains(dashboard, "1.70%")

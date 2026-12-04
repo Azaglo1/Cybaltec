@@ -1,0 +1,58 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>Payslips</h1>
+    <p>View and manage generated payslips.</p>
+  </div>
+  <a class="btn btn--primary" href="{% url 'accounts:payslip_create' %}">Create payslip</a>
+</div>
+
+<form method="get" class="search-form" style="margin-bottom:16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+  <select name="period" class="form-input" style="max-width:250px">
+    <option value="">All periods</option>
+    {% for p in payroll_periods %}
+    <option value="{{ p.pk }}" {% if request.GET.period == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn--ghost btn--sm">Filter</button>
+  {% if request.GET.period %}
+  <a href="{% url 'accounts:payslip_list' %}" class="btn btn--ghost btn--sm">Clear</a>
+  {% endif %}
+</form>
+
+{% if payslips %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Employee</th><th>Period</th><th>Basic</th><th>Earnings</th><th>Deductions</th><th>Net pay</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for ps in payslips %}
+      <tr>
+        <td><a href="{% url 'accounts:payslip_detail' ps.pk %}">{{ ps.employee.user.get_full_name }} ({{ ps.employee.employee_id }})</a></td>
+        <td>{{ ps.payroll_period.name }}</td>
+        <td>{{ ps.currency }} {{ ps.basic_salary|floatformat:2|intcomma }}</td>
+        <td>{{ ps.currency }} {{ ps.total_earnings|floatformat:2|intcomma }}</td>
+        <td>{{ ps.currency }} {{ ps.total_deductions|floatformat:2|intcomma }}</td>
+        <td>{{ ps.currency }} {{ ps.net_pay|floatformat:2|intcomma }}</td>
+        <td><span class="tag tag--{{ ps.status }}">{{ ps.get_status_display }}</span></td>
+        <td><a href="{% url 'accounts:payslip_detail' ps.pk %}">View</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if payslips.has_other_pages %}
+<nav class="pagination" style="margin-top:16px">
+  {% if payslips.has_previous %}<a class="btn btn--ghost btn--sm" href="?page={{ payslips.previous_page_number }}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}">Previous</a>{% endif %}
+  <span class="pagination__info">Page {{ payslips.number }} of {{ payslips.paginator.num_pages }}</span>
+  {% if payslips.has_next %}<a class="btn btn--ghost btn--sm" href="?page={{ payslips.next_page_number }}{% if request.GET.period %}&period={{ request.GET.period }}{% endif %}">Next</a>{% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<p>No payslips. <a href="{% url 'accounts:payslip_create' %}">Create one</a> or <a href="{% url 'accounts:payroll_period_list' %}">generate from a period</a>.</p>
+{% endif %}
+{% endblock %}

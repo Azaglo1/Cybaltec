@@ -1,0 +1,19 @@
+<!-- Leave Request Submitted -->
+{% load i18n %}
+{% autoescape off %}
+Hi {{ approver.get_full_name|default:approver.username }},
+
+A new leave request has been submitted and requires your approval.
+
+Employee: {{ employee.get_full_name|default:employee.username }}
+Leave Type: {{ leave_request.get_leave_type_display }}
+Start Date: {{ leave_request.start_date|date:"M d, Y" }}
+End Date: {{ leave_request.end_date|date:"M d, Y" }}
+Days: {{ leave_request.total_days }}
+Reason: {{ leave_request.reason|default:"Not provided" }}
+
+Please log in to the staff portal to review and approve/decline this request.
+
+Best regards,
+Cybaltec Management System
+{% endautoescape %}

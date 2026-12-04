@@ -1,0 +1,88 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>Employees</h1>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'accounts:employee_salary_list' %}">Salary Structures</a>
+</div>
+
+<div class="card">
+  <form method="get" class="search-form" style="margin-bottom:1rem">
+    <div style="display:flex;gap:8px;max-width:400px">
+      <input type="text" name="q" value="{{ search_query }}" placeholder="Search employees..." class="input" style="flex:1">
+      <button type="submit" class="btn btn--primary btn--sm">Search</button>
+      {% if search_query %}
+      <a href="{% url 'accounts:employee_list' %}" class="btn btn--ghost btn--sm">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if employees %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>ID</th>
+          <th>Department</th>
+          <th>Job Title</th>
+          <th>Status</th>
+          <th>Current Salary</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr>
+          <td>
+            <strong>{{ emp.user.get_full_name|default:emp.user.username }}</strong>
+            <div class="hint">{{ emp.user.email }}</div>
+          </td>
+          <td>{{ emp.employee_id }}</td>
+          <td>{{ emp.department.name|default:"—" }}</td>
+          <td>{{ emp.job_title|default:"—" }}</td>
+          <td>
+            {% if emp.is_active %}
+            <span class="badge badge--ok">Active</span>
+            {% else %}
+            <span class="badge badge--err">Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            {% with current_salary=emp.salaries|first %}
+            {% if current_salary %}
+            {{ current_salary.basic_salary }} {{ current_salary.currency }}/mo
+            {% else %}
+            <span class="hint">No salary set</span>
+            {% endif %}
+            {% endwith %}
+          </td>
+          <td>
+            <a href="{% url 'accounts:employee_detail' pk=emp.pk %}" class="btn btn--ghost btn--sm">View</a>
+            <a href="{% url 'accounts:employee_salary_create' %}?employee={{ emp.pk }}" class="btn btn--primary btn--sm">Set Salary</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <div class="pagination" style="display:flex;gap:4px;justify-content:center;margin-top:1rem">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn--ghost btn--sm">Previous</a>
+    {% endif %}
+    <span class="btn btn--ghost btn--sm" style="pointer-events:none">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn--ghost btn--sm">Next</a>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="empty-state">No employees found.</div>
+  {% endif %}
+</div>
+{% endblock %}

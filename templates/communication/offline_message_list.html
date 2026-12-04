@@ -1,0 +1,504 @@
+{% extends "management/base.html" %}
+{% load static %}
+
+{% block title %}Offline Messages{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Offline Messages</h1>
+        <p class="text-muted mb-0">Messages received when no agents were available</p>
+    </div>
+    <div class="btn-group">
+        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+            <svg class="me-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="m3 9 9-9 9 9"/></svg>
+            Filter
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="?status=unread">Unread</a></li>
+            <li><a class="dropdown-item" href="?status=read">Read</a></li>
+            <li><a class="dropdown-item" href="?status=replied">Replied</a></li>
+            <li><a class="dropdown-item" href="?status=archived">Archived</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="?">All Messages</a></li>
+        </ul>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white border-bottom">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-5">
+                <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Search by name, email, subject...">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select form-select-sm" id="deptFilter">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" id="dateFilter">
+                    <option value="">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>
+            <div class="col-md-2 text-md-end">
+                <span class="text-muted small" id="resultCount">{{ messages|length }} messages</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-body p-0">
+        {% if messages %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="messagesTable">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 40px;"><input type="checkbox" id="selectAll" class="form-check-input"></th>
+                        <th>Status</th>
+                        <th>Client</th>
+                        <th>Subject</th>
+                        <th>Preview</th>
+                        <th>Department</th>
+                        <th>Received</th>
+                        <th style="width: 130px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for msg in messages %}
+                    <tr data-status="{{ msg.status }}" data-dept="{{ msg.department_id|default:'' }}" data-date="{{ msg.created_at|date:'U' }}">
+                        <td>
+                            <input type="checkbox" class="form-check-input row-checkbox" value="{{ msg.id }}">
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if msg.status == 'unread' %}bg-danger-subtle text-danger
+                                {% elif msg.status == 'read' %}bg-primary-subtle text-primary
+                                {% elif msg.status == 'replied' %}bg-success-subtle text-success
+                                {% else %}bg-secondary-subtle text-secondary{% endif %}">
+                                {{ msg.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="fw-medium">{{ msg.client_name }}</div>
+                            <div class="small text-muted">
+                                {% if msg.client_email %}{{ msg.client_email }}{% endif %}
+                                {% if msg.client_phone %}<br>{{ msg.client_phone }}{% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {% if msg.subject %}
+                            <span class="fw-medium">{{ msg.subject }}</span>
+                            {% else %}
+                            <span class="text-muted">No subject</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted" style="max-width: 280px;">
+                            {{ msg.message|truncatechars:80 }}
+                        </td>
+                        <td>
+                            {% if msg.department %}
+                            <span class="badge bg-secondary-subtle text-secondary">{{ msg.department.name }}</span>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap small">
+                            {{ msg.created_at|date:"M d, Y H:i" }}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-primary view-btn" data-id="{{ msg.id }}" title="View Message">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary reply-btn" data-id="{{ msg.id }}" data-email="{{ msg.client_email }}" data-name="{{ msg.client_name }}" title="Reply via Email">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                </button>
+                                {% if msg.status == 'unread' %}
+                                <button type="button" class="btn btn-outline-success mark-read-btn" data-id="{{ msg.id }}" title="Mark as Read">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                </button>
+                                {% endif %}
+                                <button type="button" class="btn btn-outline-warning archive-btn" data-id="{{ msg.id }}" title="Archive">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-muted mb-3">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            <h5 class="text-muted">No offline messages</h5>
+            <p class="text-muted">Messages from visitors when no agents are available will appear here.</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    {% if is_paginated %}
+    <div class="card-footer bg-white border-top">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex gap-2" id="bulkActions" style="display: none;">
+                <button type="button" class="btn btn-sm btn-outline-primary" id="bulkMarkRead">Mark Read</button>
+                <button type="button" class="btn btn-sm btn-outline-warning" id="bulkArchive">Archive</button>
+                <span class="align-self-center text-muted small" id="selectedCount">0 selected</span>
+            </div>
+            <nav aria-label="Pagination">
+                <ul class="pagination pagination-sm justify-content-center mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                    {% endif %}
+                    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                    {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="modal fade" id="viewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewModalTitle">Message Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="viewModalBody">
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="viewReplyBtn">Reply</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const table = document.getElementById('messagesTable');
+    const searchInput = document.getElementById('searchInput');
+    const deptFilter = document.getElementById('deptFilter');
+    const dateFilter = document.getElementById('dateFilter');
+    const resultCount = document.getElementById('resultCount');
+    const selectAll = document.getElementById('selectAll');
+    const bulkActions = document.getElementById('bulkActions');
+    const selectedCount = document.getElementById('selectedCount');
+    const viewModal = new bootstrap.Modal(document.getElementById('viewModal'));
+    const viewModalBody = document.getElementById('viewModalBody');
+    const viewModalTitle = document.getElementById('viewModalTitle');
+    const viewReplyBtn = document.getElementById('viewReplyBtn');
+    
+    const rows = table ? table.querySelectorAll('tbody tr') : [];
+    const checkboxes = table ? table.querySelectorAll('.row-checkbox') : [];
+    
+    const now = Date.now();
+    const dayMs = 86400000;
+    const weekMs = 604800000;
+    const monthMs = 2592000000;
+    
+    function filterTable() {
+        const search = searchInput.value.toLowerCase();
+        const dept = deptFilter.value;
+        const date = dateFilter.value;
+        let visible = 0;
+        
+        rows.forEach(row => {
+            const clientName = row.cells[2].textContent.toLowerCase();
+            const subject = row.cells[3].textContent.toLowerCase();
+            const preview = row.cells[4].textContent.toLowerCase();
+            const rowDept = row.dataset.dept;
+            const rowDate = parseInt(row.dataset.date) * 1000;
+            
+            const matchesSearch = !search || clientName.includes(search) || subject.includes(search) || preview.includes(search);
+            const matchesDept = !dept || rowDept === dept;
+            let matchesDate = true;
+            if (date === 'today') matchesDate = rowDate > now - dayMs;
+            else if (date === 'week') matchesDate = rowDate > now - weekMs;
+            else if (date === 'month') matchesDate = rowDate > now - monthMs;
+            
+            if (matchesSearch && matchesDept && matchesDate) {
+                row.style.display = '';
+                visible++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        if (resultCount) resultCount.textContent = `${visible} message${visible !== 1 ? 's' : ''}`;
+    }
+    
+    searchInput?.addEventListener('input', filterTable);
+    deptFilter?.addEventListener('change', filterTable);
+    dateFilter?.addEventListener('change', filterTable);
+    
+    // Select all
+    selectAll?.addEventListener('change', function() {
+        checkboxes.forEach(cb => {
+            if (cb.closest('tr').style.display !== 'none') {
+                cb.checked = this.checked;
+            }
+        });
+        updateBulkActions();
+    });
+    
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', updateBulkActions);
+    });
+    
+    function updateBulkActions() {
+        const checked = table.querySelectorAll('.row-checkbox:checked');
+        if (checked.length > 0) {
+            bulkActions.style.display = 'flex';
+            selectedCount.textContent = `${checked.length} selected`;
+        } else {
+            bulkActions.style.display = 'none';
+        }
+    }
+    
+    // View button
+    table?.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.dataset.id;
+            viewModalTitle.textContent = 'Loading...';
+            viewModalBody.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>';
+            viewModal.show();
+            
+            fetch(`/chat/offline/${id}/`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.message) {
+                        const msg = data.message;
+                        viewModalTitle.textContent = msg.subject || 'Message from ' + msg.client_name;
+                        viewReplyBtn.dataset.email = msg.client_email;
+                        viewReplyBtn.dataset.name = msg.client_name;
+                        viewReplyBtn.dataset.subject = msg.subject || '';
+                        
+                        viewModalBody.innerHTML = `
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Name</label>
+                                    <div class="fw-medium">${escapeHtml(msg.client_name)}</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Email</label>
+                                    <div><a href="mailto:${escapeHtml(msg.client_email)}">${escapeHtml(msg.client_email)}</a></div>
+                                </div>
+                            </div>
+                            ${msg.client_phone ? `
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Phone</label>
+                                    <div><a href="tel:${escapeHtml(msg.client_phone)}">${escapeHtml(msg.client_phone)}</a></div>
+                                </div>
+                            </div>` : ''}
+                            ${msg.department ? `
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Department</label>
+                                    <div><span class="badge bg-secondary-subtle text-secondary">${escapeHtml(msg.department)}</span></div>
+                                </div>
+                            </div>` : ''}
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Status</label>
+                                    <div><span class="badge ${getStatusBadgeClass(msg.status)}">${escapeHtml(msg.get_status_display)}</span></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">Received</label>
+                                    <div>${formatDate(msg.created_at)}</div>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Subject</label>
+                                <div class="fw-medium">${escapeHtml(msg.subject || 'No subject')}</div>
+                            </div>
+                            <div>
+                                <label class="form-label text-muted small">Message</label>
+                                <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">${escapeHtml(msg.message)}</div>
+                            </div>
+                            ${msg.page_url ? `
+                            <hr>
+                            <div class="small text-muted">
+                                <strong>Page:</strong> <a href="${escapeHtml(msg.page_url)}" target="_blank" rel="noopener">${escapeHtml(msg.page_url)}</a><br>
+                                <strong>Referrer:</strong> ${escapeHtml(msg.referrer || 'Direct')}
+                            </div>` : ''}
+                        `;
+                    }
+                })
+                .catch(err => {
+                    viewModalBody.innerHTML = '<div class="text-center py-4 text-danger">Failed to load message</div>';
+                });
+        });
+    });
+    
+    // Mark as read
+    table?.querySelectorAll('.mark-read-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.dataset.id;
+            updateStatus(id, 'read', this.closest('tr'));
+        });
+    });
+    
+    // Archive
+    table?.querySelectorAll('.archive-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.dataset.id;
+            updateStatus(id, 'archived', this.closest('tr'));
+        });
+    });
+    
+    // Bulk mark read
+    document.getElementById('bulkMarkRead')?.addEventListener('click', function() {
+        const ids = Array.from(table.querySelectorAll('.row-checkbox:checked')).map(cb => cb.value);
+        if (ids.length === 0) return;
+        bulkUpdateStatus(ids, 'read');
+    });
+    
+    // Bulk archive
+    document.getElementById('bulkArchive')?.addEventListener('click', function() {
+        const ids = Array.from(table.querySelectorAll('.row-checkbox:checked')).map(cb => cb.value);
+        if (ids.length === 0) return;
+        bulkUpdateStatus(ids, 'archived');
+    });
+    
+    // Reply button in modal
+    viewReplyBtn?.addEventListener('click', function() {
+        const email = this.dataset.email;
+        const name = this.dataset.name;
+        const subject = this.dataset.subject;
+        const mailto = `mailto:${email}?subject=Re:%20${encodeURIComponent(subject)}&body=Hi%20${encodeURIComponent(name)}%2C%0D%0A%0D%0A`;
+        window.location.href = mailto;
+        viewModal.hide();
+    });
+    
+    // Reply buttons in table
+    table?.querySelectorAll('.reply-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const email = this.dataset.email;
+            const name = this.dataset.name;
+            const mailto = `mailto:${email}?body=Hi%20${encodeURIComponent(name)}%2C%0D%0A%0D%0A`;
+            window.location.href = mailto;
+        });
+    });
+    
+    function updateStatus(id, status, row) {
+        fetch(`/chat/offline/${id}/status/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ status })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (row) {
+                    const badge = row.querySelector('.badge');
+                    if (badge) {
+                        badge.className = `badge ${getStatusBadgeClass(status)}`;
+                        badge.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+                    }
+                    row.dataset.status = status;
+                    // Update action buttons
+                    const actions = row.querySelector('.btn-group');
+                    if (actions) {
+                        if (status === 'read') {
+                            actions.innerHTML = actions.innerHTML.replace(
+                                /<button[^>]*mark-read-btn[^>]*>.*?<\/button>/,
+                                ''
+                            );
+                        } else if (status === 'archived') {
+                            actions.innerHTML = actions.innerHTML.replace(
+                                /<button[^>]*archive-btn[^>]*>.*?<\/button>/,
+                                ''
+                            );
+                        }
+                    }
+                }
+            } else {
+                alert(data.error || 'Failed to update');
+            }
+        });
+    }
+    
+    function bulkUpdateStatus(ids, status) {
+        fetch('/chat/offline/bulk-status/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ ids, status })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.error || 'Failed to update');
+            }
+        });
+    }
+    
+    function getStatusBadgeClass(status) {
+        switch(status) {
+            case 'unread': return 'bg-danger-subtle text-danger';
+            case 'read': return 'bg-primary-subtle text-primary';
+            case 'replied': return 'bg-success-subtle text-success';
+            default: return 'bg-secondary-subtle text-secondary';
+        }
+    }
+    
+    function formatDate(isoString) {
+        const date = new Date(isoString);
+        return date.toLocaleString([], { 
+            month: 'short', day: 'numeric', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        });
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+{% endblock %}

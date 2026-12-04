@@ -1,0 +1,43 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>Record Payroll Payment</h1>
+    <p>Payslip: <a href="{% url 'accounts:payslip_detail' payslip.pk %}">{{ payslip.employee.user.get_full_name }} — {{ payslip.payroll_period.name }}</a> · Net pay: {{ payslip.currency }} {{ payslip.net_pay|floatformat:2|intcomma }}</p>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'accounts:payslip_detail' payslip.pk %}">Back to payslip</a>
+</div>
+
+<div class="card" style="max-width:600px">
+  <form method="post" class="form-layout">
+    {% csrf_token %}
+    <input type="hidden" name="payslip" value="{{ payslip.pk }}">
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.amount.id_for_label }}">Amount *</label>
+        {{ form.amount }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.method.id_for_label }}">Method *</label>
+        {{ form.method }}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="{{ form.reference.id_for_label }}">Reference</label>
+        {{ form.reference }}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.payment_date.id_for_label }}">Date *</label>
+        {{ form.payment_date }}
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary">Record payment</button>
+      <a href="{% url 'accounts:payslip_detail' payslip.pk %}" class="btn btn--ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

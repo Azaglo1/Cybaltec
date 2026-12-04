@@ -1,0 +1,109 @@
+{% extends "management/base.html" %}
+{% load cyb_extras %}
+
+{% block mgmt %}
+<div class="mgmt-head">
+  <h1>Notification Preferences</h1>
+</div>
+
+<form method="post" class="form-card">
+  {% csrf_token %}
+  
+  <div class="form-section">
+    <h3>General Settings</h3>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="email_enabled" {% if prefs.email_enabled %}checked{% endif %}>
+        <span>Enable email notifications</span>
+      </label>
+    </div>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="in_app_enabled" {% if prefs.in_app_enabled %}checked{% endif %}>
+        <span>Enable in-app notifications</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Task Notifications</h3>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="email_on_task_assigned" {% if prefs.email_on_task_assigned %}checked{% endif %}>
+        <span>Task assigned to me</span>
+      </label>
+    </div>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="email_on_task_approved" {% if prefs.email_on_task_approved %}checked{% endif %}>
+        <span>Task approved</span>
+      </label>
+    </div>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="email_on_task_declined" {% if prefs.email_on_task_declined %}checked{% endif %}>
+        <span>Task declined</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Leave Notifications</h3>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="email_on_leave_submitted" {% if prefs.email_on_leave_submitted %}checked{% endif %}>
+        <span>Leave request submitted (for approvers)</span>
+      </label>
+    </div>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="email_on_leave_approved" {% if prefs.email_on_leave_approved %}checked{% endif %}>
+        <span>Leave request approved</span>
+      </label>
+    </div>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="email_on_leave_declined" {% if prefs.email_on_leave_declined %}checked{% endif %}>
+        <span>Leave request declined</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Meeting Notifications</h3>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="email_on_meeting_invitation" {% if prefs.email_on_meeting_invitation %}checked{% endif %}>
+        <span>Meeting invitation</span>
+      </label>
+    </div>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="email_on_meeting_reminder" {% if prefs.email_on_meeting_reminder %}checked{% endif %}>
+        <span>Meeting reminder</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Other Notifications</h3>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="email_on_daily_report_reminder" {% if prefs.email_on_daily_report_reminder %}checked{% endif %}>
+        <span>Daily report reminder</span>
+      </label>
+    </div>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="email_on_announcement" {% if prefs.email_on_announcement %}checked{% endif %}>
+        <span>Announcements</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn--primary">Save Preferences</button>
+    <a href="{% url 'management:notification_list' %}" class="btn btn--ghost">Cancel</a>
+  </div>
+</form>
+{% endblock %}

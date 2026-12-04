@@ -296,11 +296,22 @@ PRODUCTS = [
         "specs": [("Genre", "Various"), ("Platform", "Multi-platform"), ("Type", "Original Creation")],
         "features": ["In-house development", "Innovative gameplay", "Cross-platform titles", "Custom engine technology"],
     },
+    {
+        "slug": "express-ghana",
+        "name": "Express Ghana",
+        "set": "Express Ghana",
+        "category": "E-Commerce",
+        "tagline": "Ghana's premier delivery and logistics platform",
+        "description": "Express Ghana connects businesses and customers with fast, reliable delivery services across Ghana. Track shipments, manage orders, and scale your logistics.",
+        "specs": [("Platform", "Web & Mobile"), ("Coverage", "Nationwide Ghana"), ("Type", "Logistics & Delivery")],
+        "features": ["Real-time tracking", "Instant booking", "Business dashboard", "Nationwide network"],
+        "external_url": "https://express-ghana-client-4spd.onrender.com/",
+    },
 ]
 
 # The hub groups products into sets; each set is shown as one card with a
 # "Read more" popup. Order here controls the order on the page.
-PRODUCT_SETS = ["Vulcan Series", "Eagle Series", "Black Hawk", "Robotics", "Gaming", "Ghanaian Crafts & Goods", "Apprhyno Services"]
+PRODUCT_SETS = ["Vulcan Series", "Eagle Series", "Black Hawk", "Robotics", "Gaming", "Ghanaian Crafts & Goods", "Apprhyno Services", "Express Ghana"]
 
 
 def _product_sets():
@@ -362,6 +373,36 @@ def inquiry(request):
     return render(request, "core/inquiry.html", {"form": form})
 
 
+def review_create(request):
+    """Public testimonial/review submission."""
+    from .forms import TestimonialForm
+    from django.contrib import messages
+
+    if request.method == "POST":
+        form = TestimonialForm(request.POST)
+        if form.is_valid():
+            # Save with is_published=False for moderation
+            testimonial = form.save(commit=False)
+            testimonial.is_published = False
+            testimonial.save()
+            messages.success(
+                request,
+                "Thank you for your review! It will be published after moderation.",
+            )
+            return redirect("core:review_create")
+    else:
+        form = TestimonialForm()
+
+    # Also show existing published testimonials for social proof
+    testimonials = Testimonial.objects.filter(is_published=True)[:6]
+
+    return render(
+        request,
+        "core/review_form.html",
+        {"form": form, "testimonials": testimonials},
+    )
+
+
 def faq(request):
     from .models import FAQ
 
@@ -399,6 +440,57 @@ def careers(request):
 
 def founder(request):
     return render(request, "core/founder.html")
+
+
+def team(request):
+    """Public team page showing key team members from staff portal."""
+    from apps.employees.models import EmployeeProfile
+
+    # Map user's requested team to actual employee records
+    employee_ids = [
+        "CBACC0000111212",  # Eric Lawrence - Accountant
+        "CBHR0000101",      # Mawuyon Dericsson - HR Staff
+        "CBENG0000111",     # Owen Wills - Chief IT Engineer
+        "CBHR0000131",      # Mason David - HR Staff
+        "CBHR0000119",      # Oliver Rockson - Field Manager (UK)
+        "CBHR00001901",     # Eddie Jones - Chief Logistics (UK)
+        "CBDS00041212",     # Frences Agyapong - Chief Driver & Automobile Supervisor
+        "CBDB00004099",     # Edmond Thomas - Database Manager
+    ]
+
+    employees = EmployeeProfile.objects.filter(
+        employee_id__in=employee_ids, is_active=True
+    ).select_related("user", "department")
+
+    team_members = []
+    for emp in employees:
+        photo_url = emp.profile_photo.url if emp.profile_photo else None
+        team_members.append({
+            "name": emp.user.get_full_name(),
+            "role": emp.job_title or "Staff Member",
+            "location": emp.department.name if emp.department else "Ghana",
+            "initials": "".join([n[0] for n in emp.user.get_full_name().split()[:2]]).upper(),
+            "photo_url": photo_url,
+        })
+
+    # Add Erica (Chief Coder) - not in staff portal yet
+    team_members.append({
+        "name": "Erica",
+        "role": "Chief Coder",
+        "location": "Ghana",
+        "initials": "EC",
+        "photo_url": None,
+    })
+
+    return render(request, "core/team.html", {"team_members": team_members})
+
+
+def trophy_room(request):
+    """Public trophy room page showing awards/achievements."""
+    from .models import Trophy
+
+    trophies = Trophy.objects.filter(is_published=True)
+    return render(request, "core/trophy_room.html", {"trophies": trophies})
 
 
 def staff(request):

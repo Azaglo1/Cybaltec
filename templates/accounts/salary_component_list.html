@@ -1,0 +1,38 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>Salary Components</h1>
+    <p>Define earnings and deductions used in payslips.</p>
+  </div>
+  <a class="btn btn--primary" href="{% url 'accounts:salary_component_create' %}">New component</a>
+</div>
+
+{% if components %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Name</th><th>Type</th><th>Calculation</th><th>Default</th><th>Taxable</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+    {% for comp in components %}
+      <tr>
+        <td>{{ comp.name }}</td>
+        <td><span class="tag tag--{{ comp.component_type }}">{{ comp.get_component_type_display }}</span></td>
+        <td>{{ comp.get_calculation_type_display }}</td>
+        <td>
+          {% if comp.calculation_type == "percentage" %}{{ comp.percentage }}%
+          {% else %}{{ comp.default_amount|floatformat:2 }} {% endif %}
+        </td>
+        <td>{{ comp.is_taxable|yesno:"Yes,No" }}</td>
+        <td>{{ comp.is_active|yesno:"Yes,No" }}</td>
+        <td><a href="{% url 'accounts:salary_component_update' comp.pk %}">Edit</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>No salary components defined. <a href="{% url 'accounts:salary_component_create' %}">Create one</a>.</p>
+{% endif %}
+{% endblock %}

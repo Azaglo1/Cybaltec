@@ -1,0 +1,918 @@
+{% extends "accounts/portfolio_base.html" %}
+{% load static %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>{{ page_title|default:"Create payroll period" }}</h1>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'accounts:payroll_period_list' %}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+    Back to list
+  </a>
+</div>
+
+<div class="form-container">
+  <form method="post" class="modern-form" novalidate>
+    {% csrf_token %}
+    
+    <!-- Progress indicator -->
+    <div class="form-progress">
+      <div class="progress-step active" data-step="1">
+        <span class="step-number">1</span>
+        <span class="step-label">Period Details</span>
+      </div>
+      <div class="progress-step" data-step="2">
+        <span class="step-number">2</span>
+        <span class="step-label">Dates</span>
+      </div>
+      <div class="progress-step" data-step="3">
+        <span class="step-number">3</span>
+        <span class="step-label">Options</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Period Details -->
+    <div class="form-step active" data-step="1">
+      <div class="form-section">
+        <div class="section-header">
+          <h3>Period Details</h3>
+          <p class="section-description">Basic information about this payroll period</p>
+        </div>
+        
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="{{ form.name.id_for_label }}">Period Name <span class="required" aria-hidden="true">*</span></label>
+            {{ form.name }}
+            {% if form.name.errors %}
+              <div class="field-error">{{ form.name.errors }}</div>
+            {% endif %}
+            <span class="field-hint">e.g., "December 2026 Monthly" or "Week 49, 2026"</span>
+          </div>
+          
+          <div class="form-field">
+            <label for="{{ form.period_type.id_for_label }}">Period Type <span class="required" aria-hidden="true">*</span></label>
+            <div class="period-type-selector">
+              {% for value, label in form.period_type.field.choices %}
+                <label class="period-type-option {% if form.period_type.value == value %}selected{% endif %}">
+                  <input type="radio" name="{{ form.period_type.name }}" value="{{ value }}" {% if form.period_type.value == value %}checked{% endif %} onchange="this.form.submit()">
+                  <span class="option-content">
+                    <span class="option-icon">
+                      {% if value == "monthly" %}📅{% elif value == "biweekly" %}📆{% elif value == "weekly" %}📋{% else %}📅{% endif %}
+                    </span>
+                    <span class="option-label">{{ label }}</span>
+                    <span class="option-description">
+                      {% if value == "monthly" %}Once per month
+                      {% elif value == "biweekly" %}Every two weeks
+                      {% elif value == "weekly" %}Every week
+                      {% else %}Custom period{% endif %}
+                    </span>
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+            {% if form.period_type.errors %}
+              <div class="field-error">{{ form.period_type.errors }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Dates -->
+    <div class="form-step" data-step="2">
+      <div class="form-section">
+        <div class="section-header">
+          <h3>Period Dates</h3>
+          <p class="section-description">Define the payroll period boundaries and payment date</p>
+        </div>
+        
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="{{ form.start_date.id_for_label }}">Period Start <span class="required" aria-hidden="true">*</span></label>
+            {{ form.start_date }}
+            {% if form.start_date.errors %}
+              <div class="field-error">{{ form.start_date.errors }}</div>
+            {% endif %}
+            <span class="field-hint">First day of the payroll period</span>
+          </div>
+          
+          <div class="form-field">
+            <label for="{{ form.end_date.id_for_label }}">Period End <span class="required" aria-hidden="true">*</span></label>
+            {{ form.end_date }}
+            {% if form.end_date.errors %}
+              <div class="field-error">{{ form.end_date.errors }}</div>
+            {% endif %}
+            <span class="field-hint">Last day of the payroll period</span>
+          </div>
+          
+          <div class="form-field">
+            <label for="{{ form.pay_date.id_for_label }}">Pay Date <span class="required" aria-hidden="true">*</span></label>
+            {{ form.pay_date }}
+            {% if form.pay_date.errors %}
+              <div class="field-error">{{ form.pay_date.errors }}</div>
+            {% endif %}
+            <span class="field-hint">When salaries are disbursed to employees</span>
+          </div>
+        </div>
+        
+        <!-- Date validation preview -->
+        <div class="date-preview" id="datePreview" style="display: none;">
+          <div class="preview-card">
+            <span class="preview-icon">📅</span>
+            <div class="preview-content">
+              <span class="preview-label">Period Duration</span>
+              <span class="preview-value" id="periodDuration">—</span>
+            </div>
+          </div>
+          <div class="preview-card">
+            <span class="preview-icon">💰</span>
+            <div class="preview-content">
+              <span class="preview-label">Days Until Pay Date</span>
+              <span class="preview-value" id="daysUntilPay">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Options & Notes -->
+    <div class="form-step" data-step="3">
+      <div class="form-section">
+        <div class="section-header">
+          <h3>Additional Options</h3>
+          <p class="section-description">Configure period settings and add notes</p>
+        </div>
+        
+        <div class="form-field form-field--full">
+          <label for="{{ form.notes.id_for_label }}">Notes</label>
+          {{ form.notes }}
+          {% if form.notes.errors %}
+            <div class="field-error">{{ form.notes.errors }}</div>
+          {% endif %}
+          <span class="field-hint">Internal notes about this payroll period (holidays, adjustments, etc.)</span>
+        </div>
+        
+        <div class="options-grid">
+          <label class="option-toggle">
+            <input type="checkbox" name="auto_generate" id="id_auto_generate" value="1">
+            <span class="toggle-slider"></span>
+            <div class="toggle-content">
+              <span class="toggle-title">Auto-generate payslips</span>
+              <span class="toggle-description">Automatically create payslips when period is saved</span>
+            </div>
+          </label>
+          
+          <label class="option-toggle">
+            <input type="checkbox" name="include_overtime" id="id_include_overtime" value="1" checked>
+            <span class="toggle-slider"></span>
+            <div class="toggle-content">
+              <span class="toggle-title">Include overtime</span>
+              <span class="toggle-description">Calculate overtime based on attendance records</span>
+            </div>
+          </label>
+          
+          <label class="option-toggle">
+            <input type="checkbox" name="include_bonuses" id="id_include_bonuses" value="1">
+            <span class="toggle-slider"></span>
+            <div class="toggle-content">
+              <span class="toggle-title">Include bonuses</span>
+              <span class="toggle-description">Apply performance bonuses for this period</span>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions-bar">
+      <div class="actions-left">
+        <button type="button" class="btn btn--ghost btn--sm" id="prevStep" style="display: none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+          Previous
+        </button>
+      </div>
+      <div class="actions-right">
+        <button type="button" class="btn btn--ghost" id="nextStep">
+          Next
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+        <button type="submit" class="btn btn--primary" id="submitForm" style="display: none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          Save Period
+        </button>
+        <a href="{% url 'accounts:payroll_period_list' %}" class="btn btn--ghost" id="cancelBtn">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<style>
+/* Modern Form Styles */
+.form-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.modern-form {
+  background: var(--card-bg);
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  padding: 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Progress Indicator */
+.form-progress {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-color);
+  position: relative;
+}
+
+.form-progress::before {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  height: 2px;
+  background: var(--border-color);
+  z-index: 1;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.step-number {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-muted);
+  transition: all 0.3s ease;
+}
+
+.step-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.progress-step.active .step-number {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.progress-step.active .step-label {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.progress-step.completed .step-number {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+}
+
+.progress-step.completed .step-number::after {
+  content: '✓';
+  font-size: 16px;
+}
+
+/* Form Steps */
+.form-step {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.form-step.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Form Sections */
+.form-section {
+  margin-bottom: 32px;
+}
+
+.section-header {
+  margin-bottom: 24px;
+}
+
+.section-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 4px;
+}
+
+.section-description {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Form Grid */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field--full {
+  grid-column: 1 / -1;
+}
+
+.form-field label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.required {
+  color: var(--danger);
+  margin-left: 2px;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.form-field input.error,
+.form-field select.error,
+.form-field textarea.error {
+  border-color: var(--danger);
+}
+
+.field-error {
+  font-size: 12px;
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.field-error::before {
+  content: '⚠';
+  font-size: 10px;
+}
+
+.field-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Period Type Selector */
+.period-type-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.period-type-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: var(--bg);
+}
+
+.period-type-option:hover {
+  border-color: var(--primary-light);
+  background: var(--primary-bg);
+}
+
+.period-type-option.selected {
+  border-color: var(--primary);
+  background: var(--primary-bg);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.period-type-option input {
+  display: none;
+}
+
+.option-icon {
+  font-size: 20px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+  border-radius: 10px;
+}
+
+.option-label {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.option-description {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Date Preview */
+.date-preview {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+}
+
+.preview-card {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+
+.preview-icon {
+  font-size: 24px;
+}
+
+.preview-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.preview-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Options Grid */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.option-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.option-toggle:hover {
+  border-color: var(--primary-light);
+  background: var(--primary-bg);
+}
+
+.option-toggle input {
+  display: none;
+}
+
+.toggle-slider {
+  width: 44px;
+  height: 24px;
+  background: var(--border-color);
+  border-radius: 12px;
+  position: relative;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.toggle-slider::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: all 0.2s ease;
+}
+
+.option-toggle input:checked + .toggle-slider {
+  background: var(--primary);
+}
+
+.option-toggle input:checked + .toggle-slider::after {
+  transform: translateX(20px);
+}
+
+.toggle-content {
+  flex: 1;
+}
+
+.toggle-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.toggle-description {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Form Actions */
+.form-actions-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-color);
+  margin-top: 8px;
+}
+
+.actions-left, .actions-right {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn--primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn--primary:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-color);
+}
+
+.btn--ghost:hover {
+  background: var(--bg-secondary);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btn--sm {
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .modern-form {
+    padding: 20px;
+  }
+  
+  .form-progress {
+    gap: 4px;
+  }
+  
+  .step-label {
+    font-size: 10px;
+  }
+  
+  .step-number {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-actions-bar {
+    flex-direction: column-reverse;
+    gap: 12px;
+  }
+  
+  .actions-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.querySelector('.modern-form');
+  const steps = document.querySelectorAll('.form-step');
+  const progressSteps = document.querySelectorAll('.progress-step');
+  const nextBtn = document.getElementById('nextStep');
+  const prevBtn = document.getElementById('prevStep');
+  const submitBtn = document.getElementById('submitForm');
+  const cancelBtn = document.getElementById('cancelBtn');
+  
+  let currentStep = 1;
+  const totalSteps = steps.length;
+  
+  // Date inputs
+  const startDate = document.getElementById('id_start_date');
+  const endDate = document.getElementById('id_end_date');
+  const payDate = document.getElementById('id_pay_date');
+  const datePreview = document.getElementById('datePreview');
+  const periodDuration = document.getElementById('periodDuration');
+  const daysUntilPay = document.getElementById('daysUntilPay');
+  
+  // Update date preview
+  function updateDatePreview() {
+    if (startDate.value && endDate.value) {
+      const start = new Date(startDate.value);
+      const end = new Date(endDate.value);
+      const diffTime = Math.abs(end - start);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      
+      periodDuration.textContent = `${diffDays} days`;
+      
+      if (payDate.value) {
+        const pay = new Date(payDate.value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const payDiff = Math.ceil((pay - today) / (1000 * 60 * 60 * 24));
+        daysUntilPay.textContent = payDiff > 0 ? `${payDiff} days` : (payDiff === 0 ? 'Today' : 'Past due');
+      }
+      
+      datePreview.style.display = 'flex';
+    } else {
+      datePreview.style.display = 'none';
+    }
+  }
+  
+  [startDate, endDate, payDate].forEach(input => {
+    if (input) {
+      input.addEventListener('change', updateDatePreview);
+    }
+  });
+  
+  // Auto-set end date based on period type
+  const periodTypeRadios = document.querySelectorAll('input[name="period_type"]');
+  periodTypeRadios.forEach(radio => {
+    radio.addEventListener('change', function() {
+      if (startDate.value && !endDate.value) {
+        const start = new Date(startDate.value);
+        let end = new Date(start);
+        
+        switch(this.value) {
+          case 'monthly':
+            end.setMonth(end.getMonth() + 1);
+            end.setDate(end.getDate() - 1);
+            break;
+          case 'biweekly':
+            end.setDate(end.getDate() + 13);
+            break;
+          case 'weekly':
+            end.setDate(end.getDate() + 6);
+            break;
+        }
+        
+        endDate.value = end.toISOString().split('T')[0];
+        updateDatePreview();
+      }
+    });
+  });
+  
+  // Auto-set pay date (5 business days after period end)
+  endDate.addEventListener('change', function() {
+    if (this.value && !payDate.value) {
+      const end = new Date(this.value);
+      let pay = new Date(end);
+      pay.setDate(pay.getDate() + 5); // 5 business days
+      
+      // Adjust for weekends
+      while (pay.getDay() === 0 || pay.getDay() === 6) {
+        pay.setDate(pay.getDate() + 1);
+      }
+      
+      payDate.value = pay.toISOString().split('T')[0];
+      updateDatePreview();
+    }
+  });
+  
+  function showStep(step) {
+    steps.forEach((s, i) => {
+      s.classList.toggle('active', i + 1 === step);
+    });
+    
+    progressSteps.forEach((s, i) => {
+      s.classList.toggle('active', i + 1 === step);
+      s.classList.toggle('completed', i + 1 < step);
+    });
+    
+    currentStep = step;
+    
+    prevBtn.style.display = step > 1 ? 'inline-flex' : 'none';
+    nextBtn.style.display = step < totalSteps ? 'inline-flex' : 'none';
+    submitBtn.style.display = step === totalSteps ? 'inline-flex' : 'none';
+  }
+  
+  function validateStep(step) {
+    const currentStepEl = steps[step - 1];
+    const requiredFields = currentStepEl.querySelectorAll('[required]');
+    let valid = true;
+    
+    requiredFields.forEach(field => {
+      if (!field.value.trim()) {
+        field.classList.add('error');
+        valid = false;
+      } else {
+        field.classList.remove('error');
+      }
+    });
+    
+    // Custom validation for dates
+    if (step === 2) {
+      if (startDate.value && endDate.value && startDate.value > endDate.value) {
+        endDate.classList.add('error');
+        showToast('End date must be after start date', 'error');
+        valid = false;
+      }
+      if (startDate.value && payDate.value && payDate.value < startDate.value) {
+        payDate.classList.add('error');
+        showToast('Pay date cannot be before period start', 'error');
+        valid = false;
+      }
+    }
+    
+    return valid;
+  }
+  
+  nextBtn.addEventListener('click', function() {
+    if (validateStep(currentStep)) {
+      showStep(currentStep + 1);
+    }
+  });
+  
+  prevBtn.addEventListener('click', function() {
+    showStep(currentStep - 1);
+  });
+  
+  // Progress step click navigation
+  progressSteps.forEach((step, index) => {
+    step.addEventListener('click', function() {
+      if (index + 1 <= currentStep || validateStep(currentStep)) {
+        showStep(index + 1);
+      }
+    });
+  });
+  
+  // Form submit
+  form.addEventListener('submit', function(e) {
+    if (!validateStep(currentStep)) {
+      e.preventDefault();
+      return;
+    }
+    
+    // Add hidden fields for options
+    const autoGen = document.getElementById('id_auto_generate');
+    const includeOT = document.getElementById('id_include_overtime');
+    const includeBonuses = document.getElementById('id_include_bonuses');
+    
+    if (autoGen && autoGen.checked) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'auto_generate';
+      input.value = '1';
+      form.appendChild(input);
+    }
+  });
+  
+  function showToast(message, type = 'info') {
+    // Simple toast notification
+    const toast = document.createElement('div');
+    toast.className = `toast toast--${type}`;
+    toast.textContent = message;
+    toast.style.cssText = `
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      padding: 12px 20px; border-radius: 8px; font-weight: 500;
+      background: ${type === 'error' ? 'var(--danger)' : 'var(--primary)'};
+      color: white; box-shadow: var(--shadow-lg);
+      animation: slideIn 0.3s ease;
+    `;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.style.animation = 'slideOut 0.3s ease';
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+  
+  // Add animation styles
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+  `;
+  document.head.appendChild(style);
+  
+  // Initialize
+  showStep(1);
+  updateDatePreview();
+});
+</script>
+{% endblock %}

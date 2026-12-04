@@ -1,0 +1,1144 @@
+{% extends "management/base.html" %}
+{% load static %}
+
+{% block title %}Chat Room #{{ room.id }} - {{ room.client_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.chat-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 120px);
+    min-height: 600px;
+}
+.chat-header {
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 1rem 1.5rem;
+    flex-shrink: 0;
+}
+.chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.chat-client-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+.chat-client-details h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #111827;
+}
+.chat-client-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+}
+.chat-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+.status-waiting { background: #fef3c7; color: #92400e; }
+.status-active { background: #d1fae5; color: #065f46; }
+.status-transferred { background: #e0e7ff; color: #3730a3; }
+.status-closed { background: #f3f4f6; color: #374151; }
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    background: #f9fafb;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.message {
+    display: flex;
+    gap: 0.75rem;
+    max-width: 85%;
+    animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.message.own {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+.message.client {
+    align-self: flex-start;
+}
+.message-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #fff;
+    flex-shrink: 0;
+}
+.message.client .message-avatar {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+}
+.message.own .message-avatar {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+.message.system .message-avatar {
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+}
+.message.transfer .message-avatar {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+.message-bubble {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.message-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+}
+.message.own .message-header {
+    justify-content: flex-end;
+}
+.message-sender {
+    font-weight: 600;
+    color: #111827;
+}
+.message.client .message-sender {
+    color: #6366f1;
+}
+.message.own .message-sender {
+    color: #10b981;
+}
+.message-time {
+    color: #9ca3af;
+}
+.message-content {
+    padding: 0.65rem 1rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    word-wrap: break-word;
+}
+.message.client .message-content {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-bottom-left-radius: 0.25rem;
+    color: #1f2937;
+}
+.message.own .message-content {
+    background: #6366f1;
+    color: #fff;
+    border-bottom-right-radius: 0.25rem;
+}
+.message.system .message-content {
+    background: #f3f4f6;
+    color: #6b7280;
+    font-style: italic;
+    font-size: 0.8rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 0.5rem;
+    border: none;
+    max-width: 100%;
+    align-self: center;
+}
+.message.transfer .message-content {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.85rem;
+    max-width: 100%;
+    align-self: center;
+}
+.message-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    color: #374151;
+    font-size: 0.8rem;
+    transition: all 0.15s;
+}
+.message-file:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+}
+.chat-input-area {
+    background: #fff;
+    border-top: 1px solid #e5e7eb;
+    padding: 1rem 1.5rem;
+    flex-shrink: 0;
+}
+.chat-input-form {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-end;
+}
+.chat-input-wrapper {
+    flex: 1;
+    position: relative;
+}
+.chat-input {
+    width: 100%;
+    min-height: 48px;
+    max-height: 150px;
+    padding: 0.75rem 3rem 0.75rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    resize: none;
+    font-family: inherit;
+    transition: all 0.15s;
+}
+.chat-input:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+.chat-input-actions {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    display: flex;
+    gap: 0.25rem;
+}
+.chat-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 0.5rem;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: #6b7280;
+}
+.chat-btn:hover {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+    color: #374151;
+}
+.chat-btn.primary {
+    background: #6366f1;
+    border-color: #6366f1;
+    color: #fff;
+}
+.chat-btn.primary:hover {
+    background: #4f46e5;
+    border-color: #4f46e5;
+}
+.chat-sidebar {
+    width: 320px;
+    background: #fff;
+    border-left: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+.sidebar-section {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+.sidebar-section-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+    margin-bottom: 0.75rem;
+}
+.client-info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.4rem 0;
+    font-size: 0.85rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+.client-info-item:last-child {
+    border-bottom: none;
+}
+.client-info-label {
+    color: #6b7280;
+}
+.client-info-value {
+    font-weight: 500;
+    color: #111827;
+    text-align: right;
+    max-width: 65%;
+    word-break: break-word;
+}
+.canned-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.canned-item {
+    padding: 0.6rem 0.75rem;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.8rem;
+}
+.canned-item:hover {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+}
+.canned-item-title {
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.2rem;
+}
+.canned-item-preview {
+    color: #6b7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.canned-item-shortcut {
+    display: inline-block;
+    margin-top: 0.3rem;
+    padding: 0.1rem 0.4rem;
+    background: #e0e7ff;
+    color: #3730a3;
+    border-radius: 0.25rem;
+    font-size: 0.65rem;
+    font-family: monospace;
+}
+.agent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.agent-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.agent-item:hover {
+    background: #f3f4f6;
+}
+.agent-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+.agent-info {
+    flex: 1;
+    min-width: 0;
+}
+.agent-name {
+    font-weight: 500;
+    font-size: 0.85rem;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.agent-status {
+    font-size: 0.7rem;
+    color: #6b7280;
+}
+.agent-status.online {
+    color: #10b981;
+}
+.chat-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+}
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #374151;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.action-btn:hover {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+}
+.action-btn.danger {
+    border-color: #fecaca;
+    color: #dc2626;
+}
+.action-btn.danger:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+}
+.action-btn.primary {
+    background: #6366f1;
+    border-color: #6366f1;
+    color: #fff;
+}
+.action-btn.primary:hover {
+    background: #4f46e5;
+    border-color: #4f46e5;
+}
+.typing-indicator {
+    display: none;
+    padding: 0.5rem 1rem;
+    color: #9ca3af;
+    font-size: 0.8rem;
+    font-style: italic;
+}
+.typing-indicator.active {
+    display: block;
+}
+.typing-dots {
+    display: inline-flex;
+    gap: 0.15rem;
+}
+.typing-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #9ca3af;
+    animation: bounce 1.4s infinite ease-in-out;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+}
+@media (max-width: 1024px) {
+    .chat-container {
+        flex-direction: column;
+    }
+    .chat-sidebar {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid #e5e7eb;
+        max-height: 40vh;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <div class="chat-header">
+        <div class="chat-header-info">
+            <div class="chat-client-avatar">
+                {{ room.client_name|first|upper }}
+            </div>
+            <div class="chat-client-details">
+                <h4>{{ room.client_name }}</h4>
+                <div class="chat-client-meta">
+                    {% if room.client_email %}<span>{{ room.client_email }}</span>{% endif %}
+                    {% if room.client_phone %}<span>{{ room.client_phone }}</span>{% endif %}
+                    {% if room.department %}<span>{{ room.department.name }}</span>{% endif %}
+                    <span class="chat-status-badge status-{{ room.status }}">{{ room.get_status_display }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; flex: 1; min-height: 0;">
+        <div class="chat-messages" id="messagesContainer" style="flex: 1;">
+            {% for message in room.messages.all %}
+                <div class="message {% if message.is_from_client %}client{% elif message.message_type == 'system' %}system{% elif message.message_type == 'transfer' %}transfer{% else %}own{% endif %}" data-message-id="{{ message.id }}">
+                    <div class="message-avatar">
+                        {% if message.is_from_client %}
+                            {{ message.client_name|first|upper }}
+                        {% elif message.message_type == 'system' or message.message_type == 'transfer' %}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                        {% else %}
+                            {{ message.sender.get_full_name|first|upper|default:message.sender.username|first|upper }}
+                        {% endif %}
+                    </div>
+                    <div class="message-bubble">
+                        <div class="message-header">
+                            <span class="message-sender">
+                                {% if message.is_from_client %}
+                                    {{ message.client_name }}
+                                {% elif message.message_type == 'system' or message.message_type == 'transfer' %}
+                                    System
+                                {% else %}
+                                    {{ message.sender.get_full_name|default:message.sender.username }}
+                                {% endif %}
+                            </span>
+                            <span class="message-time">{{ message.created_at|date:"H:i" }}</span>
+                        </div>
+                        <div class="message-content">
+                            {% if message.message_type == 'file' and message.file %}
+                                <a href="{{ message.file.url }}" class="message-file" target="_blank">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                    {{ message.file_name|default:"File" }} ({{ message.file_size|filesizeformat }})
+                                </a>
+                            {% else %}
+                                {{ message.content|linebreaksbr }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div style="text-align: center; padding: 3rem; color: #9ca3af;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 1rem; opacity: 0.5;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <p>No messages yet. Start the conversation!</p>
+                </div>
+            {% endfor %}
+            <div class="typing-indicator" id="typingIndicator">
+                <span>{{ room.client_name }} is typing</span>
+                <span class="typing-dots"><span></span><span></span><span></span></span>
+            </div>
+        </div>
+
+        <aside class="chat-sidebar" id="chatSidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Client Info</div>
+                <div class="client-info-item">
+                    <span class="client-info-label">Name</span>
+                    <span class="client-info-value">{{ room.client_name }}</span>
+                </div>
+                {% if room.client_email %}
+                <div class="client-info-item">
+                    <span class="client-info-label">Email</span>
+                    <span class="client-info-value">{{ room.client_email }}</span>
+                </div>
+                {% endif %}
+                {% if room.client_phone %}
+                <div class="client-info-item">
+                    <span class="client-info-label">Phone</span>
+                    <span class="client-info-value">{{ room.client_phone }}</span>
+                </div>
+                {% endif %}
+                {% if room.department %}
+                <div class="client-info-item">
+                    <span class="client-info-label">Department</span>
+                    <span class="client-info-value">{{ room.department.name }}</span>
+                </div>
+                {% endif %}
+                <div class="client-info-item">
+                    <span class="client-info-label">Priority</span>
+                    <span class="client-info-value">{{ room.get_priority_display }}</span>
+                </div>
+                <div class="client-info-item">
+                    <span class="client-info-label">Status</span>
+                    <span class="client-info-value">
+                        <span class="chat-status-badge status-{{ room.status }}">{{ room.get_status_display }}</span>
+                    </span>
+                </div>
+                <div class="client-info-item">
+                    <span class="client-info-label">Started</span>
+                    <span class="client-info-value">{{ room.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                {% if room.first_response_at %}
+                <div class="client-info-item">
+                    <span class="client-info-label">First Response</span>
+                    <span class="client-info-value">{{ room.first_response_at|date:"M d, Y H:i" }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Quick Replies</div>
+                <div class="canned-list" id="cannedList">
+                    {% for response in canned_responses %}
+                    <div class="canned-item" data-content="{{ response.content|escapejs }}" title="Click to use">
+                        <div class="canned-item-title">{{ response.title }}</div>
+                        <div class="canned-item-preview">{{ response.content|truncatechars:80 }}</div>
+                        {% if response.shortcut %}
+                        <span class="canned-item-shortcut">/{{ response.shortcut }}</span>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <div style="padding: 1rem; text-align: center; color: #9ca3af; font-size: 0.8rem;">No canned responses available</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if room.status == "active" and room.agent == agent %}
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Transfer Chat</div>
+                <div class="agent-list" id="agentList">
+                    {% for a in available_agents %}
+                    <div class="agent-item" data-agent-id="{{ a.id }}" data-agent-name="{{ a.user.get_full_name }}">
+                        <div class="agent-avatar">{{ a.user.get_full_name|first|upper }}</div>
+                        <div class="agent-info">
+                            <div class="agent-name">{{ a.user.get_full_name }}</div>
+                            <div class="agent-status {% if a.is_available %}online{% endif %}">
+                                {% if a.is_available %}Available{% else %}Busy{% endif %} • {{ a.assigned_rooms.filter(status="active").count }}/{{ a.max_concurrent_chats }}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div style="padding: 0.5rem; text-align: center; color: #9ca3af; font-size: 0.8rem;">No available agents</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="sidebar-section chat-actions">
+                {% if room.status == "waiting" %}
+                <button type="button" class="action-btn primary" id="acceptBtn" data-room-id="{{ room.id }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                    Accept Chat
+                </button>
+                {% endif %}
+                {% if room.status == "active" and room.agent == agent %}
+                <button type="button" class="action-btn" id="transferBtn" data-room-id="{{ room.id }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    Transfer
+                </button>
+                <button type="button" class="action-btn danger" id="closeBtn" data-room-id="{{ room.id }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    Close Chat
+                </button>
+                {% elif room.status == "waiting" and room.agent == agent %}
+                <button type="button" class="action-btn danger" id="closeBtn" data-room-id="{{ room.id }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    Close Chat
+                </button>
+                {% endif %}
+                <a href="{% url 'chat_canned_list' %}" class="action-btn" style="text-align: center; text-decoration: none;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h12M6 12h12M6 16h8"/></svg>
+                    Manage Canned Responses
+                </a>
+            </div>
+        </aside>
+    </div>
+
+    <div class="chat-input-area">
+        <form class="chat-input-form" id="chatForm">
+            <div class="chat-input-wrapper">
+                <textarea
+                    class="chat-input"
+                    id="messageInput"
+                    name="content"
+                    placeholder="Type a message... (Shift+Enter for new line)"
+                    rows="1"
+                ></textarea>
+                <div class="chat-input-actions">
+                    <button type="button" class="chat-btn" id="attachBtn" title="Attach file">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05a1 1 0 0 1 0 1.9l-5.66 5.66a1 1 0 0 1-1.42 0l-5.66-5.66a1 1 0 0 1 0-1.9l5.66-5.66a1 1 0 0 1 1.42 0z"/><line x1="12" y1="19" x2="12" y2="11"/></svg>
+                    </button>
+                    <button type="button" class="chat-btn" id="cannedBtn" title="Insert canned response">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="chat-btn primary" id="sendBtn" title="Send (Enter)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="transferModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Transfer Chat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="transferForm">
+                <div class="modal-body">
+                    <input type="hidden" name="room_id" id="transferRoomId">
+                    <div class="mb-3">
+                        <label class="form-label">Select Agent</label>
+                        <select class="form-select" name="agent_id" id="transferAgentSelect" required>
+                            <option value="">Choose an agent...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reason (optional)</label>
+                        <textarea class="form-control" name="reason" rows="2" placeholder="Why are you transferring this chat?"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Transfer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="closeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Close Chat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="closeForm">
+                <div class="modal-body">
+                    <input type="hidden" name="room_id" id="closeRoomId">
+                    <div class="mb-3">
+                        <label class="form-label">Rating (optional)</label>
+                        <select class="form-select" name="rating">
+                            <option value="">No rating</option>
+                            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                            <option value="4">⭐⭐⭐⭐ Good</option>
+                            <option value="3">⭐⭐⭐ Average</option>
+                            <option value="2">⭐⭐ Below Average</option>
+                            <option value="1">⭐ Poor</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Feedback (optional)</label>
+                        <textarea class="form-control" name="feedback" rows="3" placeholder="Any feedback about this chat..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Close Chat</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const roomId = {{ room.id }};
+    const currentUserId = {{ request.user.id }};
+    const wsUrl = `/ws/chat/${roomId}/`;
+    let ws = null;
+    let reconnectAttempts = 0;
+    const maxReconnectAttempts = 5;
+    let messagePollInterval = null;
+    let typingTimeout = null;
+    let isTyping = false;
+
+    const messagesContainer = document.getElementById('messagesContainer');
+    const messageInput = document.getElementById('messageInput');
+    const chatForm = document.getElementById('chatForm');
+    const sendBtn = document.getElementById('sendBtn');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const cannedList = document.getElementById('cannedList');
+    const agentList = document.getElementById('agentList');
+    const acceptBtn = document.getElementById('acceptBtn');
+    const transferBtn = document.getElementById('transferBtn');
+    const closeBtn = document.getElementById('closeBtn');
+
+    function initWebSocket() {
+        ws = new WebSocket(wsUrl);
+        ws.onopen = () => {
+            console.log('WebSocket connected');
+            reconnectAttempts = 0;
+            startPolling(false);
+        };
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            handleWebSocketMessage(data);
+        };
+        ws.onclose = () => {
+            console.log('WebSocket disconnected');
+            if (reconnectAttempts < maxReconnectAttempts) {
+                reconnectAttempts++;
+                setTimeout(initWebSocket, 1000 * reconnectAttempts);
+            } else {
+                startPolling(true);
+            }
+        };
+        ws.onerror = (error) => {
+            console.error('WebSocket error:', error);
+        };
+    }
+
+    function startPolling(force) {
+        if (messagePollInterval) return;
+        if (!force && ws && ws.readyState === WebSocket.OPEN) return;
+        messagePollInterval = setInterval(pollMessages, 3000);
+        pollMessages();
+    }
+
+    function stopPolling() {
+        if (messagePollInterval) {
+            clearInterval(messagePollInterval);
+            messagePollInterval = null;
+        }
+    }
+
+    function pollMessages() {
+        fetch(`{% url 'chat_room_messages' room.id %}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.messages) {
+                    data.messages.forEach(msg => {
+                        if (!document.querySelector(`[data-message-id="${msg.id}"]`)) {
+                            appendMessage(msg);
+                        }
+                    });
+                }
+            })
+            .catch(err => console.error('Polling error:', err));
+    }
+
+    function handleWebSocketMessage(data) {
+        switch (data.type) {
+            case 'message':
+                if (!document.querySelector(`[data-message-id="${data.message.id}"]`)) {
+                    appendMessage(data.message);
+                }
+                break;
+            case 'typing':
+                showTypingIndicator(data.sender_name);
+                break;
+            case 'stop_typing':
+                hideTypingIndicator();
+                break;
+            case 'read_receipt':
+                updateReadReceipts(data.message_ids);
+                break;
+            case 'room_update':
+                updateRoomStatus(data);
+                break;
+            case 'agent_joined':
+                appendSystemMessage(`${data.agent_name} joined the chat.`);
+                break;
+            case 'agent_left':
+                appendSystemMessage(`${data.agent_name} left the chat.`);
+                break;
+            case 'chat_transferred':
+                appendSystemMessage(data.message);
+                setTimeout(() => location.reload(), 1500);
+                break;
+            case 'chat_closed':
+                appendSystemMessage(data.message);
+                setTimeout(() => location.reload(), 1500);
+                break;
+        }
+    }
+
+    function sendMessage(content, messageType = 'text') {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({
+                type: 'message',
+                content: content,
+                message_type: messageType
+            }));
+        } else {
+            sendMessageFallback(content, messageType);
+        }
+    }
+
+    function sendMessageFallback(content, messageType) {
+        const formData = new FormData();
+        formData.append('content', content);
+        formData.append('message_type', messageType);
+        fetch(`{% url 'chat_send_message' room.id %}`, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        }).then(res => res.json()).then(data => {
+            if (data.success && data.message) {
+                appendMessage(data.message);
+            }
+        });
+    }
+
+    function sendTyping() {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'typing' }));
+        }
+    }
+
+    function sendStopTyping() {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'stop_typing' }));
+        }
+    }
+
+    function appendMessage(msg) {
+        const div = document.createElement('div');
+        div.className = `message ${msg.is_from_client ? 'client' : (msg.message_type === 'system' ? 'system' : (msg.message_type === 'transfer' ? 'transfer' : 'own'))}`;
+        div.dataset.messageId = msg.id;
+        const senderName = msg.is_from_client ? msg.client_name : (msg.sender_name || 'Agent');
+        const avatarChar = msg.is_from_client ? msg.client_name.charAt(0).toUpperCase() : (msg.message_type === 'system' || msg.message_type === 'transfer' ? '🔔' : senderName.charAt(0).toUpperCase());
+        const avatarClass = msg.is_from_client ? '' : (msg.message_type === 'system' || msg.message_type === 'transfer' ? 'system' : 'own');
+        let contentHtml = '';
+        if (msg.message_type === 'file' && msg.file_url) {
+            contentHtml = `<a href="${msg.file_url}" class="message-file" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>${msg.file_name || 'File'} (${formatFileSize(msg.file_size)})</a>`;
+        } else {
+            contentHtml = msg.content.replace(/\n/g, '<br>');
+        }
+        div.innerHTML = `
+            <div class="message-avatar">${avatarChar}</div>
+            <div class="message-bubble">
+                <div class="message-header">
+                    <span class="message-sender">${escapeHtml(senderName)}</span>
+                    <span class="message-time">${formatTime(msg.created_at)}</span>
+                </div>
+                <div class="message-content">${contentHtml}</div>
+            </div>
+        `;
+        messagesContainer.appendChild(div);
+        scrollToBottom();
+    }
+
+    function appendSystemMessage(content) {
+        const div = document.createElement('div');
+        div.className = 'message system';
+        div.innerHTML = `
+            <div class="message-avatar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></div>
+            <div class="message-bubble">
+                <div class="message-content">${escapeHtml(content)}</div>
+            </div>
+        `;
+        messagesContainer.appendChild(div);
+        scrollToBottom();
+    }
+
+    function showTypingIndicator(senderName) {
+        typingIndicator.querySelector('span').textContent = `${senderName} is typing`;
+        typingIndicator.classList.add('active');
+    }
+
+    function hideTypingIndicator() {
+        typingIndicator.classList.remove('active');
+    }
+
+    function updateReadReceipts(messageIds) {
+        messageIds.forEach(id => {
+            const msgEl = document.querySelector(`[data-message-id="${id}"]`);
+            if (msgEl) msgEl.classList.add('read');
+        });
+    }
+
+    function updateRoomStatus(data) {
+        const statusBadge = document.querySelector('.chat-status-badge');
+        if (statusBadge) {
+            statusBadge.className = `chat-status-badge status-${data.status}`;
+            statusBadge.textContent = data.status.charAt(0).toUpperCase() + data.status.slice(1);
+        }
+        if (data.status === 'closed' || data.status === 'transferred') {
+            messageInput.disabled = true;
+            sendBtn.disabled = true;
+            if (acceptBtn) acceptBtn.style.display = 'none';
+            if (transferBtn) transferBtn.style.display = 'none';
+            if (closeBtn) closeBtn.style.display = 'none';
+        }
+    }
+
+    function scrollToBottom() {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function formatTime(isoString) {
+        const date = new Date(isoString);
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatFileSize(bytes) {
+        if (!bytes) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Event Listeners
+    chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const content = messageInput.value.trim();
+        if (!content) return;
+        sendMessage(content);
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+        sendStopTyping();
+    });
+
+    messageInput.addEventListener('input', () => {
+        messageInput.style.height = 'auto';
+        messageInput.style.height = Math.min(messageInput.scrollHeight, 150) + 'px';
+        if (!isTyping) {
+            isTyping = true;
+            sendTyping();
+        }
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => {
+            isTyping = false;
+            sendStopTyping();
+        }, 2000);
+    });
+
+    messageInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+
+    // Canned responses
+    cannedList.addEventListener('click', (e) => {
+        const item = e.target.closest('.canned-item');
+        if (item) {
+            messageInput.value = item.dataset.content;
+            messageInput.focus();
+            messageInput.dispatchEvent(new Event('input'));
+        }
+    });
+
+    // Agent transfer selection
+    agentList.addEventListener('click', (e) => {
+        const item = e.target.closest('.agent-item');
+        if (item) {
+            document.querySelectorAll('.agent-item').forEach(el => el.classList.remove('selected'));
+            item.classList.add('selected');
+            document.getElementById('transferAgentSelect').value = item.dataset.agentId;
+        }
+    });
+
+    // Accept chat
+    if (acceptBtn) {
+        acceptBtn.addEventListener('click', () => {
+            fetch(`{% url 'chat_room_assign' room.id %}`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+            }).then(res => res.json()).then(data => {
+                if (data.success) {
+                    window.location.href = data.redirect;
+                } else {
+                    alert(data.error || 'Failed to accept chat');
+                }
+            });
+        });
+    }
+
+    // Transfer modal
+    if (transferBtn) {
+        transferBtn.addEventListener('click', () => {
+            const modal = new bootstrap.Modal(document.getElementById('transferModal'));
+            document.getElementById('transferRoomId').value = roomId;
+            modal.show();
+        });
+    }
+
+    document.getElementById('transferForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        fetch(`{% url 'chat_room_transfer' 0 %}`.replace('/0/', `/${roomId}/`), {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        }).then(res => res.json()).then(data => {
+            if (data.success) {
+                bootstrap.Modal.getInstance(document.getElementById('transferModal')).hide();
+                setTimeout(() => location.reload(), 500);
+            } else {
+                alert(data.error || 'Failed to transfer chat');
+            }
+        });
+    });
+
+    // Close modal
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            const modal = new bootstrap.Modal(document.getElementById('closeModal'));
+            document.getElementById('closeRoomId').value = roomId;
+            modal.show();
+        });
+    }
+
+    document.getElementById('closeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        fetch(`{% url 'chat_room_close' 0 %}`.replace('/0/', `/${roomId}/`), {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        }).then(res => res.json()).then(data => {
+            if (data.success) {
+                bootstrap.Modal.getInstance(document.getElementById('closeModal')).hide();
+                setTimeout(() => location.reload(), 500);
+            } else {
+                alert(data.error || 'Failed to close chat');
+            }
+        });
+    });
+
+    // Initialize
+    initWebSocket();
+    scrollToBottom();
+
+    // Cleanup on unload
+    window.addEventListener('beforeunload', () => {
+        if (ws) ws.close();
+        stopPolling();
+    });
+})();
+</script>
+{% endblock %}

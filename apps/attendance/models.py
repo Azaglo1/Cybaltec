@@ -31,6 +31,9 @@ class Attendance(models.Model):
     class Meta:
         ordering = ["-date"]
         unique_together = ("employee", "date")
+        permissions = [
+            ("view_own_attendance", "Can view own attendance"),
+        ]
 
     def __str__(self):
         return f"{self.employee} — {self.date} ({self.status})"

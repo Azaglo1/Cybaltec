@@ -1,0 +1,70 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>{{ page_title|default:"Create payslip" }}</h1>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'accounts:payslip_list' %}">Back to list</a>
+</div>
+
+<div class="card" style="max-width:800px">
+  <form method="post" class="form-layout" novalidate>
+    {% csrf_token %}
+    
+    <div class="form-section">
+      <h3>Assignment</h3>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="{{ form.payroll_period.id_for_label }}">Payroll Period <span class="required">*</span></label>
+          {{ form.payroll_period }}
+          {% if form.payroll_period.errors %}<span class="error-msg">{{ form.payroll_period.errors }}</span>{% endif %}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.employee.id_for_label }}">Employee <span class="required">*</span></label>
+          {{ form.employee }}
+          {% if form.employee.errors %}<span class="error-msg">{{ form.employee.errors }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="{{ form.salary_structure.id_for_label }}">Salary Structure <span class="required">*</span></label>
+        {{ form.salary_structure }}
+        {% if form.salary_structure.errors %}<span class="error-msg">{{ form.salary_structure.errors }}</span>{% endif %}
+        <span class="hint">Auto-filled based on employee and period</span>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Work Details</h3>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="{{ form.status.id_for_label }}">Status</label>
+          {{ form.status }}
+          {% if form.status.errors %}<span class="error-msg">{{ form.status.errors }}</span>{% endif %}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.days_worked.id_for_label }}">Days Worked</label>
+          {{ form.days_worked }}
+          {% if form.days_worked.errors %}<span class="error-msg">{{ form.days_worked.errors }}</span>{% endif %}
+          <span class="hint">Default: 22 working days</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Notes</h3>
+      <div class="form-field form-field--full">
+        <label for="{{ form.notes.id_for_label }}">Notes</label>
+        {{ form.notes }}
+        {% if form.notes.errors %}<span class="error-msg">{{ form.notes.errors }}</span>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary">Create Payslip</button>
+      <a href="{% url 'accounts:payslip_list' %}" class="btn btn--ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

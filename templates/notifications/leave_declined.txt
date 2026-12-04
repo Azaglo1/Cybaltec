@@ -1,0 +1,24 @@
+<!-- Leave Request Declined Notification -->
+{% load i18n %}
+{% autoescape off %}
+Hi {{ user.get_full_name|default:user.username }},
+
+Your leave request has been declined.
+
+Leave Details:
+- Leave Type: {{ leave_request.get_leave_type_display }}
+- Start Date: {{ leave_request.start_date|date:"M d, Y" }}
+- End Date: {{ leave_request.end_date|date:"M d, Y" }}
+- Total Days: {{ leave_request.total_days }}
+- Declined by: {{ leave_request.reviewed_by.get_full_name|default:leave_request.reviewed_by.username|default:"System" }}
+- Declined at: {{ leave_request.updated_at|date:"M d, Y H:i"|default:"Just now" }}
+
+{% if leave_request.reason %}
+Reason provided: {{ leave_request.reason }}
+{% endif %}
+
+If you have any questions, please contact your manager or HR.
+
+Best regards,
+Cybaltec Management System
+{% endautoescape %}

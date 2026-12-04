@@ -1,0 +1,1356 @@
+{# Floating Chat Widget - Include in base.html #}
+{% load static %}
+
+<div id="cyb-chat-widget" class="cyb-chat-widget" data-csrf="{{ csrf_token }}">
+    {# Floating Action Button #}
+    <button type="button" class="cyb-chat-fab" id="chatFab" aria-label="Open live chat" aria-expanded="false" aria-controls="chatPanel">
+        <span class="cyb-chat-fab-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+        </span>
+        <span class="cyb-chat-fab-badge" id="chatBadge" aria-live="polite" hidden>1</span>
+        <span class="cyb-chat-fab-label">Live Chat</span>
+    </button>
+
+    {# Chat Panel (popover) #}
+    <div class="cyb-chat-panel" id="chatPanel" role="dialog" aria-label="Live chat support" aria-hidden="true">
+        <div class="cyb-chat-panel-inner">
+            {# Header #}
+            <header class="cyb-chat-header">
+                <div class="cyb-chat-header-avatar" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </div>
+                <div class="cyb-chat-header-info">
+                    <h3 class="cyb-chat-header-title">Live Chat Support</h3>
+                    <div class="cyb-chat-header-status" id="headerStatus">
+                        <span class="cyb-status-dot" aria-hidden="true"></span>
+                        <span>We're online</span>
+                    </div>
+                </div>
+                <button type="button" class="cyb-chat-close" id="chatClose" aria-label="Close chat">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </header>
+
+            {# Welcome Screen #}
+            <section class="cyb-chat-screen" id="welcomeScreen" role="region" aria-label="Welcome">
+                <div class="cyb-chat-welcome">
+                    <div class="cyb-chat-welcome-icon" aria-hidden="true">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </div>
+                    <h4 class="cyb-chat-welcome-title">How can we help?</h4>
+                    <p class="cyb-chat-welcome-desc">Our team typically replies in a few minutes.</p>
+                    <ul class="cyb-chat-welcome-features" role="list">
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Real-time responses</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Email follow-up</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg> History saved</li>
+                    </ul>
+                    <button type="button" class="cyb-chat-btn cyb-chat-btn-primary" id="startChatBtn">Start Chat</button>
+                </div>
+            </section>
+
+            {# Pre-chat Form #}
+            <section class="cyb-chat-screen" id="prechatScreen" style="display: none;" role="region" aria-label="Start chat form">
+                <form id="prechatForm" novalidate>
+                    <div class="cyb-chat-form-row">
+                        <div class="cyb-chat-form-group">
+                            <label for="widgetName">Name <span aria-hidden="true">*</span></label>
+                            <input type="text" id="widgetName" name="name" required autocomplete="name" placeholder="Your name" aria-required="true">
+                        </div>
+                        <div class="cyb-chat-form-group">
+                            <label for="widgetEmail">Email <span aria-hidden="true">*</span></label>
+                            <input type="email" id="widgetEmail" name="email" required autocomplete="email" placeholder="your@email.com" aria-required="true">
+                        </div>
+                    </div>
+                    <div class="cyb-chat-form-group">
+                        <label for="widgetPhone">Phone (optional)</label>
+                        <input type="tel" id="widgetPhone" name="phone" autocomplete="tel" placeholder="+1 (555) 000-0000">
+                    </div>
+                    <div class="cyb-chat-form-group">
+                        <label for="widgetDept">Department</label>
+                        <select id="widgetDept" name="department_id">
+                            <option value="">General Support</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.id }}">{{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="cyb-chat-form-group">
+                        <label for="widgetMessage">Message <span aria-hidden="true">*</span></label>
+                        <textarea id="widgetMessage" name="message" required placeholder="How can we help you?" aria-required="true" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="cyb-chat-btn cyb-chat-btn-primary cyb-chat-btn-full" id="submitChatBtn">Start Chat</button>
+                </form>
+            </section>
+
+            {# Active Chat #}
+            <section class="cyb-chat-screen" id="chatScreen" style="display: none;" role="region" aria-label="Chat conversation">
+                <div class="cyb-chat-messages" id="messagesContainer" role="log" aria-live="polite" aria-label="Messages"></div>
+                <div class="cyb-chat-typing" id="typingIndicator" aria-live="polite" hidden>
+                    <div class="cyb-chat-typing-indicator">
+                        <span id="typingName">Support</span> is typing
+                        <span class="cyb-typing-dots"><span></span><span></span><span></span></span>
+                    </div>
+                </div>
+            </section>
+
+            {# Offline State #}
+            <section class="cyb-chat-screen" id="offlineScreen" style="display: none;" role="region" aria-label="Offline message">
+                <div class="cyb-chat-offline">
+                    <svg class="cyb-chat-offline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>
+                    </svg>
+                    <h4 class="cyb-chat-offline-title">We're offline</h4>
+                    <p class="cyb-chat-offline-desc">Leave a message and we'll email you back.</p>
+                    <button type="button" class="cyb-chat-btn cyb-chat-btn-primary" id="showOfflineFormBtn">Leave a Message</button>
+                </div>
+            </section>
+
+            {# Input Area #}
+            <footer class="cyb-chat-input-area" id="inputArea" style="display: none;">
+                <form id="chatForm" class="cyb-chat-input-form">
+                    <div class="cyb-chat-input-wrapper">
+                        <textarea class="cyb-chat-input" id="messageInput" name="content" placeholder="Type a message..." rows="1" aria-label="Message" autocomplete="off"></textarea>
+                    </div>
+                    <button type="submit" class="cyb-chat-send" id="sendBtn" aria-label="Send message" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </form>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --chat-primary: #4f46e5;
+    --chat-primary-dark: #4338ca;
+    --chat-primary-light: #eef2ff;
+    --chat-success: #10b981;
+    --chat-warning: #f59e0b;
+    --chat-error: #ef4444;
+    --chat-bg: #f8fafc;
+    --chat-surface: #ffffff;
+    --chat-text: #1e293b;
+    --chat-text-muted: #64748b;
+    --chat-border: #e2e8f0;
+    --chat-shadow: 0 4px 24px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --chat-primary: #6366f1;
+        --chat-primary-dark: #4f46e5;
+        --chat-primary-light: #1e1b4b;
+        --chat-success: #34d399;
+        --chat-warning: #fbbf24;
+        --chat-error: #f87171;
+        --chat-bg: #0f172a;
+        --chat-surface: #1e293b;
+        --chat-text: #f1f5f9;
+        --chat-text-muted: #94a3b8;
+        --chat-border: #334155;
+        --chat-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+}
+
+.cyb-chat-widget {
+    position: fixed !important;
+    bottom: 24px !important;
+    right: 24px !important;
+    z-index: 2147483647 !important;
+    font-family: inherit;
+    --fab-size: 56px;
+    contain: layout style;
+    isolation: isolate;
+}
+
+/* Floating Action Button */
+.cyb-chat-fab {
+    width: var(--fab-size);
+    height: var(--fab-size);
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--chat-primary) 0%, var(--chat-primary-dark) 100%);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35), 0 0 0 1px rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+}
+
+.cyb-chat-fab:hover {
+    transform: scale(1.08);
+    box-shadow: 0 12px 32px rgba(79, 70, 229, 0.45), 0 0 0 1px rgba(255,255,255,0.15);
+}
+
+.cyb-chat-fab:active {
+    transform: scale(0.95);
+}
+
+.cyb-chat-fab:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--chat-primary-light), 0 8px 24px rgba(79, 70, 229, 0.35);
+}
+
+.cyb-chat-fab-icon {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
+}
+
+.cyb-chat-fab[aria-expanded="true"] .cyb-chat-fab-icon {
+    transform: rotate(90deg);
+}
+
+.cyb-chat-fab-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    background: var(--chat-error);
+    color: #fff;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    transform: scale(0);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cyb-chat-fab-badge:not([hidden]) {
+    transform: scale(1);
+}
+
+.cyb-chat-fab-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 16px 0 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    opacity: 1;
+    pointer-events: none;
+}
+
+.cyb-chat-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 16px 0 0;
+    height: var(--fab-size);
+    border-radius: 999px;
+}
+
+.cyb-chat-fab-icon {
+    width: var(--fab-size);
+    height: var(--fab-size);
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-left: -4px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cyb-chat-fab[aria-expanded="true"] .cyb-chat-fab-icon {
+    transform: rotate(90deg);
+}
+
+.cyb-chat-fab:hover {
+    transform: none;
+    box-shadow: 0 12px 32px rgba(79, 70, 229, 0.45), 0 0 0 1px rgba(255,255,255,0.15);
+}
+
+.cyb-chat-fab:hover .cyb-chat-fab-icon {
+    background: rgba(255,255,255,0.3);
+}
+
+/* Chat Panel */
+.cyb-chat-panel {
+    position: absolute;
+    bottom: calc(var(--fab-size) + 16px);
+    right: 0;
+    width: 380px;
+    max-height: 580px;
+    background: var(--chat-surface);
+    border-radius: 16px;
+    box-shadow: var(--chat-shadow);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid var(--chat-border);
+}
+
+.cyb-chat-panel.open {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.cyb-chat-panel-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 580px;
+}
+
+/* Header */
+.cyb-chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--chat-primary) 0%, var(--chat-primary-dark) 100%);
+    color: #fff;
+    border-radius: 16px 16px 0 0;
+    flex-shrink: 0;
+}
+
+.cyb-chat-header-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    flex-shrink: 0;
+}
+
+.cyb-chat-header-info {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.cyb-chat-header-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cyb-chat-header-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7rem;
+    opacity: 0.9;
+    font-weight: 500;
+}
+
+.cyb-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--chat-success);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.9); }
+}
+
+.cyb-chat-header-status.waiting .cyb-status-dot {
+    background: var(--chat-warning);
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+}
+
+.cyb-chat-header-status.offline .cyb-status-dot {
+    background: var(--chat-error);
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3);
+    animation: none;
+}
+
+.cyb-chat-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.cyb-chat-close:hover {
+    background: rgba(255,255,255,0.25);
+}
+
+/* Screens */
+.cyb-chat-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Welcome */
+.cyb-chat-welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    text-align: center;
+}
+
+.cyb-chat-welcome-icon {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, var(--chat-primary) 0%, var(--chat-primary-dark) 100%);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+}
+
+.cyb-chat-welcome-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--chat-text);
+    margin-bottom: 6px;
+}
+
+.cyb-chat-welcome-desc {
+    color: var(--chat-text-muted);
+    margin-bottom: 20px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.cyb-chat-welcome-features {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 280px;
+    margin-bottom: 24px;
+    list-style: none;
+    padding: 0;
+    margin-left: 0;
+}
+
+.cyb-chat-welcome-features li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--chat-bg);
+    border: 1px solid var(--chat-border);
+    border-radius: 10px;
+    font-size: 0.8125rem;
+    color: var(--chat-text);
+    text-align: left;
+    transition: all 0.2s;
+}
+
+.cyb-chat-welcome-features li:hover {
+    border-color: var(--chat-primary);
+    transform: translateX(4px);
+}
+
+.cyb-chat-welcome-features svg {
+    flex-shrink: 0;
+    color: var(--chat-primary);
+}
+
+/* Buttons */
+.cyb-chat-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    font-family: inherit;
+}
+
+.cyb-chat-btn-primary {
+    background: linear-gradient(135deg, var(--chat-primary) 0%, var(--chat-primary-dark) 100%);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(79, 70, 229, 0.3);
+}
+
+.cyb-chat-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.4);
+}
+
+.cyb-chat-btn-primary:active {
+    transform: translateY(0);
+}
+
+.cyb-chat-btn-primary:disabled {
+    opacity: 0.6;
+    transform: none;
+    cursor: not-allowed;
+}
+
+.cyb-chat-btn-full {
+    width: 100%;
+}
+
+/* Pre-chat Form */
+#prechatForm {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.cyb-chat-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.cyb-chat-form-group {
+    margin-bottom: 14px;
+}
+
+.cyb-chat-form-group label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--chat-text);
+    margin-bottom: 6px;
+}
+
+.cyb-chat-form-group input,
+.cyb-chat-form-group select,
+.cyb-chat-form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--chat-border);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    color: var(--chat-text);
+    background: var(--chat-surface);
+    transition: all 0.2s;
+}
+
+.cyb-chat-form-group input:hover,
+.cyb-chat-form-group select:hover,
+.cyb-chat-form-group textarea:hover {
+    border-color: #cbd5e1;
+}
+
+.cyb-chat-form-group input:focus,
+.cyb-chat-form-group select:focus,
+.cyb-chat-form-group textarea:focus {
+    outline: none;
+    border-color: var(--chat-primary);
+    box-shadow: 0 0 0 4px var(--chat-primary-light);
+}
+
+.cyb-chat-form-group textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+/* Messages */
+.cyb-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    background: var(--chat-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cyb-chat-message {
+    display: flex;
+    gap: 8px;
+    max-width: 85%;
+    animation: messageIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes messageIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.cyb-chat-message.own {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.cyb-chat-message.agent {
+    align-self: flex-start;
+}
+
+.cyb-chat-message.system {
+    align-self: center;
+    max-width: 90%;
+}
+
+.cyb-message-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.cyb-chat-message.agent .cyb-message-avatar {
+    background: linear-gradient(135deg, var(--chat-primary) 0%, var(--chat-primary-dark) 100%);
+}
+
+.cyb-chat-message.own .cyb-message-avatar {
+    background: linear-gradient(135deg, var(--chat-success) 0%, #059669 100%);
+}
+
+.cyb-chat-message.system .cyb-message-avatar {
+    background: var(--chat-text-muted);
+}
+
+.cyb-message-bubble {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cyb-message-sender {
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: var(--chat-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.cyb-chat-message.own .cyb-message-sender {
+    text-align: right;
+    color: var(--chat-success);
+}
+
+.cyb-chat-message.agent .cyb-message-sender {
+    color: var(--chat-primary);
+}
+
+.cyb-message-content {
+    padding: 10px 12px;
+    border-radius: 16px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    word-wrap: break-word;
+}
+
+.cyb-chat-message.agent .cyb-message-content {
+    background: var(--chat-surface);
+    border: 1px solid var(--chat-border);
+    border-bottom-left-radius: 4px;
+    color: var(--chat-text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.cyb-chat-message.own .cyb-message-content {
+    background: linear-gradient(135deg, var(--chat-primary) 0%, var(--chat-primary-dark) 100%);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+}
+
+.cyb-chat-message.system .cyb-message-content {
+    background: var(--chat-bg);
+    color: var(--chat-text-muted);
+    font-style: italic;
+    font-size: 0.75rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--chat-border);
+    align-self: center;
+    max-width: 100%;
+}
+
+.cyb-message-time {
+    font-size: 0.6rem;
+    color: var(--chat-text-muted);
+    opacity: 0.7;
+}
+
+.cyb-chat-message.own .cyb-message-time {
+    text-align: right;
+}
+
+/* Typing Indicator */
+.cyb-chat-typing {
+    padding: 0 16px 8px;
+    height: 24px;
+}
+
+.cyb-chat-typing-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--chat-surface);
+    border: 1px solid var(--chat-border);
+    border-radius: 16px;
+    font-size: 0.75rem;
+    color: var(--chat-text-muted);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.cyb-typing-dots {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.cyb-typing-dots span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--chat-text-muted);
+    animation: bounce 1.4s infinite ease-in-out;
+}
+
+.cyb-typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+.cyb-typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+}
+
+/* Offline */
+.cyb-chat-offline {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    text-align: center;
+}
+
+.cyb-chat-offline-icon {
+    width: 64px;
+    height: 64px;
+    color: var(--chat-text-muted);
+    margin-bottom: 16px;
+    opacity: 0.7;
+}
+
+.cyb-chat-offline-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--chat-text);
+    margin-bottom: 6px;
+}
+
+.cyb-chat-offline-desc {
+    color: var(--chat-text-muted);
+    margin-bottom: 20px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+/* Input Area */
+.cyb-chat-input-area {
+    padding: 12px 16px;
+    border-top: 1px solid var(--chat-border);
+    background: var(--chat-surface);
+    flex-shrink: 0;
+}
+
+.cyb-chat-input-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.cyb-chat-input-wrapper {
+    flex: 1;
+    position: relative;
+}
+
+.cyb-chat-input {
+    width: 100%;
+    min-height: 44px;
+    max-height: 120px;
+    padding: 10px 44px 10px 14px;
+    border: 1.5px solid var(--chat-border);
+    border-radius: 24px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    resize: none;
+    font-family: inherit;
+    color: var(--chat-text);
+    background: var(--chat-bg);
+    transition: all 0.2s;
+}
+
+.cyb-chat-input:hover {
+    border-color: #cbd5e1;
+}
+
+.cyb-chat-input:focus {
+    outline: none;
+    border-color: var(--chat-primary);
+    box-shadow: 0 0 0 4px var(--chat-primary-light);
+}
+
+.cyb-chat-input::placeholder {
+    color: var(--chat-text-muted);
+}
+
+.cyb-chat-send {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--chat-primary) 0%, var(--chat-primary-dark) 100%);
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+.cyb-chat-send:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+}
+
+.cyb-chat-send:active {
+    transform: scale(0.98);
+}
+
+.cyb-chat-send:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Mobile */
+@media (max-width: 420px) {
+    .cyb-chat-widget {
+        position: fixed !important;
+        bottom: 16px !important;
+        right: 16px !important;
+        left: 16px !important;
+    }
+    .cyb-chat-panel {
+        width: 100%;
+        max-height: calc(100vh - 100px);
+        bottom: calc(var(--fab-size) + 16px);
+        right: 0;
+        left: 0;
+        border-radius: 16px 16px 0 0;
+    }
+}
+
+/* Scrollbar */
+.cyb-chat-messages::-webkit-scrollbar { width: 6px; }
+.cyb-chat-messages::-webkit-scrollbar-track { background: transparent; }
+.cyb-chat-messages::-webkit-scrollbar-thumb { background: var(--chat-border); border-radius: 3px; }
+.cyb-chat-messages::-webkit-scrollbar-thumb:hover { background: var(--chat-text-muted); }
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+    .cyb-chat-panel, .cyb-chat-message, .cyb-chat-fab, .cyb-status-dot, .cyb-typing-dots span {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+
+<script>
+(function() {
+    'use strict';
+    
+    const widget = document.getElementById('cyb-chat-widget');
+    const fab = document.getElementById('chatFab');
+    const panel = document.getElementById('chatPanel');
+    const closeBtn = document.getElementById('chatClose');
+    const startChatBtn = document.getElementById('startChatBtn');
+    const submitChatBtn = document.getElementById('submitChatBtn');
+    const showOfflineFormBtn = document.getElementById('showOfflineFormBtn');
+    const prechatForm = document.getElementById('prechatForm');
+    const chatForm = document.getElementById('chatForm');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const messagesContainer = document.getElementById('messagesContainer');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const typingName = document.getElementById('typingName');
+    const headerStatus = document.getElementById('headerStatus');
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const prechatScreen = document.getElementById('prechatScreen');
+    const chatScreen = document.getElementById('chatScreen');
+    const offlineScreen = document.getElementById('offlineScreen');
+    const inputArea = document.getElementById('inputArea');
+    const badge = document.getElementById('chatBadge');
+    
+    let ws = null;
+    let roomId = null;
+    let reconnectAttempts = 0;
+    const maxReconnectAttempts = 5;
+    let isTyping = false;
+    let typingTimeout = null;
+    let messagePollInterval = null;
+    let lastMessageId = 0;
+    let agentName = 'Support';
+    let unreadCount = 0;
+    const csrfToken = widget.dataset.csrf;
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    function initWebSocket() {
+        if (!roomId) return;
+        const wsUrl = `/ws/chat/${roomId}/`;
+        ws = new WebSocket(wsUrl);
+        ws.onopen = () => {
+            console.log('Widget WebSocket connected');
+            reconnectAttempts = 0;
+            stopPolling();
+        };
+        ws.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                handleWebSocketMessage(data);
+            } catch (e) { console.error('WS parse error:', e); }
+        };
+        ws.onclose = () => {
+            console.log('Widget WebSocket disconnected');
+            if (reconnectAttempts < maxReconnectAttempts) {
+                reconnectAttempts++;
+                setTimeout(initWebSocket, 1000 * reconnectAttempts);
+            } else {
+                startPolling();
+            }
+        };
+        ws.onerror = (error) => console.error('Widget WebSocket error:', error);
+    }
+    
+    function startPolling() {
+        if (messagePollInterval) return;
+        messagePollInterval = setInterval(pollMessages, 3000);
+        pollMessages();
+    }
+    
+    function stopPolling() {
+        if (messagePollInterval) {
+            clearInterval(messagePollInterval);
+            messagePollInterval = null;
+        }
+    }
+    
+    function pollMessages() {
+        if (!roomId) return;
+        fetch(`/chat/room/${roomId}/messages/`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.messages) {
+                    data.messages.forEach(msg => {
+                        if (msg.id > lastMessageId) {
+                            appendMessage(msg);
+                            lastMessageId = msg.id;
+                            if (!isPanelOpen() && !msg.is_from_client) {
+                                unreadCount++;
+                                updateBadge();
+                            }
+                        }
+                    });
+                }
+            })
+            .catch(err => console.error('Widget polling error:', err));
+    }
+    
+    function handleWebSocketMessage(data) {
+        switch (data.type) {
+            case 'message':
+                if (data.message.id > lastMessageId) {
+                    appendMessage(data.message);
+                    lastMessageId = data.message.id;
+                    if (!isPanelOpen() && !data.message.is_from_client) {
+                        unreadCount++;
+                        updateBadge();
+                    }
+                }
+                break;
+            case 'typing':
+                showTypingIndicator(data.sender_name || agentName);
+                break;
+            case 'stop_typing':
+                hideTypingIndicator();
+                break;
+            case 'room_update':
+                updateRoomStatus(data.status);
+                break;
+            case 'agent_joined':
+                agentName = data.agent_name;
+                appendSystemMessage(`${data.agent_name} joined the chat.`);
+                updateRoomStatus('active');
+                break;
+        }
+    }
+    
+    function updateRoomStatus(status) {
+        headerStatus.className = 'cyb-chat-header-status';
+        if (status === 'waiting') {
+            headerStatus.innerHTML = '<span class="cyb-status-dot"></span><span>Finding an agent...</span>';
+            headerStatus.classList.add('waiting');
+        } else if (status === 'active') {
+            headerStatus.innerHTML = '<span class="cyb-status-dot"></span><span>Agent connected</span>';
+        } else if (status === 'closed') {
+            headerStatus.innerHTML = '<span class="cyb-status-dot"></span><span>Chat ended</span>';
+            headerStatus.classList.add('offline');
+            messageInput.disabled = true;
+            sendBtn.disabled = true;
+        }
+    }
+    
+    function sendMessage(content) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'message', content: content, message_type: 'text' }));
+        } else {
+            sendMessageFallback(content);
+        }
+    }
+    
+    function sendMessageFallback(content) {
+        const formData = new FormData();
+        formData.append('content', content);
+        formData.append('message_type', 'text');
+        fetch(`/chat/room/${roomId}/send/`, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': csrfToken || getCookie('csrftoken') }
+        }).catch(err => console.error('Send fallback error:', err));
+    }
+    
+    function sendTyping() {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'typing' }));
+        }
+    }
+    
+    function sendStopTyping() {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'stop_typing' }));
+        }
+    }
+    
+    function appendMessage(msg) {
+        const div = document.createElement('div');
+        const isOwn = msg.is_from_client;
+        div.className = `cyb-chat-message ${isOwn ? 'own' : (msg.message_type === 'system' ? 'system' : 'agent')}`;
+        const senderName = isOwn ? 'You' : (msg.sender_name || agentName);
+        const avatarChar = isOwn ? 'Y' : (msg.message_type === 'system' ? '!' : senderName.charAt(0).toUpperCase());
+        let contentHtml = escapeHtml(msg.content).replace(/\n/g, '<br>');
+        div.innerHTML = `
+            <div class="cyb-message-avatar" aria-hidden="true">${avatarChar}</div>
+            <div class="cyb-message-bubble">
+                <span class="cyb-message-sender">${escapeHtml(senderName)}</span>
+                <div class="cyb-message-content">${contentHtml}</div>
+                <span class="cyb-message-time">${formatTime(msg.created_at)}</span>
+            </div>
+        `;
+        messagesContainer.appendChild(div);
+        scrollToBottom();
+    }
+    
+    function appendSystemMessage(content) {
+        const div = document.createElement('div');
+        div.className = 'cyb-chat-message system';
+        div.innerHTML = `<div class="cyb-message-avatar" aria-hidden="true">!</div><div class="cyb-message-bubble"><div class="cyb-message-content">${escapeHtml(content)}</div></div>`;
+        messagesContainer.appendChild(div);
+        scrollToBottom();
+    }
+    
+    function showTypingIndicator(sender) {
+        typingName.textContent = sender;
+        typingIndicator.hidden = false;
+    }
+    
+    function hideTypingIndicator() {
+        typingIndicator.hidden = true;
+    }
+    
+    function scrollToBottom() {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    function formatTime(isoString) {
+        const date = new Date(isoString);
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function isPanelOpen() {
+        return panel.classList.contains('open');
+    }
+    
+    function openPanel() {
+        panel.classList.add('open');
+        panel.setAttribute('aria-hidden', 'false');
+        fab.setAttribute('aria-expanded', 'true');
+        fab.focus();
+        unreadCount = 0;
+        updateBadge();
+        if (roomId) {
+            stopPolling();
+            initWebSocket();
+        }
+    }
+    
+    function closePanel() {
+        panel.classList.remove('open');
+        panel.setAttribute('aria-hidden', 'true');
+        fab.setAttribute('aria-expanded', 'false');
+        if (ws) ws.close();
+        startPolling();
+    }
+    
+    function togglePanel() {
+        if (isPanelOpen()) closePanel();
+        else openPanel();
+    }
+    
+    function updateBadge() {
+        if (unreadCount > 0) {
+            badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+            badge.hidden = false;
+        } else {
+            badge.hidden = true;
+        }
+    }
+    
+    function showScreen(screen) {
+        [welcomeScreen, prechatScreen, chatScreen, offlineScreen, inputArea].forEach(el => {
+            el.style.display = 'none';
+        });
+        typingIndicator.hidden = true;
+        screen.style.display = screen === chatScreen ? 'flex' : 'block';
+        if (screen === chatScreen) {
+            inputArea.style.display = 'block';
+        }
+        screen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    
+    function startChat(data) {
+        fetch('/chat/start/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken || getCookie('csrftoken') },
+            body: JSON.stringify(data)
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.success) {
+                roomId = result.room_id;
+                showScreen(chatScreen);
+                updateRoomStatus('waiting');
+                initWebSocket();
+                if (result.initial_message) {
+                    appendMessage({
+                        id: 1,
+                        is_from_client: true,
+                        content: result.initial_message,
+                        sender_name: data.name,
+                        created_at: new Date().toISOString()
+                    });
+                    lastMessageId = 1;
+                }
+                messageInput.focus();
+            } else {
+                alert(result.error || 'Failed to start chat');
+            }
+        })
+        .catch(err => {
+            console.error('Start chat error:', err);
+            alert('Failed to start chat. Please try again.');
+        });
+    }
+    
+    function submitOfflineMessage(data) {
+        fetch('/chat/offline/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken || getCookie('csrftoken') },
+            body: JSON.stringify(data)
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.success) {
+                offlineScreen.innerHTML = `
+                    <div class="cyb-chat-offline">
+                        <svg class="cyb-chat-offline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                        <h4 class="cyb-chat-offline-title">Message Sent!</h4>
+                        <p class="cyb-chat-offline-desc">Thank you. Our team will email you back soon.</p>
+                    </div>
+                `;
+            } else {
+                alert(result.error || 'Failed to send message');
+            }
+        });
+    }
+    
+    // Event Listeners
+    fab.addEventListener('click', togglePanel);
+    closeBtn.addEventListener('click', closePanel);
+    
+    startChatBtn.addEventListener('click', () => {
+        showScreen(prechatScreen);
+        setTimeout(() => document.getElementById('widgetName')?.focus(), 100);
+    });
+    
+    showOfflineFormBtn.addEventListener('click', () => {
+        offlineScreen.style.display = 'none';
+        prechatScreen.style.display = 'block';
+        setTimeout(() => document.getElementById('widgetName')?.focus(), 100);
+    });
+    
+    prechatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(prechatForm);
+        const data = Object.fromEntries(formData);
+        if (!data.name || !data.email || !data.message) return;
+        startChat(data);
+    });
+    
+    chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const content = messageInput.value.trim();
+        if (!content) return;
+        sendMessage(content);
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+        sendStopTyping();
+        sendBtn.disabled = true;
+    });
+    
+    messageInput.addEventListener('input', () => {
+        messageInput.style.height = 'auto';
+        messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + 'px';
+        sendBtn.disabled = !messageInput.value.trim();
+        if (!isTyping) {
+            isTyping = true;
+            sendTyping();
+        }
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => {
+            isTyping = false;
+            sendStopTyping();
+        }, 2000);
+    });
+    
+    messageInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            if (messageInput.value.trim()) chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+    
+    // Close on Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isPanelOpen()) closePanel();
+    });
+    
+    // Auto-open if hash or query param
+    if (window.location.hash === '#chat' || new URLSearchParams(window.location.search).get('chat') === '1') {
+        setTimeout(openPanel, 500);
+    }
+    
+    // Force position widget at bottom-right (fallback for CSS conflicts)
+    (function forcePosition() {
+        const widget = document.getElementById('cyb-chat-widget');
+        if (widget) {
+            widget.style.setProperty('position', 'fixed', 'important');
+            widget.style.setProperty('bottom', '24px', 'important');
+            widget.style.setProperty('right', '24px', 'important');
+            widget.style.setProperty('left', 'auto', 'important');
+            widget.style.setProperty('top', 'auto', 'important');
+            widget.style.setProperty('z-index', '2147483647', 'important');
+            // Ensure it's direct child of body
+            if (widget.parentElement !== document.body) {
+                document.body.appendChild(widget);
+            }
+        }
+    })();
+    
+    // Re-run on any DOM changes
+    const observer = new MutationObserver(forcePosition);
+    observer.observe(document.body, { childList: true, subtree: true });
+    
+    // Global API
+    window.CybChat = {
+        open: openPanel,
+        close: closePanel,
+        toggle: togglePanel,
+        startChat: (data) => { openPanel(); setTimeout(() => { showScreen(prechatScreen); startChat(data); }, 100); }
+    };
+})();
+</script>

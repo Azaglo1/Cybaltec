@@ -1,0 +1,49 @@
+<!-- Task Completed Notification HTML -->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1f2937; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <div style="background: linear-gradient(135deg, #065f46 0%, #10b981 100%); color: white; padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
+        <h1 style="margin: 0; font-size: 1.75rem;">Task Completed</h1>
+    </div>
+    <div style="background: white; border: 1px solid #e5e7eb; border-radius: 0 0 12px 12px; padding: 24px;">
+        <p>Hi {{ user.get_full_name|default:user.username }},</p>
+        <p>Your task has been marked as completed: <strong>"{{ task.title }}"</strong></p>
+        
+        <div style="background: #f9fafb; border-radius: 8px; padding: 16px; margin: 20px 0;">
+            <h3 style="margin: 0 0 12px; font-size: 1rem; color: #374151;">Task Details</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 8px 0; color: #6b7280; font-size: .9rem;">Status</td>
+                    <td style="padding: 8px 0; font-weight: 600; color: #111827;">{{ task.get_status_display }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #6b7280; font-size: .9rem;">Completed By</td>
+                    <td style="padding: 8px 0; font-weight: 600; color: #111827;">{{ task.approved_by.get_full_name|default:task.approved_by.username|default:"System" }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #6b7280; font-size: .9rem;">Completed At</td>
+                    <td style="padding: 8px 0; font-weight: 600; color: #111827;">{{ task.updated_at|date:"M d, Y H:i"|default:"Just now" }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        {% if task.description %}
+        <div style="margin: 20px 0;">
+            <h3 style="font-size: 1rem; color: #374151; margin-bottom: 8px;">Description</h3>
+            <p style="white-space: pre-wrap; background: #f9fafb; padding: 12px; border-radius: 8px; margin: 0;">{{ task.description }}</p>
+        </div>
+        {% endif %}
+        
+        <div style="text-align: center; margin-top: 24px;">
+            <a href="{{ task_url }}" style="display: inline-block; background: linear-gradient(135deg, #065f46 0%, #10b981 100%); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600;">View Task</a>
+        </div>
+        
+        <hr style="margin: 24px 0; border-color: #e5e7eb;">
+        <p style="font-size: .75rem; color: #9ca3af; text-align: center;">Cybaltec Management System</p>
+    </div>
+</body>
+</html>

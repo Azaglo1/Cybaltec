@@ -1,0 +1,124 @@
+{% extends "accounts/portfolio_base.html" %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>{{ employee.user.get_full_name|default:employee.user.username }}</h1>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="{% url 'accounts:employee_list' %}" class="btn btn--ghost">Back to list</a>
+    <a href="{% url 'accounts:employee_salary_create' %}?employee={{ employee.pk }}" class="btn btn--primary">Add Salary Structure</a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem">
+  <div class="card">
+    <h3>Personal Information</h3>
+    <dl class="detail-list">
+      <dt>Employee ID</dt>
+      <dd>{{ employee.employee_id }}</dd>
+      <dt>Email</dt>
+      <dd>{{ employee.user.email }}</dd>
+      <dt>Phone</dt>
+      <dd>{{ employee.phone|default:"—" }}</dd>
+      <dt>Address</dt>
+      <dd>{{ employee.address|default:"—" }}</dd>
+      <dt>Hire Date</dt>
+      <dd>{{ employee.hire_date|date:"M d, Y"|default:"—" }}</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h3>Employment Details</h3>
+    <dl class="detail-list">
+      <dt>Department</dt>
+      <dd>{{ employee.department.name|default:"Unassigned" }}</dd>
+      <dt>Job Title</dt>
+      <dd>{{ employee.job_title|default:"—" }}</dd>
+      <dt>Employment Type</dt>
+      <dd>{{ employee.get_employment_type_display }}</dd>
+      <dt>Status</dt>
+      <dd>
+        {% if employee.is_active %}
+        <span class="badge badge--ok">Active</span>
+        {% else %}
+        <span class="badge badge--err">Inactive</span>
+        {% endif %}
+      </dd>
+      <dt>Additional Departments</dt>
+      <dd>
+        {% for dept in employee.additional_departments.all %}
+        <span class="badge badge--info">{{ dept.name }}</span>
+        {% empty %}—{% endfor %}
+      </dd>
+    </dl>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+    <h3>Salary Structures</h3>
+    <a href="{% url 'accounts:employee_salary_create' %}?employee={{ employee.pk }}" class="btn btn--primary btn--sm">Add New</a>
+  </div>
+  {% if employee.salaries.all %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Effective From</th>
+          <th>Effective To</th>
+          <th>Basic Salary</th>
+          <th>Currency</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for salary in employee.salaries.all %}
+        <tr>
+          <td>{{ salary.effective_from|date:"M d, Y" }}</td>
+          <td>{{ salary.effective_to|date:"M d, Y"|default:"Indefinite" }}</td>
+          <td>{{ salary.basic_salary }}</td>
+          <td>{{ salary.currency }}</td>
+          <td>
+            {% if salary.is_active %}
+            <span class="badge badge--ok">Active</span>
+            {% else %}
+            <span class="badge badge--err">Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'accounts:employee_salary_detail' pk=salary.pk %}" class="btn btn--ghost btn--sm">View</a>
+            <a href="{% url 'accounts:employee_salary_update' pk=salary.pk %}" class="btn btn--primary btn--sm">Edit</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="hint">No salary structures defined for this employee.</p>
+  {% endif %}
+</div>
+
+{% if current_salary %}
+<div class="card" style="margin-top:1.5rem">
+  <h3>Current Salary Breakdown</h3>
+  <dl class="detail-list" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <dt>Basic Salary</dt>
+    <dd>{{ current_salary.basic_salary }} {{ current_salary.currency }}</dd>
+    <dt>Effective From</dt>
+    <dd>{{ current_salary.effective_from|date:"M d, Y" }}</dd>
+    <dt>Components</dt>
+    <dd>
+      {% for comp in current_salary.components.filter(is_active=True).select_related("component") %}
+      <div>{{ comp.component.name }}: {{ comp.amount }} {{ current_salary.currency }} ({{ comp.component.get_component_type_display }})</div>
+      {% empty %}
+      <span class="hint">No components</span>
+      {% endfor %}
+    </dd>
+  </dl>
+</div>
+{% endif %}
+{% endblock %}

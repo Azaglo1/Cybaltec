@@ -1,11 +1,11 @@
-from django.urls import path
-from apps.core.views import dashboard
+from django.urls import path, include
+from apps.accounts.views import staff_dashboard
 from . import views
 
 app_name = "management"
 
 urlpatterns = [
-    path("", dashboard, name="home"),
+    path("", staff_dashboard, name="home"),
     # Tasks
     path("tasks/", views.TaskList.as_view(), name="task_list"),
     path("tasks/new/", views.TaskCreate.as_view(), name="task_create"),
@@ -13,6 +13,8 @@ urlpatterns = [
     path("tasks/<int:pk>/delete/", views.TaskDelete.as_view(), name="task_delete"),
     path("tasks/<int:pk>/", views.TaskDetail.as_view(), name="task_detail"),
     path("tasks/<int:pk>/approve/", views.TaskApprove.as_view(), name="task_approve"),
+    path("tasks/<int:pk>/decline/", views.TaskDecline.as_view(), name="task_decline"),
+    path("tasks/api/user-department/", views.user_department_api, name="user_department_api"),
     path("tasks/export.csv/", views.TaskExport.as_view(), name="task_export"),
     # Attendance
     path("attendance/", views.AttendanceList.as_view(), name="attendance_list"),
@@ -68,4 +70,6 @@ urlpatterns = [
     path("notes/new/", views.NoteCreate.as_view(), name="note_create"),
     path("notes/<int:pk>/edit/", views.NoteUpdate.as_view(), name="note_update"),
     path("notes/<int:pk>/delete/", views.NoteDelete.as_view(), name="note_delete"),
+    # Communication (Live Chat)
+    path("chat/", include(("apps.communication.urls", "communication"), namespace="communication")),
 ]

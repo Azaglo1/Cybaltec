@@ -4,6 +4,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path("", include("apps.core.urls")),
+    path("", include("config.staff_urls")),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,101 @@
+{% extends "staff/base.html" %}
+
+{% block title %}Accounts :: Cybaltec{% endblock %}
+
+{% block content %}
+<div class="staff-workspace">
+  <div class="mgmt-layout">
+    <aside class="mgmt-side">
+      <div class="mgmt-side__title">Accounts workspace</div>
+      <nav class="mgmt-nav" aria-label="Accounts navigation">
+        <a class="mgmt-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}" href="{% url 'accounts:dashboard' %}">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" stroke="currentColor" stroke-width="1.8"/></svg>
+          Dashboard
+        </a>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Accounts</span>
+          <a class="mgmt-link {% if request.resolver_match.url_name == 'portfolio' %}is-active{% endif %}" href="{% url 'accounts:portfolio' %}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" stroke="currentColor" stroke-width="1.8"/></svg>
+            Portfolio
+          </a>
+          <a class="mgmt-link {% if 'customer' in request.resolver_match.url_name or 'invoice' in request.resolver_match.url_name or 'payment' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'accounts:customer_list' %}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Billing
+          </a>
+          <a class="mgmt-link {% if 'payroll' in request.resolver_match.url_name or 'salary' in request.resolver_match.url_name or 'payslip' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'accounts:payroll_period_list' %}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Payroll
+          </a>
+          <a class="mgmt-link {% if 'employee' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'accounts:employee_list' %}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Employees
+          </a>
+          <a class="mgmt-link {% if 'department' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'accounts:department_list' %}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" stroke="currentColor" stroke-width="1.8"/></svg>
+            Departments
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Management</span>
+          <a class="mgmt-link {% if 'task' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'management:task_list' %}">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5 9-10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Tasks
+          </a>
+          <a class="mgmt-link {% if 'leave' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'management:leave_list' %}">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Leave
+          </a>
+          <a class="mgmt-link {% if 'document' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'management:document_list' %}">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14H7zM14 3v4h4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            Documents
+          </a>
+          <a class="mgmt-link {% if 'message' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'management:message_list' %}">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4zM4 7l8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            Messages
+          </a>
+          <a class="mgmt-link {% if 'meeting' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'management:meeting_list' %}">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M3 20a6 6 0 0112 0M16 6a3 3 0 010 6M17 20a6 6 0 00-3-5" stroke="currentColor" stroke-width="1.8"/></svg>
+            Meetings
+          </a>
+          <a class="mgmt-link {% if 'notification' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'management:notification_list' %}">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6zM10 20a2 2 0 004 0" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            Notifications
+          </a>
+          <a class="mgmt-link {% if 'report' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'management:report_list' %}">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Reports
+          </a>
+          <a class="mgmt-link {% if 'note' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'management:note_list' %}">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            Notepad
+          </a>
+        </div>
+
+        <a class="mgmt-link" href="{% url 'accounts:password_change' %}">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 10V7a5 5 0 0110 0v3M5 10h14v11H5zM12 14v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Change password
+        </a>
+      </nav>
+      <div class="mgmt-side__foot">
+        <div class="mgmt-user">
+          <span class="mgmt-user__av">{{ user.first_name|slice:":1"|default:"A" }}</span>
+          <span class="mgmt-user__meta">
+            <b>{{ user.get_full_name|default:user.username }}</b>
+            <span>Accounts</span>
+          </span>
+        </div>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="mgmt-link mgmt-link--logout">Log out</button>
+        </form>
+      </div>
+    </aside>
+    <div class="mgmt-main">
+      {% if messages %}<div class="toast-wrap">{% for message in messages %}<div class="toast">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% block portfolio %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

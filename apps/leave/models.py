@@ -33,6 +33,10 @@ class LeaveRequest(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        permissions = [
+            ("approve_leaverequest", "Can approve leave request"),
+            ("view_own_leaverequest", "Can view own leave request"),
+        ]
 
     def __str__(self):
         return f"{self.employee} — {self.leave_type} ({self.status})"

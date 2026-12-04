@@ -1,0 +1,62 @@
+{% extends "staff/base.html" %}
+
+{% block content %}
+<div class="staff-workspace">
+  <div class="auth-card" style="max-width:720px;margin:2rem auto">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--a2),var(--a1));display:flex;align-items:center;justify-content:center;margin:0 auto 1rem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="28" height="28"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <h1 style="margin:0">End-of-Day Report</h1>
+      <p style="color:var(--muted);margin-top:.5rem">{{ date|date:"l, F j, Y" }}</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      
+      <div class="field" style="margin-bottom:1.25rem">
+        <label for="{{ form.summary.id_for_label }}" class="field__label">
+          What did you accomplish today? <span class="required">*</span>
+        </label>
+        {{ form.summary }}
+        {% if form.summary.errors %}<div class="error-msg">{{ form.summary.errors }}</div>{% endif %}
+        <div class="hint">Summarize your key achievements, tasks completed, and progress made.</div>
+      </div>
+
+      <div class="field" style="margin-bottom:1.25rem">
+        <label for="{{ form.blockers.id_for_label }}" class="field__label">
+          Blockers / Issues
+        </label>
+        {{ form.blockers }}
+        {% if form.blockers.errors %}<div class="error-msg">{{ form.blockers.errors }}</div>{% endif %}
+        <div class="hint">Any obstacles, dependencies, or issues that need help.</div>
+      </div>
+
+      <div class="field" style="margin-bottom:1.25rem">
+        <label for="{{ form.tomorrow_plan.id_for_label }}" class="field__label">
+          Plan for Tomorrow
+        </label>
+        {{ form.tomorrow_plan }}
+        {% if form.tomorrow_plan.errors %}<div class="error-msg">{{ form.tomorrow_plan.errors }}</div>{% endif %}
+        <div class="hint">What will you focus on tomorrow?</div>
+      </div>
+
+      <div class="field" style="margin-bottom:1.5rem">
+        <label for="{{ form.hours_worked.id_for_label }}" class="field__label">
+          Hours Worked
+        </label>
+        {{ form.hours_worked }}
+        {% if form.hours_worked.errors %}<div class="error-msg">{{ form.hours_worked.errors }}</div>{% endif %}
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end">
+        <a href="{% url 'accounts:logout' %}?skip_report=1" class="btn btn--ghost">Skip & Logout</a>
+        <button type="submit" class="btn btn--primary">
+          Submit Report & Logout
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="margin-left:6px"><path d="M5 12l5 5 9-10"/></svg>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
