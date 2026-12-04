@@ -445,6 +445,7 @@ def founder(request):
 def team(request):
     """Public team page showing key team members from staff portal."""
     from apps.employees.models import EmployeeProfile
+    from django.templatetags.static import static
 
     # Map user's requested team to actual employee records
     employee_ids = [
@@ -458,13 +459,26 @@ def team(request):
         "CBDB00004099",     # Edmond Thomas - Database Manager
     ]
 
+    # Static photo URLs (served by WhiteNoise in production)
+    TEAM_PHOTOS = {
+        "CBACC0000111212": "images/team/eric-lawrence.jpeg",
+        "CBHR0000101": "images/team/mawuyon-dericsson.jpeg",
+        "CBENG0000111": "images/team/owen-wills.png",
+        "CBHR0000131": "images/team/mason-david.jpeg",
+        "CBHR0000119": "images/team/oliver-rockson.png",
+        "CBHR00001901": "images/team/eddie-jones.jpeg",
+        "CBDS00041212": "images/team/frences-agyapong.jpeg",
+        "CBDB00004099": "images/team/edmond-thomas.jpeg",
+    }
+
     employees = EmployeeProfile.objects.filter(
         employee_id__in=employee_ids, is_active=True
     ).select_related("user", "department")
 
     team_members = []
     for emp in employees:
-        photo_url = emp.profile_photo.url if emp.profile_photo else None
+        photo_rel = TEAM_PHOTOS.get(emp.employee_id)
+        photo_url = static(photo_rel) if photo_rel else None
         team_members.append({
             "name": emp.user.get_full_name(),
             "role": emp.job_title or "Staff Member",
