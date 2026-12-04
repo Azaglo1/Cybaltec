@@ -445,6 +445,7 @@ def faq(request):
 
 def search(request):
     from django.db.models import Q
+    from django.shortcuts import redirect
 
     from .models import BlogPost, Testimonial
     from apps.tasks.models import Task
@@ -452,6 +453,33 @@ def search(request):
     from apps.leave.models import LeaveRequest
 
     query = request.GET.get("q", "").strip()
+
+    # Direct keyword → page redirects so common searches go straight there
+    QUERY_REDIRECTS = {
+        "services": "core:services",
+        "service": "core:services",
+        "about": "core:about",
+        "about us": "core:about",
+        "team": "core:team",
+        "contact": "core:contact",
+        "careers": "core:careers",
+        "products": "core:products",
+        "product": "core:products",
+        "profile": "core:profile",
+        "our profile": "core:profile",
+        "trophy": "core:trophy_room",
+        "trophy room": "core:trophy_room",
+        "news": "core:blog_list",
+        "blog": "core:blog_list",
+        "faq": "core:faq",
+        "chat": "communication:chat_page",
+        "live chat": "communication:chat_page",
+    }
+
+    key = query.lower()
+    if key in QUERY_REDIRECTS:
+        return redirect(QUERY_REDIRECTS[key])
+
     results = []
 
     if query:
