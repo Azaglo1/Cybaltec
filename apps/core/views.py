@@ -562,24 +562,10 @@ def team(request):
 
 def trophy_room(request):
     """Public trophy room page showing awards/achievements."""
-    import os
-    from django.templatetags.static import static
     from .models import Trophy
 
     trophies = Trophy.objects.filter(is_published=True)
-
-    # Serve trophy images as static assets (media is not served reliably in production)
-    trophy_images = {}
-    for trophy in trophies:
-        if trophy.image:
-            filename = os.path.basename(trophy.image.name)
-            trophy_images[trophy.id] = static(f"images/trophies/{filename}")
-
-    return render(
-        request,
-        "core/trophy_room.html",
-        {"trophies": trophies, "trophy_images": trophy_images},
-    )
+    return render(request, "core/trophy_room.html", {"trophies": trophies})
 
 
 def staff(request):

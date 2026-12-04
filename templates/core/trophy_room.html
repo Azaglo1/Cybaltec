@@ -19,9 +19,7 @@
     <div class="grid grid--3" style="gap:28px">
       {% for trophy in trophies %}
       <article class="card reveal" data-delay="{{ forloop.counter }}">
-        {% if trophy.id in trophy_images %}
-        <img src="{{ trophy_images[trophy.id] }}" alt="{{ trophy.name }}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px 12px 0 0;background:var(--ink-900)" />
-        {% elif trophy.image %}
+        {% if trophy.image %}
         <img src="{{ trophy.image.url }}" alt="{{ trophy.name }}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px 12px 0 0;background:var(--ink-900)" />
         {% else %}
         <div class="card__icon" aria-hidden="true" style="height:180px;display:grid;place-items:center;background:var(--ink-900);border-radius:12px 12px 0 0">
