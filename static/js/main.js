@@ -433,6 +433,39 @@
     }
   } catch (e) {}
 
+  /* ---------- PWA Install Prompt ---------- */
+  (function () {
+    var installButton = document.getElementById("nav-install-btn");
+    var installPrompt = null;
+
+    if (installButton) {
+      window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.hidden = false;
+      });
+
+      installButton.addEventListener("click", async function () {
+        if (!installPrompt) {
+          return;
+        }
+        await installPrompt.prompt();
+        installPrompt = null;
+        installButton.hidden = true;
+      });
+    }
+  })();
+
+  /* ---------- Service Worker Registration ---------- */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("{% static 'sw.js' %}", { scope: "/" })
+        .catch(function (error) {
+          console.error("Service worker registration failed:", error);
+        });
+    });
+  }
+
   /* ---------- Page loader ---------- */
   const hideLoader = () => {
     const loader = document.querySelector(".page-loader");
