@@ -437,15 +437,36 @@ h1, h2, h3, h4 {
 
 @media (max-width: 940px) {
   .nav {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
+    gap: 12px;
+    position: relative;
+  }
+
+  .brand {
+    order: 0;
+    flex: 0 0 auto;
+    z-index: 101;
+  }
+  .brand__text { display: inline-flex; }
+
+  .nav__toggle {
+    order: 1;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    z-index: 101;
   }
 
   .nav__links {
-    order: 3;
+    order: 2;
     flex: 1 1 100%;
     position: fixed;
-    inset: var(--header-h) 0 auto 0;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
     flex-direction: column;
     align-items: stretch;
     gap: 2px;
@@ -457,20 +478,14 @@ h1, h2, h3, h4 {
     opacity: 0;
     pointer-events: none;
     transition: transform 0.34s var(--ease), opacity 0.34s;
+    z-index: 100;
   }
   .nav__links a { padding: 15px 16px; font-size: 1.05rem; }
   .nav__links a::after { display: none; }
   .nav-open .nav__links { transform: translateY(0); opacity: 1; pointer-events: auto; }
 
-  .nav__toggle {
-    order: 2;
-    display: grid;
-    place-items: center;
-    margin-left: auto;
-  }
-
   .nav-search {
-    order: 4;
+    order: 3;
     flex: 1 1 100%;
     margin-top: 12px;
     padding-top: 12px;
@@ -483,7 +498,7 @@ h1, h2, h3, h4 {
   .nav-search.is-open .nav-search__toggle { display: none; }
 
   .nav__cta {
-    order: 5;
+    order: 4;
     flex: 1 1 100%;
     display: flex;
     flex-wrap: wrap;
@@ -499,8 +514,6 @@ h1, h2, h3, h4 {
   .nav__cta #nav-install-btn { --btn-pad: 10px 12px; }
   .nav__user-name { display: none; }
   .nav__user { padding: 8px; }
-
-  .brand__text { display: inline-flex; }
 }
 
 /* ============================================================
