@@ -299,6 +299,32 @@ h1, h2, h3, h4 {
 .nav__links a:hover::after, .nav__links a.is-active::after { transform: scaleX(1); }
 .nav__links a.is-active { color: var(--text-inv); }
 
+.nav__dropdown { position: relative; display: flex; align-items: center; }
+.nav__dropdown-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 13px; border-radius: 10px; border: 0; background: transparent;
+  font-size: 0.92rem; font-weight: 500; color: var(--text-inv-soft);
+  cursor: pointer; transition: color 0.2s;
+}
+.nav__dropdown-btn:hover { color: var(--text-inv); }
+.nav__dropdown-chevron { width: 14px; height: 14px; }
+.nav__dropdown-menu {
+  position: absolute; top: calc(100% + 8px); left: 0; min-width: 210px;
+  padding: 8px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--ink-800); box-shadow: var(--shadow-lg);
+  opacity: 0; visibility: hidden; transform: translateY(-8px);
+  transition: all 0.2s ease; z-index: 1000; display: flex; flex-direction: column;
+}
+.nav__dropdown:hover .nav__dropdown-menu,
+.nav__dropdown.is-open .nav__dropdown-menu {
+  opacity: 1; visibility: visible; transform: translateY(0);
+}
+.nav__dropdown-menu a {
+  padding: 10px 12px; border-radius: 10px; font-size: 0.88rem;
+  color: var(--text-inv); white-space: nowrap; transition: background 0.2s, color 0.2s;
+}
+.nav__dropdown-menu a:hover { background: var(--ink-700); color: var(--a1); }
+
 .nav__cta { display: flex; align-items: center; gap: 12px; }
 
 .nav__user {

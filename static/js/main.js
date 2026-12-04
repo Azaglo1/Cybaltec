@@ -67,6 +67,29 @@
     );
   }
 
+  /* ---------- More dropdown (mobile/touch) ---------- */
+  document.querySelectorAll(".nav__dropdown-btn").forEach((btn) => {
+    const menu = btn.nextElementSibling;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = btn.parentElement.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+    });
+    menu.querySelectorAll("a").forEach((a) =>
+      a.addEventListener("click", () => {
+        btn.parentElement.classList.remove("is-open");
+        btn.setAttribute("aria-expanded", "false");
+      })
+    );
+  });
+  document.addEventListener("click", () => {
+    document.querySelectorAll(".nav__dropdown.is-open").forEach((d) => {
+      d.classList.remove("is-open");
+      const b = d.querySelector(".nav__dropdown-btn");
+      if (b) b.setAttribute("aria-expanded", "false");
+    });
+  });
+
   /* ---------- Scroll reveal ---------- */
   const reveals = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && reveals.length) {
