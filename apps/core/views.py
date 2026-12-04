@@ -412,7 +412,7 @@ def inquiry(request):
                         f"Message:\n{inquiry.message}"
                     ),
                     from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=["cybaltech@gmail.com"],
+                    recipient_list=["cybaltec@gmail.com"],
                     fail_silently=False,
                 )
             except Exception:
@@ -672,7 +672,7 @@ def book(request):
                         f"Details:\n{details}"
                     ),
                     from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=["cybaltech@gmail.com"],
+                    recipient_list=["cybaltec@gmail.com"],
                     fail_silently=False,
                 )
             except Exception:
