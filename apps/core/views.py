@@ -465,6 +465,8 @@ def search(request):
         "careers": "core:careers",
         "products": "core:products",
         "product": "core:products",
+        "products and solutions": "core:products",
+        "product and solutions": "core:products",
         "profile": "core:profile",
         "our profile": "core:profile",
         "trophy": "core:trophy_room",
