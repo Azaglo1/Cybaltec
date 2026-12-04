@@ -145,7 +145,7 @@
         </div>
         <h3 style="margin-bottom:6px">Apprhyno</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Home services booking and management platform — repairs, cleaning, carpentry, plumbing, electrical, automotive.</p>
-        <a href="https://apprhyno-com.onrender.com/" class="btn btn--primary btn--sm" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://apprhyno-com.onrender.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Apprhyno" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
       <article class="card reveal">
         <div style="height:160px;display:flex;align-items:center;justify-content:center;background:var(--ink-900);border-radius:12px;margin-bottom:16px">
@@ -153,7 +153,7 @@
         </div>
         <h3 style="margin-bottom:6px">Apprhyno.com</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Digital services portal — software, web design, cybersecurity and more.</p>
-        <a href="https://apprhyno.com/" class="btn btn--primary btn--sm" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://apprhyno.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Apprhyno.com" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
       <article class="card reveal">
         <div style="height:160px;display:flex;align-items:center;justify-content:center;background:var(--ink-900);border-radius:12px;margin-bottom:16px">
@@ -161,7 +161,7 @@
         </div>
         <h3 style="margin-bottom:6px">Export Ghana</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Export marketplace for Ghanaian crafts and artisan goods to international buyers.</p>
-        <a href="https://export-ghana-151f.onrender.com/" class="btn btn--primary btn--sm" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://export-ghana-151f.onrender.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Export Ghana" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
       <article class="card reveal">
         <div style="height:160px;display:flex;align-items:center;justify-content:center;background:var(--ink-900);border-radius:12px;margin-bottom:16px">
@@ -169,7 +169,7 @@
         </div>
         <h3 style="margin-bottom:6px">Express Ghana</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Ghana's premier delivery and logistics platform — track shipments, manage orders, scale logistics.</p>
-        <a href="https://express-ghana-client-4spd.onrender.com/" class="btn btn--primary btn--sm" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://express-ghana-client-4spd.onrender.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Express Ghana" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
       <article class="card reveal">
         <div style="height:160px;display:flex;align-items:center;justify-content:center;background:var(--ink-900);border-radius:12px;margin-bottom:16px">
@@ -177,7 +177,7 @@
         </div>
         <h3 style="margin-bottom:6px">Love Island</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Reality dating show — streaming access, cast info, and episode guides.</p>
-        <a href="https://loveisland.example.com/" class="btn btn--primary btn--sm" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://loveisland.example.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Love Island" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
       <article class="card reveal">
         <div style="height:160px;display:flex;align-items:center;justify-content:center;background:var(--ink-900);border-radius:12px;margin-bottom:16px">
@@ -185,7 +185,7 @@
         </div>
         <h3 style="margin-bottom:6px">Beemie.com</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Ghanaian crafts export marketplace — craft listings, international shipping, artisan onboarding.</p>
-        <a href="https://beemie.com/" class="btn btn--primary btn--sm" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://beemie.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Beemie.com" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
     </div>
   </div>
@@ -205,29 +205,44 @@
   </div>
 </section>
 
-<script>
-(function () {
-  function openModal(id) {
-    var m = document.getElementById(id);
-    if (m) { m.classList.add('is-open'); document.body.style.overflow = 'hidden'; }
-  }
-  function closeModal(m) {
-    if (m) { m.classList.remove('is-open'); document.body.style.overflow = ''; }
-  }
-  document.querySelectorAll('[data-modal-open]').forEach(function (btn) {
-    btn.addEventListener('click', function () { openModal(btn.dataset.modalOpen); });
-  });
-  document.querySelectorAll('.modal').forEach(function (m) {
-    m.addEventListener('click', function (e) { if (e.target === m) closeModal(m); });
-    m.querySelectorAll('[data-modal-close]').forEach(function (b) {
-      b.addEventListener('click', function () { closeModal(m); });
-    });
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      document.querySelectorAll('.modal.is-open').forEach(closeModal);
+  <script>
+  (function () {
+    function openModal(id) {
+      var m = document.getElementById(id);
+      if (m) { m.classList.add('is-open'); document.body.style.overflow = 'hidden'; }
     }
-  });
-})();
-</script>
+    function closeModal(m) {
+      if (m) { m.classList.remove('is-open'); document.body.style.overflow = ''; }
+    }
+    document.querySelectorAll('[data-modal-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () { openModal(btn.dataset.modalOpen); });
+    });
+    document.querySelectorAll('.modal').forEach(function (m) {
+      m.addEventListener('click', function (e) { if (e.target === m) closeModal(m); });
+      m.querySelectorAll('[data-modal-close]').forEach(function (b) {
+        b.addEventListener('click', function () { closeModal(m); });
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal.is-open').forEach(closeModal);
+      }
+    });
+
+    // Download / Open confirmation
+    document.querySelectorAll('.btn-download-open').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        var url = this.href;
+        var name = this.dataset.name || 'this platform';
+        var choice = confirm('Open "' + name + '" in a new tab?\n\nClick OK to open, Cancel to copy link.');
+        if (!choice) {
+          e.preventDefault();
+          navigator.clipboard.writeText(url).then(function () {
+            alert('Link copied to clipboard: ' + url);
+          });
+        }
+      });
+    });
+  })();
+  </script>
 {% endblock %}
