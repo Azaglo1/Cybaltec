@@ -67,6 +67,31 @@
     );
   }
 
+  /* ---------- Mobile search toggle ---------- */
+  const searchForm = document.querySelector(".nav-search");
+  const searchToggle = document.querySelector(".nav-search__toggle");
+  if (searchForm && searchToggle) {
+    searchToggle.addEventListener("click", () => {
+      const open = searchForm.classList.toggle("is-open");
+      searchToggle.setAttribute("aria-expanded", String(open));
+      if (open) {
+        const input = searchForm.querySelector("input[name=q]");
+        if (input) input.focus();
+      }
+    });
+    // Close search when clicking outside
+    document.addEventListener("click", (e) => {
+      if (!searchForm.contains(e.target)) {
+        searchForm.classList.remove("is-open");
+        searchToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+    // Prevent closing when clicking inside search field
+    searchForm.querySelectorAll("input, button").forEach((el) => {
+      el.addEventListener("click", (e) => e.stopPropagation());
+    });
+  }
+
   /* ---------- More dropdown (mobile/touch) ---------- */
   document.querySelectorAll(".nav__dropdown-btn").forEach((btn) => {
     const menu = btn.nextElementSibling;

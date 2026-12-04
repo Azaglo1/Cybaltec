@@ -455,9 +455,23 @@ h1, h2, h3, h4 {
   .nav__links a::after { display: none; }
   .nav-open .nav__links { transform: translateY(0); opacity: 1; pointer-events: auto; }
   .nav__toggle { display: grid; }
-  .nav__cta { gap: 8px; }
-  .nav__cta .btn { --btn-pad: 10px 14px; font-size: 0.82rem; }
+
+  .nav { flex-wrap: wrap; }
+  .nav-search { order: 3; flex: 1 1 100%; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .nav-search__toggle { display: grid; place-items: center; }
+  .nav-search__field { width: 100%; justify-content: flex-end; }
+  .nav-search__field input { width: 100%; opacity: 1; pointer-events: auto; }
+  .nav-search__field button { opacity: 1; pointer-events: auto; }
+  .nav-search.is-open .nav-search__toggle { display: none; }
+
+  .nav__cta { order: 2; gap: 8px; flex: 0 0 auto; }
+  .nav__cta .btn { --btn-pad: 10px 12px; font-size: 0.82rem; }
   .nav__cta .btn svg { display: none; }
+  .nav__cta .theme-toggle { width: 40px; height: 40px; }
+  .nav__cta #nav-chat-btn { --btn-pad: 10px 12px; }
+  .nav__cta #nav-install-btn { --btn-pad: 10px 12px; }
+  .nav__user-name { display: none; }
+  .nav__user { padding: 8px; }
 }
 
 /* ============================================================
