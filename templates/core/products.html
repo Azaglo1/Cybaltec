@@ -42,9 +42,7 @@
   <div class="container">
     <div class="grid grid--2">
       {% for name, items in product_sets %}
-      {% if name == "Apprhyno Services" or name == "Express Ghana" or name == "Export Ghana" %}
-      {% continue %}
-      {% endif %}
+      {% if name != "Apprhyno Services" and name != "Express Ghana" and name != "Export Ghana" %}
       <article class="card prod-set reveal" data-delay="{{ forloop.counter }}">
         {% if items.0.gallery %}
         <div class="prod-set__gallery">
@@ -76,15 +74,14 @@
           {% endif %}
         </div>
       </article>
+      {% endif %}
       {% endfor %}
     </div>
   </div>
 </section>
 
 {% for name, items in product_sets %}
-      {% if name == "Apprhyno Services" or name == "Express Ghana" or name == "Export Ghana" %}
-      {% continue %}
-      {% endif %}
+      {% if name != "Apprhyno Services" and name != "Express Ghana" and name != "Export Ghana" %}
 <div class="modal" id="set-{{ forloop.counter }}" role="dialog" aria-modal="true" aria-label="{{ name }}">
   <div class="modal__box">
     <div class="modal__head">
@@ -93,7 +90,7 @@
         <h2 class="section-title" style="font-size:1.5rem">{{ name }}</h2>
       </div>
       <button type="button" class="modal__close" data-modal-close aria-label="Close">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
     {% for product in items %}
@@ -133,6 +130,7 @@
     {% endfor %}
   </div>
 </div>
+      {% endif %}
 {% endfor %}
 
 <section class="section section--paper">
