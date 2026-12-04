@@ -42,6 +42,9 @@
   <div class="container">
     <div class="grid grid--2">
       {% for name, items in product_sets %}
+      {% if name == "Apprhyno Services" or name == "Express Ghana" or name == "Export Ghana" %}
+      {% continue %}
+      {% endif %}
       <article class="card prod-set reveal" data-delay="{{ forloop.counter }}">
         {% if items.0.gallery %}
         <div class="prod-set__gallery">
@@ -79,6 +82,9 @@
 </section>
 
 {% for name, items in product_sets %}
+      {% if name == "Apprhyno Services" or name == "Express Ghana" or name == "Export Ghana" %}
+      {% continue %}
+      {% endif %}
 <div class="modal" id="set-{{ forloop.counter }}" role="dialog" aria-modal="true" aria-label="{{ name }}">
   <div class="modal__box">
     <div class="modal__head">
