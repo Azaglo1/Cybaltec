@@ -459,7 +459,7 @@
   /* ---------- Service Worker Registration ---------- */
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("{% static 'sw.js' %}", { scope: "/" })
+      navigator.serviceWorker.register("/static/sw.js", { scope: "/" })
         .catch(function (error) {
           console.error("Service worker registration failed:", error);
         });

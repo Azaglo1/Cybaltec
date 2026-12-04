@@ -4,6 +4,8 @@ const STATIC_ASSETS = [
   '/static/css/styles.css',
   '/static/js/main.js',
   '/static/images/favicon.png',
+  '/static/images/icon-192.png',
+  '/static/images/icon-512.png',
   '/static/manifest.webmanifest',
 ];
 
