@@ -385,17 +385,39 @@ def contact(request):
 
 def inquiry(request):
     from .forms import InquiryForm
+    from django.contrib import messages
+    from django.core.mail import send_mail
+    from django.conf import settings
 
     if request.method == "POST":
         form = InquiryForm(request.POST)
         if form.is_valid():
             inquiry = form.save()
-            from django.contrib import messages
-
             messages.success(
                 request,
                 "Thanks! Your enquiry has been sent and an engineer will reach out soon.",
             )
+
+            # Send email notification to Cybaltec
+            try:
+                send_mail(
+                    subject=f"New Product Inquiry: {inquiry.product_slug}",
+                    message=(
+                        f"New product inquiry received.\n\n"
+                        f"Name: {inquiry.name}\n"
+                        f"Email: {inquiry.email}\n"
+                        f"Company: {inquiry.company or 'N/A'}\n"
+                        f"Phone: {inquiry.phone or 'N/A'}\n"
+                        f"Product: {inquiry.product_slug}\n\n"
+                        f"Message:\n{inquiry.message}"
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=["cybaltech@gmail.com"],
+                    fail_silently=False,
+                )
+            except Exception:
+                pass  # Don't fail the request if email fails
+
             return redirect("core:inquiry")
     else:
         form = InquiryForm()
@@ -605,6 +627,8 @@ def book(request):
     from django.contrib.auth import get_user_model
     from django.contrib import messages
     from django.shortcuts import redirect
+    from django.core.mail import send_mail
+    from django.conf import settings
 
     if request.method == "POST":
         name = request.POST.get("name", "").strip()
@@ -635,6 +659,25 @@ def book(request):
                     request,
                     "Your request was recorded, but no active HR or CEO approver is available.",
                 )
+
+            # Send email notification to Cybaltec
+            try:
+                send_mail(
+                    subject=f"New Service Request: {service}",
+                    message=(
+                        f"New service booking request received.\n\n"
+                        f"Name: {name}\n"
+                        f"Email: {email}\n"
+                        f"Service: {service}\n\n"
+                        f"Details:\n{details}"
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=["cybaltech@gmail.com"],
+                    fail_silently=False,
+                )
+            except Exception:
+                pass  # Don't fail the request if email fails
+
             messages.success(request, "Thanks! Your request has been logged and the team will reach out.")
             return redirect("core:book")
     return render(request, "core/book.html")
