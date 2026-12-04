@@ -60,7 +60,7 @@
         </div>
         <div class="hero__actions" style="margin-top:16px;gap:10px">
           <button type="button" class="btn btn--primary btn--sm" data-modal-open="set-{{ forloop.counter }}">Read more</button>
-          {% if name == "Ghanaian Crafts & Goods" %}
+          {% if name == "Export Ghana" %}
           <a href="https://export-ghana-151f.onrender.com/" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer">Install</a>
           {% elif name == "Apprhyno Services" %}
           <a href="https://apprhyno-com.onrender.com/" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer">Install</a>
@@ -112,7 +112,7 @@
         <div class="modal__spec"><b>{{ label }}</b><span>{{ value }}</span></div>
         {% endfor %}
       </div>
-      {% if name == "Ghanaian Crafts & Goods" %}
+      {% if name == "Export Ghana" %}
       <a href="https://export-ghana-151f.onrender.com/" class="card__link" target="_blank" rel="noopener noreferrer" style="margin-top:12px">Enquire about {{ product.name }} <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       {% elif name == "Apprhyno Services" %}
       <a href="https://apprhyno-com.onrender.com/" class="card__link" target="_blank" rel="noopener noreferrer" style="margin-top:12px">Enquire about {{ product.name }} <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>

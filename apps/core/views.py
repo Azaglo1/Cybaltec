@@ -109,7 +109,7 @@ PRODUCTS = [
     {
         "slug": "adinkra-calabash-stamps",
         "name": "Adinkra Calabash Stamps",
-        "set": "Ghanaian Crafts & Goods",
+        "set": "Export Ghana",
         "category": "Authentic Ghanaian Products",
         "tagline": "Traditional Adinkra symbols carved on calabash",
         "description": "Hand-carved calabash stamps featuring authentic Adinkra symbols from Ghanaian artisans. Perfect for textile printing and traditional crafts.",
@@ -119,7 +119,7 @@ PRODUCTS = [
     {
         "slug": "handwoven-kente-bags",
         "name": "Handwoven Kente Bags",
-        "set": "Ghanaian Crafts & Goods",
+        "set": "Export Ghana",
         "category": "Authentic Ghanaian Products",
         "tagline": "Woven Kente bags in bold Ghanaian patterns",
         "description": "Handwoven bags crafted from authentic Kente cloth, showcasing vibrant patterns from Ghana's master weavers.",
@@ -129,7 +129,7 @@ PRODUCTS = [
     {
         "slug": "white-kaolin-bentonite-clay",
         "name": "White Kaolin & Bentonite Clay",
-        "set": "Ghanaian Crafts & Goods",
+        "set": "Export Ghana",
         "category": "Authentic Ghanaian Products",
         "tagline": "Natural Hyire or Ayilo clay for skincare",
         "description": "Pure white kaolin and bentonite clay (Hyire or Ayilo) sourced from Ghana, ideal for natural beauty and personal care routines.",
@@ -139,7 +139,7 @@ PRODUCTS = [
     {
         "slug": "ahenema-royal-sandals",
         "name": "Ahenema Traditional Royal Sandals",
-        "set": "Ghanaian Crafts & Goods",
+        "set": "Export Ghana",
         "category": "Authentic Ghanaian Products",
         "tagline": "Handcrafted leather sandals fit for royalty",
         "description": "Elegant Ahenema traditional royal sandals, handcrafted from premium leather by skilled Ghanaian artisans.",
@@ -149,7 +149,7 @@ PRODUCTS = [
     {
         "slug": "ewe-kente",
         "name": "Ewe Kente (Agbozume & Volta Region)",
-        "set": "Ghanaian Crafts & Goods",
+        "set": "Export Ghana",
         "category": "Authentic Ghanaian Products",
         "tagline": "Vibrant Ewe Kente cloth from the Volta Region",
         "description": "Authentic Ewe Kente fabric woven in Agbozume and the Volta Region, featuring bold colors and intricate patterns.",
@@ -159,7 +159,7 @@ PRODUCTS = [
     {
         "slug": "fresh-palm-wine",
         "name": "Fresh Palm Wine (Nsafufuo)",
-        "set": "Ghanaian Crafts & Goods",
+        "set": "Export Ghana",
         "category": "Authentic Ghanaian Products",
         "tagline": "Freshly tapped palm wine from Ghana",
         "description": "Fresh palm wine (Nsafufuo) tapped from palm trees, a traditional Ghanaian beverage enjoyed across the country.",
@@ -307,11 +307,44 @@ PRODUCTS = [
         "features": ["Real-time tracking", "Instant booking", "Business dashboard", "Nationwide network"],
         "external_url": "https://express-ghana-client-4spd.onrender.com/",
     },
+    {
+        "slug": "love-island",
+        "name": "Love Island",
+        "set": "Gaming",
+        "category": "Entertainment",
+        "tagline": "Reality dating show — streaming project",
+        "description": "Love Island project page with streaming access, cast info, and episode guides.",
+        "specs": [("Genre", "Reality Dating"), ("Platform", "Web & Mobile"), ("Type", "Streaming Project")],
+        "features": ["Live streaming", "Cast profiles", "Episode archive", "Viewer voting"],
+        "external_url": "https://loveisland.example.com/",
+    },
+    {
+        "slug": "apprhyno-com",
+        "name": "Apprhyno.com",
+        "set": "Apprhyno Services",
+        "category": "Technology",
+        "tagline": "Apprhyno digital services portal",
+        "description": "Apprhyno.com — home services booking and management platform.",
+        "specs": [("Platform", "Web"), ("Type", "Service Portal"), ("Coverage", "Ghana")],
+        "features": ["Home repairs", "Booking dashboard", "Service tracking", "Payments"],
+        "external_url": "https://apprhyno.com/",
+    },
+    {
+        "slug": "beemie-com",
+        "name": "Beemie.com",
+        "set": "Export Ghana",
+        "category": "E-Commerce",
+        "tagline": "Ghanaian crafts export marketplace",
+        "description": "Beemie.com — export platform for Ghanaian crafts and artisan goods.",
+        "specs": [("Platform", "Web"), ("Type", "Export Marketplace"), ("Focus", "Ghanaian Crafts")],
+        "features": ["Craft listings", "International shipping", "Artisan onboarding", "Secure checkout"],
+        "external_url": "https://beemie.com/",
+    },
 ]
 
 # The hub groups products into sets; each set is shown as one card with a
 # "Read more" popup. Order here controls the order on the page.
-PRODUCT_SETS = ["Vulcan Series", "Eagle Series", "Black Hawk", "Robotics", "Gaming", "Ghanaian Crafts & Goods", "Apprhyno Services", "Express Ghana"]
+PRODUCT_SETS = ["Vulcan Series", "Eagle Series", "Black Hawk", "Robotics", "Gaming", "Export Ghana", "Apprhyno Services", "Express Ghana"]
 
 
 def _product_sets():
