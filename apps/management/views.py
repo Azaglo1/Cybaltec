@@ -551,14 +551,18 @@ class LeaveDelete(EntityDeleteView):
 # Announcements
 class AnnouncementList(EntityListView):
     model = Announcement
-    list_fields = ["title", "author", "is_published", "created_at"]
+    list_fields = ["title", "author", "attachment_type_display", "has_video_display", "is_published", "created_at"]
+    field_labels = {
+        "attachment_type_display": "Attachment",
+        "has_video_display": "Video",
+    }
     entity = "Announcements"
     slug = "announcement"
 
 
 class AnnouncementCreate(EntityCreateView):
     model = Announcement
-    fields = ["title", "body", "is_published"]
+    fields = ["title", "body", "attachment", "video", "is_published"]
     entity = "Announcement"
     success_url = reverse_lazy("management:announcement_list")
 
@@ -569,7 +573,7 @@ class AnnouncementCreate(EntityCreateView):
 
 class AnnouncementUpdate(EntityUpdateView):
     model = Announcement
-    fields = ["title", "body", "is_published"]
+    fields = ["title", "body", "attachment", "video", "is_published"]
     entity = "Announcement"
     success_url = reverse_lazy("management:announcement_list")
 
