@@ -51,23 +51,57 @@
     });
   }
 
-  /* ---------- Mobile nav ---------- */
-  const toggle = document.querySelector(".nav__toggle");
-  const nav = document.querySelector(".nav__links");
-  if (toggle && nav) {
-    toggle.addEventListener("click", () => {
-      const open = document.body.classList.toggle("nav-open");
-      toggle.setAttribute("aria-expanded", String(open));
-    });
-    nav.querySelectorAll("a").forEach((a) =>
-      a.addEventListener("click", () => {
-        document.body.classList.remove("nav-open");
-        toggle.setAttribute("aria-expanded", "false");
-      })
-    );
+  /* ---------- Mobile Drawer ---------- */
+  const drawerToggle = document.querySelector(".nav__toggle");
+  const drawer = document.getElementById("mobileDrawer");
+  const backdrop = document.getElementById("mobileDrawerBackdrop");
+  const drawerClose = document.querySelector(".mobile-drawer__close");
+
+  function openDrawer() {
+    drawer.classList.add("open");
+    backdrop.hidden = false;
+    drawerToggle.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+    // Focus first focusable element
+    setTimeout(() => {
+      const firstFocusable = drawer.querySelector('a, button, input');
+      if (firstFocusable) firstFocusable.focus();
+    }, 100);
   }
 
-  /* ---------- Mobile search toggle ---------- */
+  function closeDrawer() {
+    drawer.classList.remove("open");
+    backdrop.hidden = true;
+    drawerToggle.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+    drawerToggle.focus();
+  }
+
+  if (drawerToggle && drawer && backdrop) {
+    drawerToggle.addEventListener("click", openDrawer);
+    drawerClose?.addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+    drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeDrawer));
+  }
+
+  /* ---------- Mobile Drawer: More dropdown ---------- */
+  document.querySelectorAll(".mobile-drawer__section-btn").forEach((btn) => {
+    const sublist = btn.nextElementSibling;
+    btn.addEventListener("click", () => {
+      const open = btn.parentElement.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+      sublist.hidden = !open;
+    });
+    sublist.querySelectorAll("a").forEach((a) =>
+      a.addEventListener("click", () => {
+        btn.parentElement.classList.remove("is-open");
+        btn.setAttribute("aria-expanded", "false");
+        sublist.hidden = true;
+      })
+    );
+  });
+
+  /* ---------- Mobile search toggle (desktop) ---------- */
   const searchForm = document.querySelector(".nav-search");
   const searchToggle = document.querySelector(".nav-search__toggle");
   if (searchForm && searchToggle) {
