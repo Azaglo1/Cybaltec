@@ -8,6 +8,13 @@ project runs out-of-the-box for development.
 from pathlib import Path
 import os
 
+# Load .env file if present
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 try:
     import dj_database_url
 except ImportError:  # optional: only needed when DATABASE_URL is set
