@@ -93,7 +93,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("accounts", "0009_setup_roles_and_passwords"),
-        ("employees", "__latest__"),
+        ("employees", "0001_initial"),
         ("departments", "__latest__"),
     ]
 

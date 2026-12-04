@@ -174,7 +174,6 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("accounts", "0008_set_admin_password"),
-        ("employees", "0004_alter_employeeprofile_options"),
         ("departments", "__latest__"),
     ]
 
