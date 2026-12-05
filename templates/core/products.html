@@ -145,7 +145,7 @@
         </div>
         <h3 style="margin-bottom:6px">Apprhyno</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Home services booking and management platform — repairs, cleaning, carpentry, plumbing, electrical, automotive.</p>
-        <a href="https://apprhyno-com.onrender.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Apprhyno" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://apprhyno-com.onrender.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Apprhyno" data-href="https://apprhyno-com.onrender.com/" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
       <article class="card reveal">
         <div style="height:160px;display:flex;align-items:center;justify-content:center;background:var(--ink-900);border-radius:12px;margin-bottom:16px">
@@ -153,7 +153,7 @@
         </div>
         <h3 style="margin-bottom:6px">Apprhyno.com</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Digital services portal — software, web design, cybersecurity and more.</p>
-        <a href="https://apprhyno.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Apprhyno.com" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://apprhyno.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Apprhyno.com" data-href="https://apprhyno.com/" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
       <article class="card reveal">
         <div style="height:160px;display:flex;align-items:center;justify-content:center;background:var(--ink-900);border-radius:12px;margin-bottom:16px">
@@ -161,7 +161,7 @@
         </div>
         <h3 style="margin-bottom:6px">Export Ghana</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Export marketplace for Ghanaian crafts and artisan goods to international buyers.</p>
-        <a href="https://export-ghana-151f.onrender.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Export Ghana" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://export-ghana-151f.onrender.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Export Ghana" data-href="https://export-ghana-151f.onrender.com/" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
       <article class="card reveal">
         <div style="height:160px;display:flex;align-items:center;justify-content:center;background:var(--ink-900);border-radius:12px;margin-bottom:16px">
@@ -169,7 +169,7 @@
         </div>
         <h3 style="margin-bottom:6px">Express Ghana</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Ghana's premier delivery and logistics platform — track shipments, manage orders, scale logistics.</p>
-        <a href="https://express-ghana-client-4spd.onrender.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Express Ghana" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://express-ghana-client-4spd.onrender.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Express Ghana" data-href="https://express-ghana-client-4spd.onrender.com/" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
       <article class="card reveal">
         <div style="height:160px;display:flex;align-items:center;justify-content:center;background:var(--ink-900);border-radius:12px;margin-bottom:16px">
@@ -177,7 +177,7 @@
         </div>
         <h3 style="margin-bottom:6px">Love Island</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Reality dating show — streaming access, cast info, and episode guides.</p>
-        <a href="https://loveisland.example.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Love Island" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://loveisland.example.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Love Island" data-href="https://loveisland.example.com/" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
       <article class="card reveal">
         <div style="height:160px;display:flex;align-items:center;justify-content:center;background:var(--ink-900);border-radius:12px;margin-bottom:16px">
@@ -185,7 +185,7 @@
         </div>
         <h3 style="margin-bottom:6px">Beemie.com</h3>
         <p style="color:var(--text-soft);font-size:.9rem;margin-bottom:16px">Ghanaian crafts export marketplace — craft listings, international shipping, artisan onboarding.</p>
-        <a href="https://beemie.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Beemie.com" target="_blank" rel="noopener noreferrer">Download / Open</a>
+        <a href="https://beemie.com/" class="btn btn--primary btn--sm btn-download-open" data-name="Beemie.com" data-href="https://beemie.com/" target="_blank" rel="noopener noreferrer">Download / Open</a>
       </article>
     </div>
   </div>
@@ -229,18 +229,92 @@
       }
     });
 
-    // Download / Open confirmation
+    // Download / Open confirmation with custom modal
+    var actionBtn = null;
+    var actionModal = document.createElement('div');
+    actionModal.className = 'action-modal';
+    actionModal.style.cssText = 'position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,10,16,.72);z-index:200;';
+    actionModal.innerHTML = '\
+      <div style="width:min(360px,90vw);background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.45);">\
+        <h3 style="margin:0 0 8px;font-family:var(--font-head);font-size:1.15rem;">Open Platform</h3>\
+        <p style="margin:0 0 20px;color:var(--text-soft);font-size:.85rem;" id="actionModalText"></p>\
+        <div style="display:flex;flex-direction:column;gap:10px">\
+          <button type="button" id="actionOpenBtn" class="btn btn--primary" style="width:100%;justify-content:center;padding:12px 20px">Open in new tab</button>\
+          <button type="button" id="actionInstallBtn" class="btn btn--ghost" style="width:100%;justify-content:center;padding:12px 20px;display:none">Install as App</button>\
+          <button type="button" id="actionCopyBtn" class="btn btn--ghost" style="width:100%;justify-content:center;padding:12px 20px">Copy link</button>\
+          <button type="button" id="actionCancelBtn" class="btn btn--ghost" style="width:100%;justify-content:center;padding:12px 20px;color:var(--text-soft)">Cancel</button>\
+        </div>\
+      </div>';
+    document.body.appendChild(actionModal);
+
+    function showActionModal(btn) {
+      actionBtn = btn;
+      var name = btn.dataset.name || 'this platform';
+      document.getElementById('actionModalText').textContent = '"' + name + '" is a web application. Choose how to access it:';
+      // Show install button only if PWA install prompt is available
+      var installBtn = document.getElementById('actionInstallBtn');
+      if (btn.dataset.pwa === 'true') {
+        installBtn.style.display = 'block';
+      } else {
+        installBtn.style.display = 'none';
+      }
+      actionModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      document.getElementById('actionOpenBtn').focus();
+    }
+
+    function hideActionModal() {
+      actionModal.style.display = 'none';
+      document.body.style.overflow = '';
+      actionBtn = null;
+    }
+
+    document.getElementById('actionOpenBtn').addEventListener('click', function () {
+      if (actionBtn) window.open(actionBtn.href, '_blank', 'noopener,noreferrer');
+      hideActionModal();
+    });
+
+    document.getElementById('actionInstallBtn').addEventListener('click', function () {
+      if (actionBtn && actionBtn.installPrompt) {
+        actionBtn.installPrompt.prompt();
+      }
+      hideActionModal();
+    });
+
+    document.getElementById('actionCopyBtn').addEventListener('click', function () {
+      if (actionBtn) {
+        navigator.clipboard.writeText(actionBtn.href).then(function () {
+          alert('Link copied to clipboard: ' + actionBtn.href);
+        });
+      }
+      hideActionModal();
+    });
+
+    document.getElementById('actionCancelBtn').addEventListener('click', hideActionModal);
+    actionModal.addEventListener('click', function (e) {
+      if (e.target === actionModal) hideActionModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && actionModal.style.display === 'flex') hideActionModal();
+    });
+
+    // Track PWA install prompts
+    var installPrompts = {};
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      var url = e.target.location.href;
+      installPrompts[url] = e;
+      // Update buttons with this URL
+      document.querySelectorAll('.btn-download-open[data-href="' + url + '"]').forEach(function (btn) {
+        btn.dataset.pwa = 'true';
+        btn.installPrompt = e;
+      });
+    });
+
     document.querySelectorAll('.btn-download-open').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
-        var url = this.href;
-        var name = this.dataset.name || 'this platform';
-        var choice = confirm('Open "' + name + '" in a new tab?\n\nClick OK to open, Cancel to copy link.');
-        if (!choice) {
-          e.preventDefault();
-          navigator.clipboard.writeText(url).then(function () {
-            alert('Link copied to clipboard: ' + url);
-          });
-        }
+        e.preventDefault();
+        showActionModal(this);
       });
     });
   })();
