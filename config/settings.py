@@ -175,8 +175,9 @@ EMAIL_PORT = int(os.environ.get("CYB_EMAIL_PORT", "587"))
 EMAIL_USE_TLS = os.environ.get("CYB_EMAIL_TLS", "1") == "1"
 EMAIL_HOST_USER = os.environ.get("CYB_EMAIL_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("CYB_EMAIL_PASSWORD", "")
-DEFAULT_FROM_EMAIL = os.environ.get("CYB_EMAIL_FROM", "noreply@cybaltech.com")
+DEFAULT_FROM_EMAIL = os.environ.get("CYB_EMAIL_FROM", "app.cybaltec@gmail.com")
 STAFF_AUDIT_EMAIL = os.environ.get("CYB_STAFF_AUDIT_EMAIL", "moneyrhyno@gmail.com")
+MOMO_NUMBER = os.environ.get("CYB_MOMO_NUMBER", "059 253 2960")
 
 # Static files: WhiteNoise compressed + manifest storage in production.
 if not DEBUG:

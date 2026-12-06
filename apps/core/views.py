@@ -380,7 +380,8 @@ def profile(request):
 
 
 def contact(request):
-    return render(request, "core/contact.html")
+    from django.conf import settings
+    return render(request, "core/contact.html", {"momo_number": settings.MOMO_NUMBER})
 
 
 def inquiry(request):
