@@ -20,6 +20,7 @@ urlpatterns = [
     path("news/", views.blog_list, name="blog_list"),
     path("news/<slug:slug>/", views.blog_detail, name="blog_detail"),
     path("inquiry/", views.inquiry, name="inquiry"),
+    path("signup/", views.customer_signup, name="signup"),
     path("review/", views.review_create, name="review_create"),
     path("faq/", views.faq, name="faq"),
     path("search/", views.search, name="search"),

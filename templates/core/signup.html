@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Sign up :: Cybaltec{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="page-hero__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">Home</a><span>/</span>Sign up</div>
+    <span class="eyebrow">Create an account</span>
+    <h1>Join <span class="accent">Cybaltec.</span></h1>
+    <p>Sign up as a customer to book services, track inquiries and receive updates from our team.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:640px">
+    {% if messages %}{% for m in messages %}<div class="alert alert--success is-visible">{{ m }}</div>{% endfor %}{% endif %}
+    {% if form.errors %}
+    <div class="alert alert--error is-visible mt-2">Please correct the errors below.</div>
+    {% endif %}
+    <div class="auth-card reveal">
+      <h2>Customer sign up</h2>
+      <p>Enter your details below. Your country helps us route your request to the right team.</p>
+      <form method="post" class="form-layout mt-2" novalidate>
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-field">
+            <label for="{{ form.name.id_for_label }}">Full name *</label>
+            {{ form.name }}
+            <span class="error-msg">Please enter your name.</span>
+          </div>
+          <div class="form-field">
+            <label for="{{ form.email.id_for_label }}">Email *</label>
+            {{ form.email }}
+            <span class="error-msg">Please enter a valid email.</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="{{ form.phone.id_for_label }}">Phone</label>
+            {{ form.phone }}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.company.id_for_label }}">Company</label>
+            {{ form.company }}
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="{{ form.address.id_for_label }}">Address</label>
+          {{ form.address }}
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="{{ form.city.id_for_label }}">City</label>
+            {{ form.city }}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.country.id_for_label }}">Country *</label>
+            {{ form.country }}
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="{{ form.tax_id.id_for_label }}">Tax ID (TIN/VAT)</label>
+          {{ form.tax_id }}
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Create account
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="form-note mt-2">Already have staff credentials? <a href="{% url 'core:staff_login' %}">Staff sign in</a>.</p>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

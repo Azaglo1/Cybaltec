@@ -38,6 +38,7 @@ class User(AbstractUser):
         Role, null=True, blank=True, on_delete=models.SET_NULL, related_name="users"
     )
     phone = models.CharField(max_length=30, blank=True)
+    country = models.CharField(max_length=100, default="Ghana", blank=True)
     is_staff_member = models.BooleanField(
         default=False, help_text="Counts as an active staff member of the company."
     )

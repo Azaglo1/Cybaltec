@@ -384,6 +384,20 @@ def contact(request):
     return render(request, "core/contact.html", {"momo_number": settings.MOMO_NUMBER})
 
 
+def customer_signup(request):
+    from apps.accounts.portfolio_forms import CustomerForm
+    from django.contrib import messages
+    if request.method == "POST":
+        form = CustomerForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Thanks for signing up! We’ll be in touch shortly.")
+            return redirect("core:signup")
+    else:
+        form = CustomerForm()
+    return render(request, "core/signup.html", {"form": form})
+
+
 def inquiry(request):
     from .forms import InquiryForm
     from django.contrib import messages

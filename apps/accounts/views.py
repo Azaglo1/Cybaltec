@@ -28,6 +28,10 @@ class StaffLoginView(auth_views.LoginView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+        country = self.request.POST.get("country", "").strip()
+        if country and country != self.request.user.country:
+            self.request.user.country = country
+            self.request.user.save(update_fields=["country"])
         if self.request.POST.get("keep_signed_in") == "on":
             self.request.session.set_expiry(timezone.now() + timedelta(hours=8))
         else:

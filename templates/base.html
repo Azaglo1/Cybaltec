@@ -40,6 +40,7 @@
               <li><a href="{% url 'core:team' %}" {% if request.resolver_match.url_name == 'team' %}class="is-active"{% endif %}>Team</a></li>
               <li><a href="{% url 'core:trophy_room' %}" {% if request.resolver_match.url_name == 'trophy_room' %}class="is-active"{% endif %}>Trophy Room</a></li>
               <li><a href="{% url 'core:careers' %}" {% if request.resolver_match.url_name == 'careers' %}class="is-active"{% endif %}>Careers</a></li>
+              <li><a href="{% url 'core:signup' %}" {% if request.resolver_match.url_name == 'signup' %}class="is-active"{% endif %}>Sign up</a></li>
               <li><a href="{% url 'core:blog_list' %}" {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' %}class="is-active"{% endif %}>News</a></li>
             </ul>
           </li>
@@ -113,6 +114,7 @@
               <li><a href="{% url 'core:team' %}" {% if request.resolver_match.url_name == 'team' %}class="is-active"{% endif %}>Team</a></li>
               <li><a href="{% url 'core:trophy_room' %}" {% if request.resolver_match.url_name == 'trophy_room' %}class="is-active"{% endif %}>Trophy Room</a></li>
               <li><a href="{% url 'core:careers' %}" {% if request.resolver_match.url_name == 'careers' %}class="is-active"{% endif %}>Careers</a></li>
+              <li><a href="{% url 'core:signup' %}" {% if request.resolver_match.url_name == 'signup' %}class="is-active"{% endif %}>Sign up</a></li>
               <li><a href="{% url 'core:blog_list' %}" {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' %}class="is-active"{% endif %}>News</a></li>
             </ul>
           </li>
