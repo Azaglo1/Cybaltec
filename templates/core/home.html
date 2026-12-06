@@ -262,6 +262,7 @@
 </section>
 
 {% block scripts %}
+{{ block.super }}
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const slideshow = document.querySelector('[data-ad-slideshow]');
