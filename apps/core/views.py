@@ -332,7 +332,7 @@ PRODUCTS = [
     {
         "slug": "beemie-com",
         "name": "Beemie.com",
-        "set": "Export Ghana",
+        "set": "Digital Platforms",
         "category": "E-Commerce",
         "tagline": "Ghanaian crafts export marketplace",
         "description": "Beemie.com — export platform for Ghanaian crafts and artisan goods.",
@@ -344,7 +344,7 @@ PRODUCTS = [
 
 # The hub groups products into sets; each set is shown as one card with a
 # "Read more" popup. Order here controls the order on the page.
-PRODUCT_SETS = ["Vulcan Series", "Eagle Series", "Black Hawk", "Robotics", "Gaming", "Export Ghana", "Apprhyno Services", "Express Ghana"]
+PRODUCT_SETS = ["Vulcan Series", "Eagle Series", "Black Hawk", "Robotics", "Gaming", "Digital Platforms", "Export Ghana", "Apprhyno Services", "Express Ghana"]
 
 
 def _product_sets():
