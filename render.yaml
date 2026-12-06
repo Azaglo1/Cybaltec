@@ -13,7 +13,7 @@ services:
       - key: DEBUG
         value: "False"
       - key: ALLOWED_HOSTS
-        value: cybaltec-c9yx.onrender.com
+        value: cybaltec.onrender.com,cybaltec-c9yx.onrender.com
       - key: ROOT_URLCONF
         value: config.urls
       - key: DATABASE_URL
@@ -41,7 +41,7 @@ services:
       - key: DEBUG
         value: "False"
       - key: ALLOWED_HOSTS
-        value: cybaltec-staff.onrender.com
+        value: cybaltec-staff.onrender.com,staff.cybaltec.com
       - key: ROOT_URLCONF
         value: config.staff_urls
       - key: CYB_STAFF_PORTAL_URL
