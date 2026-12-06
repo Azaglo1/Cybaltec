@@ -843,6 +843,84 @@ h1, h2, h3, h4 {
 }
 
 /* ============================================================
+   Ad Slideshow
+   ============================================================ */
+.ad-slideshow-section {
+  background: var(--grad-deep);
+  color: var(--text-inv);
+}
+.ad-slideshow {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--line);
+  max-width: 900px;
+  margin-inline: auto;
+}
+.ad-slideshow__slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.ad-slideshow__slide {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+.ad-slideshow__slide.is-active { opacity: 1; }
+.ad-slideshow__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ad-slideshow__controls {
+  position: absolute;
+  z-index: 4;
+  right: 16px;
+  bottom: 17px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(7, 17, 31, 0.78);
+  backdrop-filter: blur(12px);
+}
+.ad-slideshow__control,
+.ad-slideshow__dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--text-inv);
+  border: 0;
+  cursor: pointer;
+}
+.ad-slideshow__control { width: 34px; height: 34px; border-radius: 50%; background: transparent; }
+.ad-slideshow__control:hover,
+.ad-slideshow__control:focus-visible { background: rgba(255, 255, 255, 0.16); }
+.ad-slideshow__control svg { width: 18px; height: 18px; }
+.ad-slideshow__dots { display: flex; align-items: center; gap: 7px; padding-inline: 3px; }
+.ad-slideshow__dot { width: 9px; height: 9px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.48); }
+.ad-slideshow__dot.is-active { background: var(--a1); box-shadow: 0 0 0 3px rgba(245,158,11,.2); }
+.ad-slideshow__control:focus-visible,
+.ad-slideshow__dot:focus-visible { outline: 2px solid var(--a1); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-slideshow__slide { transition: none; }
+}
+
+@media (max-width: 640px) {
+  .ad-slideshow { aspect-ratio: 4 / 3; }
+  .ad-slideshow__dots { display: none; }
+}
+
+/* ============================================================
    Logo marquee
    ============================================================ */
 .marquee {
