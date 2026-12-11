@@ -535,7 +535,23 @@ def search(request):
 
 
 def careers(request):
-    return render(request, "core/careers.html")
+    from .forms import CareerApplicationForm
+    from django.core.mail import send_mail
+    from django.conf import settings
+    from django.contrib import messages
+    form = CareerApplicationForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        app = form.save()
+        send_mail(
+            subject=f"New Career Application: {app.name}",
+            message=f"Name: {app.name}\nPrevious occupation: {app.previous_occupation}\nAbout: {app.about}\nWhy applying: {app.why_applying}\nInterview: {app.interview_datetime}",
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=["admin.cybaltec@gmail.com"],
+            fail_silently=True,
+        )
+        messages.success(request, f"Application received. Interview scheduled for {app.interview_datetime}.")
+        return redirect("core:careers")
+    return render(request, "core/careers.html", {"form": form})
 
 
 def founder(request):

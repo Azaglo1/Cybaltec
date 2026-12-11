@@ -1,0 +1,16 @@
+Ready-to-use status (important)
+Code/config is ready for a controlled live deployment after normal ops steps. It is not something I can declare “live on the internet” from here because deployment/hosting is external. Before real use, the supervisor/deployer should:
+
+Use a fresh production DB (Postgres recommended), set strong env vars (DJANGO_DEBUG=False, strong DJANGO_SECRET_KEY, exact ALLOWED_HOSTS/CSRF_TRUSTED_ORIGINS, DB/SSL settings), and create/rotate real user passwords (treat any passwords previously shown in chat as compromised).
+Run on HTTPS with a persistent host/disk or durable private storage for uploads (attachments are secured in-app, but local disk is ephemeral on some hosts).
+Use managed/off-host DB backups (local backup_db output is not a durable backup on ephemeral filesystems).
+Confirm rate-limiting/cache is shared (e.g., Redis) for multi-worker production and place behind a WAF/reverse proxy as available.
+Do a quick manual acceptance walk-through against checker.pdf/SRS on the deployed environment.
+
+
+
+Name: System Administrator
+Email: admin@company.com
+Role: Super Administrator
+Password: *2zFVrGJTNkrq0ud^t9YohCY
+then he can register other users to log in when they do they can change their passwords

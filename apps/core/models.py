@@ -135,3 +135,21 @@ class Trophy(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.year})"
+
+
+class CareerApplication(models.Model):
+    name = models.CharField(max_length=150)
+    previous_occupation = models.CharField(max_length=150)
+    about = models.TextField(max_length=2000)
+    why_applying = models.TextField(max_length=2000)
+    cv = models.FileField(upload_to="careers/cv/")
+    id_document = models.FileField(upload_to="careers/id/")
+    interview_datetime = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if not self.interview_datetime:
+            from django.utils import timezone
+            import datetime
+            self.interview_datetime = timezone.now() + datetime.timedelta(days=7)
+        super().save(*args, **kwargs)

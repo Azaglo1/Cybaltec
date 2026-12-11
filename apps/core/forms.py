@@ -52,3 +52,11 @@ class TestimonialForm(forms.ModelForm):
                 }
             ),
         }
+
+from .models import CareerApplication
+
+class CareerApplicationForm(forms.ModelForm):
+    class Meta:
+        model = CareerApplication
+        fields = ['name','previous_occupation','about','why_applying','cv','id_document']
+        widgets = {'about': forms.Textarea(attrs={'rows':4}), 'why_applying': forms.Textarea(attrs={'rows':4})}
