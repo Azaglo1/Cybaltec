@@ -60,11 +60,11 @@
     <div class="center reveal">
       <span class="eyebrow">How to apply</span>
       <h2 class="section-title">Send your application.</h2>
-<form method="post" enctype="multipart/form-data" class="mt-4">
+<div class="card mt-4 reveal"><form method="post" enctype="multipart/form-data">
 {% csrf_token %}
 {{ form.as_p }}
-<button type="submit" class="btn btn--primary">Apply</button>
-</form>
+<button type="submit" class="btn btn--primary btn--block">Apply now</button>
+</form></div>
 
       <p class="section-lead">Email your CV and the following details to <a href="mailto:info.cybaltec@gmail.com" class="text-grad">info.cybaltec@gmail.com</a> with the code given to you.</p>
     </div>
