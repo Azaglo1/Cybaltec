@@ -1,0 +1,61 @@
+{% extends "accounts/ledger/base.html" %}
+
+{% block ledger_content %}
+<div class="card reveal">
+  <h3>Payment Webhook Logs</h3>
+
+  {% if webhooks %}
+  <div class="table-wrap mt-4">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Gateway</th>
+          <th>Event Type</th>
+          <th>Processed</th>
+          <th>Received At</th>
+          <th>Processed At</th>
+          <th>Processed By</th>
+          <th>Transaction</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for webhook in webhooks %}
+        <tr>
+          <td>{{ webhook.gateway|title }}</td>
+          <td>{{ webhook.event_type }}</td>
+          <td>{% if webhook.is_processed %}<span class="badge badge--ok">Yes</span>{% else %}<span class="badge badge--err">No</span>{% endif %}</td>
+          <td>{{ webhook.received_at|date:"M d, Y H:i:s" }}</td>
+          <td>{{ webhook.processed_at|date:"M d, Y H:i:s"|default:"-" }}</td>
+          <td>{{ webhook.processed_by.username|default:"-" }}</td>
+          <td>
+            {% if webhook.transaction %}
+            <a href="{% url 'accounts:ledger_transaction_detail' webhook.transaction.reference %}">{{ webhook.transaction.reference }}</a>
+            {% else %}-{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <nav class="pagination mt-4">
+    {% if page_obj.has_previous %}
+    <a href="?page=1" class="btn btn--ghost btn--sm">First</a>
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn--ghost btn--sm">Previous</a>
+    {% endif %}
+    
+    <span class="pagination__info">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn--ghost btn--sm">Next</a>
+    <a href="?page={{ paginator.num_pages }}" class="btn btn--ghost btn--sm">Last</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <p class="mt-4">No webhook logs found.</p>
+  {% endif %}
+</div>
+{% endblock %}

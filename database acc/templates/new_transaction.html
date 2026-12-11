@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}New Transaction{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Create New Transaction</h5>
+    <a href="{{ url_for('transactions_list') }}" class="btn btn-sm btn-outline-secondary">Cancel</a>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label">Reference</label>
+          <input type="text" name="reference" class="form-control" required placeholder="e.g. T-0100">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Date</label>
+          <input type="date" name="transaction_date" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Site</label>
+          <select name="site_code" class="form-select" required>
+            {% for s in sites %}<option value="{{ s.code }}">{{ s.code }} - {{ s.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Currency</label>
+          <select name="currency_code" class="form-select" required>
+            {% for c in currencies %}<option value="{{ c.code }}">{{ c.code }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Description</label>
+        <input type="text" name="description" class="form-control" placeholder="Transaction description">
+      </div>
+
+      <h6 class="mt-4">Transaction Lines</h6>
+      <p class="text-muted small">Add at least two lines (one debit, one credit). Total debits must equal total credits.</p>
+      <div id="lines-container">
+        <div class="card mb-3 line-row">
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label">Account</label>
+                <select name="account_code" class="form-select" required>
+                  {% for a in accounts %}<option value="{{ a.code }}">{{ a.code }} - {{ a.name }} ({{ a.type }})</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">Site</label>
+                <select name="line_site_code" class="form-select">
+                  {% for s in sites %}<option value="{{ s.code }}">{{ s.code }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">Currency</label>
+                <select name="line_currency_code" class="form-select">
+                  {% for c in currencies %}<option value="{{ c.code }}">{{ c.code }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">Rate to Base</label>
+                <input type="number" name="line_rate" step="0.000001" value="1.0" class="form-control">
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">Side</label>
+                <select name="line_side" class="form-select">
+                  <option value="debit">Debit</option>
+                  <option value="credit">Credit</option>
+                </select>
+              </div>
+              <div class="col-md-1">
+                <label class="form-label">Amount</label>
+                <input type="number" name="line_amount" step="0.01" class="form-control" required>
+              </div>
+            </div>
+            <div class="mt-2">
+              <label class="form-label">Line Description</label>
+              <input type="text" name="line_description" class="form-control" placeholder="Line description">
+            </div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline-primary mb-3" onclick="addLine()"><i class="bi bi-plus"></i> Add Line</button>
+
+      <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Create Draft Transaction</button>
+        <a href="{{ url_for('transactions_list') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let lineCount = 1;
+function addLine() {
+  const container = document.getElementById('lines-container');
+  const div = document.createElement('div');
+  div.className = 'card mb-3 line-row';
+  div.innerHTML = `
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Account</label>
+          <select name="account_code" class="form-select" required>
+            {% for a in accounts %}<option value="{{ a.code }}">{{ a.code }} - {{ a.name }} ({{ a.type }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Site</label>
+          <select name="line_site_code" class="form-select">
+            {% for s in sites %}<option value="{{ s.code }}">{{ s.code }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Currency</label>
+          <select name="line_currency_code" class="form-select">
+            {% for c in currencies %}<option value="{{ c.code }}">{{ c.code }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Rate to Base</label>
+          <input type="number" name="line_rate" step="0.000001" value="1.0" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Side</label>
+          <select name="line_side" class="form-select">
+            <option value="debit">Debit</option>
+            <option value="credit">Credit</option>
+          </select>
+        </div>
+        <div class="col-md-1">
+          <label class="form-label">Amount</label>
+          <input type="number" name="line_amount" step="0.01" class="form-control" required>
+        </div>
+      </div>
+      <div class="mt-2">
+        <label class="form-label">Line Description</label>
+        <input type="text" name="line_description" class="form-control" placeholder="Line description">
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-danger mt-2" onclick="this.closest('.line-row').remove()">Remove Line</button>
+    </div>
+  `;
+  container.appendChild(div);
+}
+</script>
+{% endblock %}

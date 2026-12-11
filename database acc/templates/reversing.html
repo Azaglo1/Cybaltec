@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Reversing Entries{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-arrow-counterclockwise"></i> Reversing Entries</h5>
+    <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">Dashboard</a>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-info">
+      <i class="bi bi-shield-check"></i> Reversing entries are created automatically when a posted transaction is voided.
+      No DELETE is ever performed on financial records — the original is preserved with a link to its reversal.
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Reversal Reference</th>
+            <th>Date</th>
+            <th>Site</th>
+            <th>Original Reference</th>
+            <th>Voided By</th>
+            <th>Voided At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reversals %}
+          <tr>
+            <td><strong>{{ r.reference }}</strong></td>
+            <td>{{ r.transaction_date }}</td>
+            <td><span class="badge bg-secondary">{{ r.site_code }}</span></td>
+            <td><code>{{ r.original_reference }}</code></td>
+            <td>{{ r.voided_by }}</td>
+            <td>{{ r.voided_at }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No reversing entries found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Audit Trail{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-journal-check"></i> Audit Trail</h5>
+    <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">Dashboard</a>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>User</th>
+            <th>Transaction</th>
+            <th>Comments</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in audit_rows %}
+          <tr>
+            <td><span class="badge bg-{{ 'primary' if a.action=='create' else 'info' if a.action=='submit' else 'success' if a.action=='approve' else 'danger' if a.action in ('void','reject') else 'secondary' }}">{{ a.action }}</span></td>
+            <td>{{ a.full_name }} ({{ a.username }})</td>
+            <td><code>{{ a.reference }}</code></td>
+            <td>{{ a.comments }}</td>
+            <td>{{ a.created_at }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-3">No audit records found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

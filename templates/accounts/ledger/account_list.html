@@ -1,0 +1,70 @@
+{% extends "accounts/ledger/base.html" %}
+
+{% block ledger_content %}
+<div class="card reveal">
+  <div class="mgmt-head" style="margin-bottom:0;">
+    <div>
+      <h3 style="margin:0">Chart of Accounts</h3>
+    </div>
+    <div class="toolbar">
+      <a href="{% url 'accounts:ledger_accounts' %}" class="btn btn--ghost btn--sm" style="color:var(--text)">Clear Search</a>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <form method="get" class="mt-4" style="max-width:400px;">
+    <div class="input-group">
+      <input type="text" name="search" class="input" placeholder="Search by code or name..." value="{{ request.GET.search }}">
+      <button type="submit" class="btn btn--primary btn--sm">Search</button>
+    </div>
+  </form>
+
+  {% if accounts %}
+  <div class="table-wrap mt-4">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Parent</th>
+          <th>Status</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for account in accounts %}
+        <tr>
+          <td>{{ account.code }}</td>
+          <td>{{ account.name }}</td>
+          <td><span class="badge badge--{{ account.type }}">{{ account.get_type_display }}</span></td>
+          <td>{{ account.parent.code|default:"-" }} {{ account.parent.name|default:"" }}</td>
+          <td>{% if account.is_active %}<span class="badge badge--ok">Active</span>{% else %}<span class="badge badge--err">Inactive</span>{% endif %}</td>
+          <td>{{ account.created_at|date:"M d, Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <nav class="pagination mt-4">
+    {% if page_obj.has_previous %}
+    <a href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="btn btn--ghost btn--sm">First</a>
+    <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="btn btn--ghost btn--sm">Previous</a>
+    {% endif %}
+    
+    <span class="pagination__info">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="btn btn--ghost btn--sm">Next</a>
+    <a href="?page={{ paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="btn btn--ghost btn--sm">Last</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <p class="mt-4">No accounts found.</p>
+  {% endif %}
+</div>
+{% endblock %}

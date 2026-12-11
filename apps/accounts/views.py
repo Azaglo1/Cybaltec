@@ -1219,3 +1219,456 @@ class AccountsDashboard(AccountsOnlyMixin, View):
             "dept_count": Department.objects.count(),
         }
         return render(request, "accounts/dashboard.html", ctx)
+
+
+# =====================================================================
+# TRANSACTION LEDGER VIEWS (from database acc)
+# =====================================================================
+
+from .models import (
+    LedgerSite, LedgerAccount, LedgerCurrency, LedgerTransaction,
+    LedgerTransactionLine, LedgerTransactionApproval, LedgerPaymentWebhook, LedgerPaymentGateway
+)
+from django.db.models import Sum, Q, Count
+from decimal import Decimal
+from datetime import date
+
+
+class LedgerDashboardView(AccountsOnlyMixin, TemplateView):
+    """Main dashboard for the transaction ledger."""
+    template_name = "accounts/ledger/dashboard.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        
+        # Recent transactions
+        recent_transactions = LedgerTransaction.objects.select_related(
+            "site", "currency", "created_by"
+        ).order_by("-transaction_date", "-created_at")[:20]
+        
+        # Pending approvals
+        pending_approvals = LedgerTransaction.objects.filter(
+            status="pending"
+        ).select_related("site", "currency", "created_by").order_by("-created_at")
+        
+        # Site balances summary
+        sites = LedgerSite.objects.filter(is_active=True)
+        site_stats = []
+        for site in sites:
+            posted_txns = LedgerTransaction.objects.filter(site=site, status="posted")
+            total_debit = posted_txns.aggregate(
+                total=Sum("lines__debit_amount_base")
+            )["total"] or Decimal("0")
+            total_credit = posted_txns.aggregate(
+                total=Sum("lines__credit_amount_base")
+            )["total"] or Decimal("0")
+            site_stats.append({
+                "site": site,
+                "transaction_count": posted_txns.count(),
+                "total_debit": total_debit,
+                "total_credit": total_credit,
+                "balanced": total_debit == total_credit,
+            })
+        
+        # Trial balance summary
+        trial_balance = self.get_trial_balance()
+        
+        ctx.update({
+            "recent_transactions": recent_transactions,
+            "pending_approvals": pending_approvals,
+            "site_stats": site_stats,
+            "trial_balance": trial_balance,
+            "total_sites": sites.count(),
+            "total_accounts": LedgerAccount.objects.filter(is_active=True).count(),
+            "total_currencies": LedgerCurrency.objects.filter(is_active=True).count(),
+        })
+        return ctx
+
+    def get_trial_balance(self, site_code=None):
+        """Compute trial balance by account type."""
+        from django.db.models import Sum
+        from decimal import Decimal
+        
+        lines = LedgerTransactionLine.objects.select_related(
+            "account", "transaction__site"
+        ).filter(transaction__status="posted")
+        
+        if site_code:
+            lines = lines.filter(transaction__site__code=site_code)
+        
+        result = lines.values("account__type").annotate(
+            total_debit=Sum("debit_amount_base"),
+            total_credit=Sum("credit_amount_base"),
+        ).order_by("account__type")
+        
+        tb = {}
+        grand_debit = Decimal("0")
+        grand_credit = Decimal("0")
+        for r in result:
+            atype = r["account__type"]
+            debit = r["total_debit"] or Decimal("0")
+            credit = r["total_credit"] or Decimal("0")
+            tb[atype] = {"debit": debit, "credit": credit}
+            grand_debit += debit
+            grand_credit += credit
+        
+        tb["grand_total"] = {
+            "debit": grand_debit,
+            "credit": grand_credit,
+            "balanced": grand_debit == grand_credit,
+        }
+        return tb
+
+
+class LedgerTransactionListView(AccountsOnlyMixin, ListView):
+    """List all transactions with filters."""
+    model = LedgerTransaction
+    template_name = "accounts/ledger/transaction_list.html"
+    context_object_name = "transactions"
+    paginate_by = 50
+
+    def get_queryset(self):
+        qs = super().get_queryset().select_related(
+            "site", "currency", "created_by", "posted_by"
+        ).prefetch_related("lines__account")
+        
+        # Filters
+        site_code = self.request.GET.get("site")
+        if site_code:
+            qs = qs.filter(site__code=site_code)
+        
+        status = self.request.GET.get("status")
+        if status:
+            qs = qs.filter(status=status)
+        
+        source = self.request.GET.get("source")
+        if source:
+            qs = qs.filter(source=source)
+        
+        start_date = self.request.GET.get("start_date")
+        if start_date:
+            qs = qs.filter(transaction_date__gte=start_date)
+        
+        end_date = self.request.GET.get("end_date")
+        if end_date:
+            qs = qs.filter(transaction_date__lte=end_date)
+        
+        search = self.request.GET.get("search")
+        if search:
+            qs = qs.filter(
+                Q(reference__icontains=search) |
+                Q(description__icontains=search) |
+                Q(external_reference__icontains=search)
+            )
+        
+        return qs.order_by("-transaction_date", "-reference")
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["sites"] = LedgerSite.objects.filter(is_active=True).order_by("code")
+        ctx["status_choices"] = LedgerTransaction.STATUS_CHOICES
+        ctx["source_choices"] = LedgerTransaction.SOURCE_CHOICES
+        ctx["filters"] = {
+            "site": self.request.GET.get("site", ""),
+            "status": self.request.GET.get("status", ""),
+            "source": self.request.GET.get("source", ""),
+            "start_date": self.request.GET.get("start_date", ""),
+            "end_date": self.request.GET.get("end_date", ""),
+            "search": self.request.GET.get("search", ""),
+        }
+        return ctx
+
+
+class LedgerTransactionDetailView(AccountsOnlyMixin, DetailView):
+    """View a single transaction with all lines and approvals."""
+    model = LedgerTransaction
+    template_name = "accounts/ledger/transaction_detail.html"
+    context_object_name = "transaction"
+
+    def get_queryset(self):
+        return super().get_queryset().select_related(
+            "site", "currency", "created_by", "submitted_by", "posted_by", "voided_by", "reversing_entry"
+        ).prefetch_related(
+            "lines__account", "lines__site", "lines__currency",
+            "approvals__user"
+        )
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        transaction = self.object
+        ctx["lines"] = transaction.lines.select_related("account", "site", "currency").order_by("line_number")
+        ctx["approvals"] = transaction.approvals.select_related("user").order_by("created_at")
+        ctx["is_reversal"] = transaction.reversing_entry_id is not None
+        if ctx["is_reversal"]:
+            ctx["original"] = LedgerTransaction.objects.filter(
+                id=transaction.reversing_entry_id
+            ).select_related("site", "currency").first()
+        return ctx
+
+
+class LedgerSiteListView(AccountsOnlyMixin, ListView):
+    """List all sites."""
+    model = LedgerSite
+    template_name = "accounts/ledger/site_list.html"
+    context_object_name = "sites"
+    paginate_by = 50
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        search = self.request.GET.get("search")
+        if search:
+            qs = qs.filter(
+                Q(code__icontains=search) |
+                Q(name__icontains=search) |
+                Q(city__icontains=search) |
+                Q(country__icontains=search)
+            )
+        return qs.order_by("code")
+
+
+class LedgerSiteDetailView(AccountsOnlyMixin, DetailView):
+    """Site dashboard with transactions and balances."""
+    model = LedgerSite
+    template_name = "accounts/ledger/site_detail.html"
+    context_object_name = "site"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        site = self.object
+        
+        # Transactions for this site
+        transactions = LedgerTransaction.objects.filter(site=site).select_related(
+            "currency", "created_by"
+        ).order_by("-transaction_date")[:50]
+        
+        # Account balances for this site
+        balances = LedgerTransactionLine.objects.filter(
+            transaction__site=site,
+            transaction__status="posted"
+        ).values(
+            "account__code", "account__name", "account__type"
+        ).annotate(
+            balance=Sum("debit_amount_base") - Sum("credit_amount_base"),
+            transaction_count=Count("transaction", distinct=True)
+        ).order_by("account__code")
+        
+        # Trial balance for this site
+        trial_balance = {}
+        grand_debit = Decimal("0")
+        grand_credit = Decimal("0")
+        for bal in balances:
+            atype = bal["account__type"]
+            debit = LedgerTransactionLine.objects.filter(
+                transaction__site=site,
+                transaction__status="posted",
+                account__type=atype
+            ).aggregate(total=Sum("debit_amount_base"))["total"] or Decimal("0")
+            credit = LedgerTransactionLine.objects.filter(
+                transaction__site=site,
+                transaction__status="posted",
+                account__type=atype
+            ).aggregate(total=Sum("credit_amount_base"))["total"] or Decimal("0")
+            if atype not in trial_balance:
+                trial_balance[atype] = {"debit": Decimal("0"), "credit": Decimal("0")}
+            trial_balance[atype]["debit"] += debit
+            trial_balance[atype]["credit"] += credit
+            grand_debit += debit
+            grand_credit += credit
+        
+        trial_balance["grand_total"] = {
+            "debit": grand_debit,
+            "credit": grand_credit,
+            "balanced": grand_debit == grand_credit,
+        }
+        
+        ctx.update({
+            "transactions": transactions,
+            "balances": balances,
+            "trial_balance": trial_balance,
+        })
+        return ctx
+
+
+class LedgerAccountListView(AccountsOnlyMixin, ListView):
+    """List all accounts (chart of accounts)."""
+    model = LedgerAccount
+    template_name = "accounts/ledger/account_list.html"
+    context_object_name = "accounts"
+    paginate_by = 100
+
+    def get_queryset(self):
+        qs = super().get_queryset().filter(is_active=True)
+        search = self.request.GET.get("search")
+        if search:
+            qs = qs.filter(
+                Q(code__icontains=search) |
+                Q(name__icontains=search)
+            )
+        return qs.order_by("code")
+
+
+class LedgerCurrencyListView(AccountsOnlyMixin, ListView):
+    """List all currencies."""
+    model = LedgerCurrency
+    template_name = "accounts/ledger/currency_list.html"
+    context_object_name = "currencies"
+
+    def get_queryset(self):
+        return super().get_queryset().filter(is_active=True).order_by("code")
+
+
+class LedgerTrialBalanceView(AccountsOnlyMixin, TemplateView):
+    """Trial balance report."""
+    template_name = "accounts/ledger/trial_balance.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        site_code = self.request.GET.get("site")
+        
+        # Get trial balance
+        lines = LedgerTransactionLine.objects.select_related(
+            "account", "transaction__site"
+        ).filter(transaction__status="posted")
+        
+        if site_code:
+            lines = lines.filter(transaction__site__code=site_code)
+        
+        result = lines.values("account__code", "account__name", "account__type").annotate(
+            total_debit=Sum("debit_amount_base"),
+            total_credit=Sum("credit_amount_base"),
+        ).order_by("account__code")
+        
+        # Group by account type
+        by_type = {}
+        grand_debit = Decimal("0")
+        grand_credit = Decimal("0")
+        
+        for r in result:
+            atype = r["account__type"]
+            debit = r["total_debit"] or Decimal("0")
+            credit = r["total_credit"] or Decimal("0")
+            
+            if atype not in by_type:
+                by_type[atype] = {
+                    "accounts": [],
+                    "total_debit": Decimal("0"),
+                    "total_credit": Decimal("0"),
+                }
+            
+            by_type[atype]["accounts"].append({
+                "code": r["account__code"],
+                "name": r["account__name"],
+                "debit": debit,
+                "credit": credit,
+            })
+            by_type[atype]["total_debit"] += debit
+            by_type[atype]["total_credit"] += credit
+            grand_debit += debit
+            grand_credit += credit
+        
+        ctx.update({
+            "trial_balance": by_type,
+            "grand_total": {
+                "debit": grand_debit,
+                "credit": grand_credit,
+                "balanced": grand_debit == grand_credit,
+            },
+            "sites": LedgerSite.objects.filter(is_active=True).order_by("code"),
+            "selected_site": site_code,
+        })
+        return ctx
+
+
+class LedgerBalancesView(AccountsOnlyMixin, TemplateView):
+    """Site balances report."""
+    template_name = "accounts/ledger/balances.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        site_code = self.request.GET.get("site")
+        
+        sites = LedgerSite.objects.filter(is_active=True)
+        if site_code:
+            sites = sites.filter(code=site_code)
+        
+        all_balances = []
+        for site in sites:
+            balances = LedgerTransactionLine.objects.filter(
+                transaction__site=site,
+                transaction__status="posted"
+            ).values(
+                "account__code", "account__name", "account__type"
+            ).annotate(
+                balance=Sum("debit_amount_base") - Sum("credit_amount_base"),
+                transaction_count=Count("transaction", distinct=True)
+            ).order_by("account__code")
+            
+            for bal in balances:
+                all_balances.append({
+                    "site_code": site.code,
+                    "site_name": site.name,
+                    "account_code": bal["account__code"],
+                    "account_name": bal["account__name"],
+                    "account_type": bal["account__type"],
+                    "balance": bal["balance"] or Decimal("0"),
+                    "transaction_count": bal["transaction_count"],
+                })
+        
+        ctx.update({
+            "balances": all_balances,
+            "sites": LedgerSite.objects.filter(is_active=True).order_by("code"),
+            "selected_site": site_code,
+        })
+        return ctx
+
+
+class LedgerAuditTrailView(AccountsOnlyMixin, TemplateView):
+    """Audit trail for all transactions."""
+    template_name = "accounts/ledger/audit_trail.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        reference = self.request.GET.get("reference")
+        
+        approvals = LedgerTransactionApproval.objects.select_related(
+            "transaction__site", "transaction__currency", "user"
+        ).order_by("-created_at")
+        
+        if reference:
+            approvals = approvals.filter(transaction__reference=reference)
+        
+        approvals = approvals[:100]
+        
+        ctx.update({
+            "approvals": approvals,
+            "reference": reference,
+        })
+        return ctx
+
+
+class LedgerReversingEntriesView(AccountsOnlyMixin, ListView):
+    """List all reversing entries (voided transactions)."""
+    model = LedgerTransaction
+    template_name = "accounts/ledger/reversing_entries.html"
+    context_object_name = "reversals"
+    paginate_by = 50
+
+    def get_queryset(self):
+        return super().get_queryset().filter(
+            status="voided"
+        ).select_related(
+            "site", "currency", "reversing_entry__site", "reversing_entry__currency"
+        ).order_by("-voided_at")
+
+
+class LedgerWebhookLogView(AccountsOnlyMixin, ListView):
+    """Payment webhook logs."""
+    model = LedgerPaymentWebhook
+    template_name = "accounts/ledger/webhook_logs.html"
+    context_object_name = "webhooks"
+    paginate_by = 50
+
+    def get_queryset(self):
+        return super().get_queryset().select_related(
+            "processed_by", "transaction__site", "transaction__currency"
+        ).order_by("-received_at")

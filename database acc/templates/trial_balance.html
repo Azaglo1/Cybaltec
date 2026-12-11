@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Trial Balance{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-calculator"></i> Trial Balance</h5>
+    <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">Dashboard</a>
+  </div>
+  <div class="card-body">
+    {% set tb = trial_balance %}
+    {% if tb and tb.grand_total %}
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <div class="card bg-success text-white">
+          <div class="card-body">
+            <h6>Total Debits</h6>
+            <h3 class="mb-0">{{ tb.grand_total.debit }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card bg-danger text-white">
+          <div class="card-body">
+            <h6>Total Credits</h6>
+            <h3 class="mb-0">{{ tb.grand_total.credit }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Account Type</th>
+            <th class="text-end">Total Debit</th>
+            <th class="text-end">Total Credit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for atype, vals in tb.items() %}
+            {% if atype != 'grand_total' %}
+            <tr>
+              <td>{{ atype }}</td>
+              <td class="text-end">{{ vals.debit }}</td>
+              <td class="text-end">{{ vals.credit }}</td>
+            </tr>
+            {% endif %}
+          {% endfor %}
+          <tr class="fw-bold table-light">
+            <td>Grand Total</td>
+            <td class="text-end">{{ tb.grand_total.debit }}</td>
+            <td class="text-end">{{ tb.grand_total.credit }}</td>
+          </tr>
+          <tr>
+            <td>Balanced</td>
+            <td colspan="2">
+              {% if tb.grand_total.balanced %}
+                <span class="badge bg-success">Yes — debits equal credits</span>
+              {% else %}
+                <span class="badge bg-danger">NO — OUT OF BALANCE</span>
+              {% endif %}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-4">
+      <a href="{{ url_for('export_transactions_csv') }}" class="btn btn-outline-primary">Export CSV</a>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-calculator display-1 text-muted"></i>
+      <h3>No trial balance data available</h3>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

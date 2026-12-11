@@ -1,0 +1,65 @@
+{% extends "accounts/ledger/base.html" %}
+
+{% block ledger_content %}
+<div class="card reveal">
+  <h3>Reversing Entries (Voided Transactions)</h3>
+
+  {% if reversals %}
+  <div class="table-wrap mt-4">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Original Ref</th>
+          <th>Reversal Ref</th>
+          <th>Date</th>
+          <th>Site</th>
+          <th>Currency</th>
+          <th class="num">Original Amount</th>
+          <th>Voided By</th>
+          <th>Voided At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rev in reversals %}
+        <tr>
+          <td>
+            <a href="{% url 'accounts:ledger_transaction_detail' rev.reference %}">{{ rev.reference }}</a>
+          </td>
+          <td>
+            {% if rev.reversing_entry %}
+            <a href="{% url 'accounts:ledger_transaction_detail' rev.reversing_entry.reference %}">{{ rev.reversing_entry.reference }}</a>
+            {% else %}-{% endif %}
+          </td>
+          <td>{{ rev.transaction_date }}</td>
+          <td>{{ rev.site.code }}</td>
+          <td>{{ rev.currency.code }}</td>
+          <td class="num">{{ rev.lines.aggregate(total=Sum("debit_amount_base"))|floatformat:2 }}</td>
+          <td>{{ rev.voided_by.username|default:"-" }}</td>
+          <td>{{ rev.voided_at|date:"M d, Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <nav class="pagination mt-4">
+    {% if page_obj.has_previous %}
+    <a href="?page=1" class="btn btn--ghost btn--sm">First</a>
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn--ghost btn--sm">Previous</a>
+    {% endif %}
+    
+    <span class="pagination__info">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn--ghost btn--sm">Next</a>
+    <a href="?page={{ paginator.num_pages }}" class="btn btn--ghost btn--sm">Last</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <p class="mt-4">No reversing entries found.</p>
+  {% endif %}
+</div>
+{% endblock %}

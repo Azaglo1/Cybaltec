@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Webhook Logs{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-webhook"></i> Payment Webhook Logs</h5>
+    <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">Dashboard</a>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-info">
+      <i class="bi bi-info-circle"></i> Webhooks from Stripe, Flutterwave, and Paystack are logged here.
+      Each verified webhook auto-creates a journal entry (Debit Clearing, Debit Fees, Credit Revenue).
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Gateway</th>
+            <th>Event Type</th>
+            <th>Status</th>
+            <th>Transaction</th>
+            <th>Received At</th>
+            <th>Processed At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in webhooks %}
+          <tr>
+            <td>{{ w.gateway }}</td>
+            <td>{{ w.event_type }}</td>
+            <td>
+              <span class="badge bg-{{ 'success' if w.is_processed else 'warning' }}">
+                {{ 'Processed' if w.is_processed else 'Pending' }}
+              </span>
+            </td>
+            <td>{{ w.transaction_ref or '—' }}</td>
+            <td>{{ w.received_at }}</td>
+            <td>{{ w.processed_at or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No webhook logs found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Currencies{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-currency-exchange"></i> Currencies</h5>
+    <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">Dashboard</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Symbol</th>
+          <th class="text-end">Rate to Base</th>
+          <th class="text-center">Base?</th>
+          <th class="text-center">Active</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in currencies %}
+        <tr>
+          <td><strong>{{ c.code }}</strong></td>
+          <td>{{ c.name }}</td>
+          <td>{{ c.symbol }}</td>
+          <td class="text-end">{{ "%.4f"|format(c.exchange_rate_to_base) }}</td>
+          <td class="text-center">
+            <span class="badge bg-{{ 'success' if c.is_base else 'secondary' }}">
+              {{ 'Yes' if c.is_base else 'No' }}
+            </span>
+          </td>
+          <td class="text-center">
+            <span class="badge bg-{{ 'success' if c.is_active else 'secondary' }}">
+              {{ 'Yes' if c.is_active else 'No' }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

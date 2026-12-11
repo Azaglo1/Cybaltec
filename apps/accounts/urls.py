@@ -52,6 +52,19 @@ from .views import (
     AccountsEmployeeDetail,
     AccountsDepartmentList,
     AccountsDashboard,
+    # Transaction Ledger
+    LedgerDashboardView,
+    LedgerTransactionListView,
+    LedgerTransactionDetailView,
+    LedgerSiteListView,
+    LedgerSiteDetailView,
+    LedgerAccountListView,
+    LedgerCurrencyListView,
+    LedgerTrialBalanceView,
+    LedgerBalancesView,
+    LedgerAuditTrailView,
+    LedgerReversingEntriesView,
+    LedgerWebhookLogView,
 )
 from apps.reports.views import DailyReportCreateView, DailyReportUpdateView
 
@@ -131,4 +144,17 @@ urlpatterns = [
     path("employees/", AccountsEmployeeList.as_view(), name="employee_list"),
     path("employees/<int:pk>/", AccountsEmployeeDetail.as_view(), name="employee_detail"),
     path("departments/", AccountsDepartmentList.as_view(), name="department_list"),
+    # Transaction Ledger (from database acc)
+    path("ledger/", LedgerDashboardView.as_view(), name="ledger_dashboard"),
+    path("ledger/transactions/", LedgerTransactionListView.as_view(), name="ledger_transactions"),
+    path("ledger/transactions/<str:reference>/", LedgerTransactionDetailView.as_view(), name="ledger_transaction_detail"),
+    path("ledger/sites/", LedgerSiteListView.as_view(), name="ledger_sites"),
+    path("ledger/sites/<str:code>/", LedgerSiteDetailView.as_view(), name="ledger_site_detail"),
+    path("ledger/accounts/", LedgerAccountListView.as_view(), name="ledger_accounts"),
+    path("ledger/currencies/", LedgerCurrencyListView.as_view(), name="ledger_currencies"),
+    path("ledger/trial-balance/", LedgerTrialBalanceView.as_view(), name="ledger_trial_balance"),
+    path("ledger/balances/", LedgerBalancesView.as_view(), name="ledger_balances"),
+    path("ledger/audit-trail/", LedgerAuditTrailView.as_view(), name="ledger_audit_trail"),
+    path("ledger/reversing-entries/", LedgerReversingEntriesView.as_view(), name="ledger_reversing_entries"),
+    path("ledger/webhook-logs/", LedgerWebhookLogView.as_view(), name="ledger_webhook_logs"),
 ]

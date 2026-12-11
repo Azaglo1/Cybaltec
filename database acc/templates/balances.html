@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Site Balances{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-wallet2"></i> Site Balances</h5>
+    <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">Dashboard</a>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Site</th>
+            <th>Account Code</th>
+            <th>Account Name</th>
+            <th>Type</th>
+            <th class="text-end">Balance (Base)</th>
+            <th class="text-center">Tx Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in balances %}
+          <tr>
+            <td><span class="badge bg-secondary">{{ b.site_code }}</span></td>
+            <td><strong>{{ b.account_code }}</strong></td>
+            <td>{{ b.account_name }}</td>
+            <td>
+              <span class="badge bg-{{ 'primary' if b.account_type=='asset' else 'success' if b.account_type=='liability' else 'info' if b.account_type=='equity' else 'warning' if b.account_type=='revenue' else 'danger' }}">
+                {{ b.account_type }}
+              </span>
+            </td>
+            <td class="text-end">{{ "%.2f"|format(b.balance_base) }}</td>
+            <td class="text-center">{{ b.transaction_count }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No balances found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

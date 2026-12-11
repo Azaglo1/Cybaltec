@@ -1,0 +1,53 @@
+{% extends "accounts/ledger/base.html" %}
+
+{% block ledger_content %}
+<div class="card reveal">
+  <div class="mgmt-head" style="flex-wrap:wrap; gap:12px; margin-bottom:0;">
+    <div>
+      <h3 style="margin:0">Audit Trail</h3>
+    </div>
+    <div class="toolbar">
+      <form method="get" style="display:flex; gap:8px; align-items:center;">
+        <label for="reference" class="label" style="margin:0;">Transaction Ref:</label>
+        <input type="text" name="reference" id="reference" class="input" style="width:auto;" placeholder="Filter by reference..." value="{{ reference }}">
+        <button type="submit" class="btn btn--primary btn--sm">Filter</button>
+      </form>
+      <a href="{% url 'accounts:ledger_audit_trail' %}" class="btn btn--ghost btn--sm" style="color:var(--text)">Clear</a>
+    </div>
+  </div>
+
+  {% if approvals %}
+  <div class="table-wrap mt-4">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Transaction</th>
+          <th>Action</th>
+          <th>User</th>
+          <th>Comments</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for approval in approvals %}
+        <tr>
+          <td>
+            <a href="{% url 'accounts:ledger_transaction_detail' approval.transaction.reference %}">
+              {{ approval.transaction.reference }}
+            </a>
+            <br><small>{{ approval.transaction.site.code }}</small>
+          </td>
+          <td><span class="badge badge--{{ approval.action }}">{{ approval.get_action_display }}</span></td>
+          <td>{{ approval.user.full_name }} ({{ approval.user.username }})</td>
+          <td>{{ approval.comments|default:"-"|truncatechars:50 }}</td>
+          <td>{{ approval.created_at|date:"M d, Y H:i:s" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="mt-4">No audit trail entries found.</p>
+  {% endif %}
+</div>
+{% endblock %}

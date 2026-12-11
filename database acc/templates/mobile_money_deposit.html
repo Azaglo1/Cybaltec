@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Mobile Money Deposit{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-phone"></i> Record Mobile Money Deposit</h5>
+    <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">Dashboard</a>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-info">
+      <i class="bi bi-info-circle"></i>
+      <strong>How it works:</strong> Customer pays via Mobile Money → you enter the details here → 
+      transaction is created as "draft" → Admin approves → it posts to the site ledger and appears on that site's dashboard.
+    </div>
+
+    <form method="POST">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label">Reference</label>
+          <input type="text" name="reference" class="form-control" placeholder="Auto-generated if left blank">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Date</label>
+          <input type="date" name="transaction_date" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Site</label>
+          <select name="site_code" class="form-select" required>
+            {% for s in sites %}<option value="{{ s.code }}">{{ s.code }} - {{ s.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Currency</label>
+          <select name="currency_code" class="form-select" required>
+            {% for c in currencies %}<option value="{{ c.code }}">{{ c.code }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label">Customer Name</label>
+          <input type="text" name="customer_name" class="form-control" placeholder="e.g. John Doe">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Customer Phone</label>
+          <input type="text" name="customer_phone" class="form-control" placeholder="e.g. +228 90 12 34 56">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Amount</label>
+          <input type="number" name="amount" step="0.01" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">MM Transaction ID</label>
+          <input type="text" name="mm_transaction_id" class="form-control" placeholder="Mobile Money ref">
+        </div>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <div class="alert alert-success">
+            <h6>Accounting Entry (Double-Entry):</h6>
+            <ul class="mb-0 small">
+              <li><strong>Debit:</strong> Cash / Mobile Money Account (Asset) ← Money comes in</li>
+              <li><strong>Credit:</strong> Website Sales Revenue (Revenue) ← Income recognized</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="alert alert-warning">
+            <h6>Next Step:</h6>
+            <p class="mb-0 small">After saving, the transaction will be in <strong>draft</strong> status. 
+            Ask an admin to <strong>approve</strong> it so it posts to the ledger.</p>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-success btn-lg">
+        <i class="bi bi-save"></i> Record Mobile Money Deposit
+      </button>
+      <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

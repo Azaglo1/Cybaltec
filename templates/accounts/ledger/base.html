@@ -1,0 +1,30 @@
+{% extends "accounts/portfolio_base.html" %}
+{% load cyb_extras %}
+
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Transaction Ledger</span>
+    <h1 style="margin-top:8px">{{ page_title|default:"Ledger Dashboard" }}</h1>
+  </div>
+  <div class="toolbar">
+    <a href="{% url 'accounts:ledger_dashboard' %}" class="btn btn--primary btn--sm">Dashboard</a>
+    <a href="{% url 'accounts:ledger_transactions' %}" class="btn btn--ghost btn--sm" style="color:var(--text)">Transactions</a>
+    <a href="{% url 'accounts:ledger_sites' %}" class="btn btn--ghost btn--sm" style="color:var(--text)">Sites</a>
+    <a href="{% url 'accounts:ledger_accounts' %}" class="btn btn--ghost btn--sm" style="color:var(--text)">Chart of Accounts</a>
+    <a href="{% url 'accounts:ledger_trial_balance' %}" class="btn btn--ghost btn--sm" style="color:var(--text)">Trial Balance</a>
+  </div>
+</div>
+
+{% if messages %}
+<div class="messages">
+  {% for message in messages %}
+  <div class="alert alert--{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="ledger-content">
+  {% block ledger_content %}{% endblock %}
+</div>
+{% endblock %}

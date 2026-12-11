@@ -1,0 +1,94 @@
+{% extends "accounts/ledger/base.html" %}
+
+{% block ledger_content %}
+<div class="card reveal">
+  <div class="mgmt-head" style="flex-wrap:wrap; gap:12px; margin-bottom:0;">
+    <div>
+      <h3 style="margin:0">Trial Balance</h3>
+    </div>
+    <div class="toolbar">
+      <form method="get" style="display:flex; gap:8px; align-items:center;">
+        <label for="site" class="label" style="margin:0;">Site:</label>
+        <select name="site" id="site" class="input" style="width:auto;" onchange="this.form.submit()">
+          <option value="">All Sites</option>
+          {% for s in sites %}
+          <option value="{{ s.code }}" {% if selected_site == s.code %}selected{% endif %}>{{ s.code }} - {{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <a href="{% url 'accounts:ledger_trial_balance' %}" class="btn btn--ghost btn--sm" style="color:var(--text)">Clear Filter</a>
+    </div>
+  </div>
+
+  {% if trial_balance %}
+  {% for atype, data in trial_balance.items %}
+  <div class="card reveal mt-4">
+    <h4>{{ atype|title }} Accounts</h4>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th class="num">Debit (Base)</th>
+            <th class="num">Credit (Base)</th>
+            <th class="num">Net (Base)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for account in data.accounts %}
+          <tr>
+            <td>{{ account.code }} - {{ account.name }}</td>
+            <td class="num">{{ account.debit|floatformat:2 }}</td>
+            <td class="num">{{ account.credit|floatformat:2 }}</td>
+            <td class="num {% if account.debit > account.credit %}text-ok{% elif account.credit > account.debit %}text-err{% endif %}">
+              {{ account.debit|add:account.credit|floatformat:2 }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr style="font-weight:600; border-top:2px solid var(--border);">
+            <td>{{ atype|title }} Total</td>
+            <td class="num">{{ data.total_debit|floatformat:2 }}</td>
+            <td class="num">{{ data.total_credit|floatformat:2 }}</td>
+            <td class="num">{{ data.total_debit|add:data.total_credit|floatformat:2 }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- Grand Total -->
+  <div class="card reveal mt-4" style="border:2px solid var(--border);">
+    <h4>Grand Total</h4>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="num">Debit (Base)</th>
+            <th class="num">Credit (Base)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="font-weight:700; font-size:1.1em;">
+            <td>Total</td>
+            <td class="num">{{ grand_total.debit|floatformat:2 }}</td>
+            <td class="num">{{ grand_total.credit|floatformat:2 }}</td>
+          </tr>
+          <tr>
+            <td colspan="3" class="{% if grand_total.balanced %}text-ok{% else %}text-err{% endif %}" style="font-weight:600; text-align:center;">
+              {% if grand_total.balanced %}✓ Trial Balance is Balanced{% else %}✗ Trial Balance is Out of Balance{% endif %}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+  <p class="mt-4">No posted transactions to generate trial balance.</p>
+  {% endif %}
+</div>
+{% endblock %}

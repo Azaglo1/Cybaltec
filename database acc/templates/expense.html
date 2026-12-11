@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Record Expense{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-receipt"></i> Record Expense</h5>
+    <a href="{{ url_for('transactions_list') }}" class="btn btn-sm btn-outline-secondary">Cancel</a>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label">Reference</label>
+          <input type="text" name="reference" class="form-control" required placeholder="e.g. EXP-0100">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Date</label>
+          <input type="date" name="transaction_date" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Site</label>
+          <select name="site_code" class="form-select" required>
+            {% for s in sites %}<option value="{{ s.code }}">{{ s.code }} - {{ s.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Currency</label>
+          <select name="currency_code" class="form-select" required>
+            {% for c in currencies %}<option value="{{ c.code }}">{{ c.code }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label">Expense Account (Debit)</label>
+          <select name="expense_account" class="form-select" required>
+            {% for a in expense_accounts %}<option value="{{ a.code }}">{{ a.code }} - {{ a.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Cash/Bank Account (Credit)</label>
+          <select name="cash_account" class="form-select" required>
+            {% for a in cash_accounts %}<option value="{{ a.code }}">{{ a.code }} - {{ a.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Amount</label>
+          <input type="number" name="amount" step="0.01" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Rate to Base</label>
+          <input type="number" name="rate" step="0.000001" value="1.0" class="form-control">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Description</label>
+        <input type="text" name="description" class="form-control" required placeholder="e.g. Office supplies, Rent">
+      </div>
+
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> This will debit the expense account and credit cash/bank.
+      </div>
+
+      <button type="submit" class="btn btn-primary">Create Expense Transaction</button>
+      <a href="{{ url_for('transactions_list') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

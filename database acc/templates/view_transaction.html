@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Transaction {{ transaction.reference }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+    <h5 class="mb-0"><i class="bi bi-journal-text"></i> {{ transaction.reference }}</h5>
+    <a href="{{ url_for('transactions_list') }}" class="btn btn-sm btn-outline-secondary">Back to List</a>
+  </div>
+  <div class="card-body">
+    <div class="row mb-4">
+      <div class="col-md-4">
+        <h6>Reference</h6>
+        <p class="fw-bold">{{ transaction.reference }}</p>
+      </div>
+      <div class="col-md-4">
+        <h6>Status</h6>
+        <span class="badge bg-{{ 'success' if transaction.status=='posted' else 'warning' if transaction.status=='pending' else 'secondary' if transaction.status=='draft' else 'danger' }} fs-6">
+          {{ transaction.status }}
+        </span>
+      </div>
+      <div class="col-md-4">
+        <h6>Source</h6>
+        <span class="badge bg-info text-dark fs-6">{{ transaction.source }}</span>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <h6>Date</h6><p>{{ transaction.transaction_date }}</p>
+      </div>
+      <div class="col-md-3">
+        <h6>Site</h6><p><span class="badge bg-secondary">{{ transaction.site_code }}</span></p>
+      </div>
+      <div class="col-md-3">
+        <h6>Currency</h6><p>{{ transaction.currency_code }}</p>
+      </div>
+      <div class="col-md-3">
+        <h6>External Ref</h6><p>{{ transaction.external_reference or '—' }}</p>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <h6>Description</h6><p>{{ transaction.description or '—' }}</p>
+      </div>
+      <div class="col-md-6">
+        <h6>Created By</h6><p>{{ transaction.created_by }}</p>
+        {% if transaction.posted_by %}
+        <h6>Posted By</h6><p>{{ transaction.posted_by }}</p>
+        {% endif %}
+        {% if transaction.posted_at %}
+        <h6>Posted At</h6><p>{{ transaction.posted_at }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <h6>Transaction Lines</h6>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Line</th>
+            <th>Site</th>
+            <th>Account</th>
+            <th>Account Name</th>
+            <th class="text-end">Debit</th>
+            <th class="text-end">Credit</th>
+            <th>Currency</th>
+            <th class="text-end">Rate</th>
+            <th class="text-end">Debit (Base)</th>
+            <th class="text-end">Credit (Base)</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in lines %}
+          <tr>
+            <td>{{ l.line_number }}</td>
+            <td><span class="badge bg-secondary">{{ l.site_code }}</span></td>
+            <td><strong>{{ l.account_code }}</strong></td>
+            <td>{{ l.account_name }}</td>
+            <td class="text-end">{{ "%.2f"|format(l.debit_amount) }}</td>
+            <td class="text-end">{{ "%.2f"|format(l.credit_amount) }}</td>
+            <td>{{ l.currency_code }}</td>
+            <td class="text-end">{{ "%.4f"|format(l.exchange_rate_to_base) }}</td>
+            <td class="text-end">{{ "%.2f"|format(l.debit_amount_base) }}</td>
+            <td class="text-end">{{ "%.2f"|format(l.credit_amount_base) }}</td>
+            <td>{{ l.description }}</td>
+          </tr>
+          {% endfor %}
+          <tr class="fw-bold table-light">
+            <td colspan="4" class="text-end">Totals</td>
+            <td class="text-end">{{ "%.2f"|format(lines | sum(attribute='debit_amount_base') if lines else 0) }}</td>
+            <td class="text-end">{{ "%.2f"|format(lines | sum(attribute='credit_amount_base') if lines else 0) }}</td>
+            <td colspan="5"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    {% if approvals %}
+    <h6 class="mt-4">Audit Trail</h6>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead>
+          <tr><th>Action</th><th>User</th><th>Comments</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for a in approvals %}
+          <tr>
+            <td><span class="badge bg-{{ 'primary' if a.action=='create' else 'info' if a.action=='submit' else 'success' if a.action=='approve' else 'danger' }}">{{ a.action }}</span></td>
+            <td>{{ a.full_name }} ({{ a.username }})</td>
+            <td>{{ a.comments }}</td>
+            <td>{{ a.created_at }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div class="mt-4 d-flex gap-2">
+      {% if transaction.status == 'draft' %}
+      <form method="POST" action="{{ url_for('submit_transaction', reference=transaction.reference) }}" class="d-inline">
+        <button type="submit" class="btn btn-info">Submit for Approval</button>
+      </form>
+      {% elif transaction.status == 'pending' %}
+      <form method="POST" action="{{ url_for('approve_transaction', reference=transaction.reference) }}" class="d-inline">
+        <input type="text" name="comments" class="form-control d-inline" placeholder="Approval comments..." style="width: 200px;">
+        <button type="submit" class="btn btn-success">Approve & Post</button>
+      </form>
+      <form method="POST" action="{{ url_for('reject_transaction', reference=transaction.reference) }}" class="d-inline">
+        <input type="text" name="comments" class="form-control d-inline" placeholder="Rejection reason..." style="width: 200px;">
+        <button type="submit" class="btn btn-warning">Reject</button>
+      </form>
+      {% elif transaction.status == 'posted' %}
+      <form method="POST" action="{{ url_for('void_transaction', reference=transaction.reference) }}" class="d-inline">
+        <input type="text" name="comments" class="form-control d-inline" placeholder="Void reason..." style="width: 200px;">
+        <button type="submit" class="btn btn-danger">Void (Reversing Entry)</button>
+      </form>
+      {% endif %}
+      <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Close</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

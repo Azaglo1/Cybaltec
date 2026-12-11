@@ -1,0 +1,183 @@
+{% extends "accounts/ledger/base.html" %}
+
+{% block ledger_content %}
+<!-- KPI Cards -->
+<div class="grid grid--4">
+  <div class="card reveal">
+    <div class="kpi"><span class="kpi__num">{{ total_sites }}</span><span class="kpi__sub">Active Sites</span></div>
+  </div>
+  <div class="card reveal" data-delay="1">
+    <div class="kpi"><span class="kpi__num">{{ total_accounts }}</span><span class="kpi__sub">Accounts</span></div>
+  </div>
+  <div class="card reveal" data-delay="2">
+    <div class="kpi"><span class="kpi__num">{{ total_currencies }}</span><span class="kpi__sub">Currencies</span></div>
+  </div>
+  <div class="card reveal" data-delay="3">
+    <div class="kpi"><span class="kpi__num">{{ pending_approvals.count }}</span><span class="kpi__sub">Pending Approvals</span></div>
+  </div>
+</div>
+
+<!-- Trial Balance Summary -->
+<div class="card reveal mt-4">
+  <h3>Trial Balance Summary (Posted)</h3>
+  {% if trial_balance %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Account Type</th>
+          <th class="num">Debit (Base)</th>
+          <th class="num">Credit (Base)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for atype, totals in trial_balance.items %}
+        {% if atype != "grand_total" %}
+        <tr>
+          <td>{{ atype|title }}</td>
+          <td class="num">{{ totals.debit|floatformat:2 }}</td>
+          <td class="num">{{ totals.credit|floatformat:2 }}</td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+        {% if trial_balance.grand_total %}
+        <tr style="font-weight:600; border-top:2px solid var(--border);">
+          <td>Grand Total</td>
+          <td class="num">{{ trial_balance.grand_total.debit|floatformat:2 }}</td>
+          <td class="num">{{ trial_balance.grand_total.credit|floatformat:2 }}</td>
+        </tr>
+        <tr>
+          <td colspan="3" class="{% if trial_balance.grand_total.balanced %}text-ok{% else %}text-err{% endif %}">
+            {% if trial_balance.grand_total.balanced %}✓ Balanced{% else %}✗ Out of Balance{% endif %}
+          </td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No posted transactions yet.</p>
+  {% endif %}
+</div>
+
+<!-- Site Statistics -->
+<div class="card reveal mt-4">
+  <h3>Site Overview</h3>
+  {% if site_stats %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Site</th>
+          <th class="num">Transactions</th>
+          <th class="num">Total Debit</th>
+          <th class="num">Total Credit</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stat in site_stats %}
+        <tr>
+          <td>
+            <a href="{% url 'accounts:ledger_site_detail' stat.site.code %}">{{ stat.site.code }}</a>
+            <br><small>{{ stat.site.name }}</small>
+          </td>
+          <td class="num">{{ stat.transaction_count }}</td>
+          <td class="num">{{ stat.total_debit|floatformat:2 }}</td>
+          <td class="num">{{ stat.total_credit|floatformat:2 }}</td>
+          <td>
+            {% if stat.balanced %}
+            <span class="badge badge--ok">Balanced</span>
+            {% else %}
+            <span class="badge badge--err">Out of Balance</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No sites configured.</p>
+  {% endif %}
+</div>
+
+<!-- Recent Transactions -->
+<div class="card reveal mt-4">
+  <h3>Recent Transactions</h3>
+  {% if recent_transactions %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Date</th>
+          <th>Site</th>
+          <th>Currency</th>
+          <th>Status</th>
+          <th class="num">Debit</th>
+          <th class="num">Credit</th>
+          <th>Created By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in recent_transactions %}
+        <tr>
+          <td>
+            <a href="{% url 'accounts:ledger_transaction_detail' tx.reference %}">{{ tx.reference }}</a>
+          </td>
+          <td>{{ tx.transaction_date }}</td>
+          <td>{{ tx.site.code }}</td>
+          <td>{{ tx.currency.code }}</td>
+          <td>
+            <span class="badge badge--{{ tx.status }}">{{ tx.get_status_display }}</span>
+          </td>
+          <td class="num">{{ tx.lines.aggregate(total=Sum("debit_amount_base"))|floatformat:2 }}</td>
+          <td class="num">{{ tx.lines.aggregate(total=Sum("credit_amount_base"))|floatformat:2 }}</td>
+          <td>{{ tx.created_by.username }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-2"><a href="{% url 'accounts:ledger_transactions' %}" class="btn btn--ghost btn--sm">View All Transactions</a></p>
+  {% else %}
+  <p>No transactions yet.</p>
+  {% endif %}
+</div>
+
+<!-- Pending Approvals -->
+{% if pending_approvals %}
+<div class="card reveal mt-4">
+  <h3>Pending Approvals</h3>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Date</th>
+          <th>Site</th>
+          <th>Currency</th>
+          <th class="num">Amount</th>
+          <th>Submitted By</th>
+          <th>Submitted At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in pending_approvals %}
+        <tr>
+          <td><a href="{% url 'accounts:ledger_transaction_detail' tx.reference %}">{{ tx.reference }}</a></td>
+          <td>{{ tx.transaction_date }}</td>
+          <td>{{ tx.site.code }}</td>
+          <td>{{ tx.currency.code }}</td>
+          <td class="num">{{ tx.lines.aggregate(total=Sum("debit_amount_base"))|floatformat:2 }}</td>
+          <td>{{ tx.submitted_by.username|default:"-" }}</td>
+          <td>{{ tx.submitted_at|date:"M d, Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

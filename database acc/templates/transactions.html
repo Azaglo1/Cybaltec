@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+    <h5 class="mb-0"><i class="bi bi-journal-text"></i> Transaction History</h5>
+    <a href="{{ url_for('new_transaction') }}" class="btn btn-primary">
+      <i class="bi bi-plus"></i> New Transaction
+    </a>
+  </div>
+  <div class="card-body">
+    <form method="GET" class="row g-3 mb-4">
+      <div class="col-md-2">
+        <label class="form-label">Site</label>
+        <select class="form-select" name="site">
+          <option value="">All Sites</option>
+          {% for s in sites %}
+          <option value="{{ s.code }}" {{ 'selected' if filters.site == s.code else '' }}>{{ s.code }} - {{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Status</label>
+        <select class="form-select" name="status">
+          <option value="">All</option>
+          <option value="draft" {{ 'selected' if filters.status == 'draft' else '' }}>Draft</option>
+          <option value="pending" {{ 'selected' if filters.status == 'pending' else '' }}>Pending</option>
+          <option value="posted" {{ 'selected' if filters.status == 'posted' else '' }}>Posted</option>
+          <option value="voided" {{ 'selected' if filters.status == 'voided' else '' }}>Voided</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">From Date</label>
+        <input type="date" class="form-control" name="start_date" value="{{ filters.start_date }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">To Date</label>
+        <input type="date" class="form-control" name="end_date" value="{{ filters.end_date }}">
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-primary w-100">Filter</button>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <a href="{{ url_for('transactions_list') }}" class="btn btn-outline-secondary w-100">Clear</a>
+      </div>
+    </form>
+
+    {% if filters.search %}
+    <form method="GET" class="mb-3">
+      <input type="hidden" name="site" value="{{ filters.site }}">
+      <input type="hidden" name="status" value="{{ filters.status }}">
+      <input type="hidden" name="start_date" value="{{ filters.start_date }}">
+      <input type="hidden" name="end_date" value="{{ filters.end_date }}">
+      <div class="input-group">
+        <input type="text" class="form-control" name="search" value="{{ filters.search }}" placeholder="Search reference, description, or site...">
+        <button class="btn btn-outline-secondary">Search</button>
+      </div>
+    </form>
+    {% endif %}
+
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Date</th>
+            <th>Site</th>
+            <th>Currency</th>
+            <th>Source</th>
+            <th class="badge bg-dark">Status</th>
+            <th class="text-end">Debit</th>
+            <th class="text-end">Credit</th>
+            <th>Created By</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in transactions %}
+          <tr>
+            <td><a href="{{ url_for('view_transaction', reference=t.reference) }}">{{ t.reference }}</a></td>
+            <td>{{ t.transaction_date }}</td>
+            <td><span class="badge bg-secondary">{{ t.site_code }}</span></td>
+            <td>{{ t.currency_code }}</td>
+            <td><span class="badge bg-info text-dark">{{ t.source }}</span></td>
+            <td>
+              <span class="badge bg-{{ 'success' if t.status=='posted' else 'warning' if t.status=='pending' else 'secondary' if t.status=='draft' else 'danger' }}">
+                {{ t.status }}
+              </span>
+            </td>
+            <td class="text-end">{{ "%.2f"|format(t.total_debit_base or 0) }}</td>
+            <td class="text-end">{{ "%.2f"|format(t.total_credit_base or 0) }}</td>
+            <td>{{ t.created_by }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('view_transaction', reference=t.reference) }}" class="btn btn-sm btn-outline-primary">View</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="10" class="text-center text-muted py-3">No transactions found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

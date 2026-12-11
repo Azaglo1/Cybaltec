@@ -1,0 +1,54 @@
+{% extends "accounts/ledger/base.html" %}
+
+{% block ledger_content %}
+<div class="card reveal">
+  <div class="mgmt-head" style="flex-wrap:wrap; gap:12px; margin-bottom:0;">
+    <div>
+      <h3 style="margin:0">Account Balances</h3>
+    </div>
+    <div class="toolbar">
+      <form method="get" style="display:flex; gap:8px; align-items:center;">
+        <label for="site" class="label" style="margin:0;">Site:</label>
+        <select name="site" id="site" class="input" style="width:auto;" onchange="this.form.submit()">
+          <option value="">All Sites</option>
+          {% for s in sites %}
+          <option value="{{ s.code }}" {% if selected_site == s.code %}selected{% endif %}>{{ s.code }} - {{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <a href="{% url 'accounts:ledger_balances' %}" class="btn btn--ghost btn--sm" style="color:var(--text)">Clear Filter</a>
+    </div>
+  </div>
+
+  {% if balances %}
+  <div class="table-wrap mt-4">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Site</th>
+          <th>Account</th>
+          <th>Type</th>
+          <th class="num">Balance (Base)</th>
+          <th class="num">Transactions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bal in balances %}
+        <tr>
+          <td>{{ bal.site_code }} - {{ bal.site_name }}</td>
+          <td>{{ bal.account_code }} - {{ bal.account_name }}</td>
+          <td><span class="badge badge--{{ bal.account_type }}">{{ bal.account_type|title }}</span></td>
+          <td class="num {% if bal.balance < 0 %}text-err{% elif bal.balance > 0 %}text-ok{% endif %}">
+            {{ bal.balance|floatformat:2 }}
+          </td>
+          <td class="num">{{ bal.transaction_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="mt-4">No balances found for the selected criteria.</p>
+  {% endif %}
+</div>
+{% endblock %}

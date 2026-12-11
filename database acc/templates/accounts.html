@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Chart of Accounts{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-list-tree"></i> Chart of Accounts</h5>
+    <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">Dashboard</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Account Name</th>
+          <th>Type</th>
+          <th class="text-center">Active</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in accounts %}
+        <tr>
+          <td><strong>{{ a.code }}</strong></td>
+          <td>{{ a.name }}</td>
+          <td>
+            <span class="badge bg-{{ 'primary' if a.type=='asset' else 'success' if a.type=='liability' else 'info' if a.type=='equity' else 'warning' if a.type=='revenue' else 'danger' }}">
+              {{ a.type }}
+            </span>
+          </td>
+          <td class="text-center">
+            <span class="badge bg-{{ 'success' if a.is_active else 'secondary' }}">
+              {{ 'Yes' if a.is_active else 'No' }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

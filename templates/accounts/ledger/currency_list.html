@@ -1,0 +1,40 @@
+{% extends "accounts/ledger/base.html" %}
+
+{% block ledger_content %}
+<div class="card reveal">
+  <h3>Currencies</h3>
+
+  {% if currencies %}
+  <div class="table-wrap mt-4">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Symbol</th>
+          <th>Base Currency</th>
+          <th>Exchange Rate to Base</th>
+          <th>Status</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for currency in currencies %}
+        <tr>
+          <td>{{ currency.code }}</td>
+          <td>{{ currency.name }}</td>
+          <td>{{ currency.symbol }}</td>
+          <td>{% if currency.is_base %}<span class="badge badge--ok">Yes</span>{% else %}No{% endif %}</td>
+          <td class="num">{{ currency.exchange_rate_to_base|floatformat:8 }}</td>
+          <td>{% if currency.is_active %}<span class="badge badge--ok">Active</span>{% else %}<span class="badge badge--err">Inactive</span>{% endif %}</td>
+          <td>{{ currency.created_at|date:"M d, Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="mt-4">No currencies configured.</p>
+  {% endif %}
+</div>
+{% endblock %}

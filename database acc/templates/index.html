@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card bg-primary text-white">
+      <div class="card-body">
+        <h5 class="card-title">Total Transactions</h5>
+        <h2 class="card-text">{{ transactions|length }}</h2>
+        <small class="opacity-75">All sites</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-success text-white">
+      <div class="card-body">
+        <h5 class="card-title">Pending Approvals</h5>
+        <h2 class="card-text">{{ pending|length }}</h2>
+        <small class="opacity-75">Awaiting admin</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-info text-white">
+      <div class="card-body">
+        <h5 class="card-title">Trial Balance Debit</h5>
+        <h2 class="card-text">{{ trial_balance.grand_total.debit if trial_balance else '0.00' }}</h2>
+        <small class="opacity-75">Base currency</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-warning text-dark">
+      <div class="card-body">
+        <h5 class="card-title">Trial Balance Credit</h5>
+        <h2 class="card-text">{{ trial_balance.grand_total.credit if trial_balance else '0.00' }}</h2>
+        <small class="opacity-75">Base currency</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Recent Transactions -->
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Transactions</h5>
+        <a href="{{ url_for('transactions_list') }}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Date</th>
+              <th>Site</th>
+              <th>Status</th>
+              <th class="text-end">Debit</th>
+              <th class="text-end">Credit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in transactions %}
+            <tr>
+              <td><a href="{{ url_for('view_transaction', reference=t.reference) }}">{{ t.reference }}</a></td>
+              <td>{{ t.transaction_date }}</td>
+              <td><span class="badge bg-secondary">{{ t.site_code }}</span></td>
+              <td>
+                <span class="badge bg-{{ 'success' if t.status=='posted' else 'warning' if t.status=='pending' else 'secondary' if t.status=='draft' else 'danger' }}">
+                  {{ t.status }}
+                </span>
+              </td>
+              <td class="text-end">{{ "%.2f"|format(t.total_debit_base or 0) }}</td>
+              <td class="text-end">{{ "%.2f"|format(t.total_credit_base or 0) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-3">No transactions found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trial Balance Summary -->
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-calculator"></i> Trial Balance Summary</h5>
+      </div>
+      <div class="card-body">
+        {% set tb = trial_balance %}
+        {% if tb and tb.grand_total %}
+        <table class="table table-sm">
+          <thead>
+            <tr><th>Account Type</th><th class="text-end">Debit</th><th class="text-end">Credit</th></tr>
+          </thead>
+          <tbody>
+            {% for atype, vals in tb.items() %}
+              {% if atype != 'grand_total' %}
+              <tr>
+                <td>{{ atype }}</td>
+                <td class="text-end">{{ vals.debit }}</td>
+                <td class="text-end">{{ vals.credit }}</td>
+              </tr>
+              {% endif %}
+            {% endfor %}
+            <tr class="fw-bold border-top">
+              <td>Total</td>
+              <td class="text-end">{{ tb.grand_total.debit }}</td>
+              <td class="text-end">{{ tb.grand_total.credit }}</td>
+            </tr>
+            <tr>
+              <td>Balanced</td>
+              <td colspan="2">
+                {% if tb.grand_total.balanced %}
+                  <span class="badge bg-success">Yes</span>
+                {% else %}
+                  <span class="badge bg-danger">NO</span>
+                {% endif %}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted small">No data available.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-building"></i> Quick Site Links</h5>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for site_code, site_name in [
+          ('SITE-TG','Togo'), ('SITE-GH','Ghana'), ('SITE-LN','London'),
+          ('SITE-CA','Canada'), ('SITE-UK','UK Head Office')
+        ] %}
+        <a href="{{ url_for('site_dashboard', site_code=site_code) }}" class="list-group-item list-group-item-action">
+          {{ site_code }} - {{ site_name }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

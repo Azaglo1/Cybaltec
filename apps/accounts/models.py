@@ -659,3 +659,232 @@ class PortfolioSnapshot(models.Model):
 
     def __str__(self):
         return f"Portfolio snapshot for {self.month:%Y-%m}"
+
+
+# =====================================================================
+# TRANSACTION LEDGER (from database acc Flask app)
+# =====================================================================
+
+class LedgerSite(models.Model):
+    """Site/location for multi-site accounting."""
+    code = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=200)
+    address = models.TextField(blank=True, null=True)
+    city = models.CharField(max_length=100, blank=True, null=True)
+    country = models.CharField(max_length=100, blank=True, null=True)
+    currency_code = models.CharField(max_length=3, default="USD")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = "sites"
+        ordering = ["code"]
+
+    def __str__(self):
+        return f"{self.code} - {self.name}"
+
+
+class LedgerAccount(models.Model):
+    """Chart of accounts."""
+    ACCOUNT_TYPES = [
+        ("asset", "Asset"),
+        ("liability", "Liability"),
+        ("equity", "Equity"),
+        ("revenue", "Revenue"),
+        ("expense", "Expense"),
+    ]
+
+    code = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=200)
+    type = models.CharField(max_length=20, choices=ACCOUNT_TYPES)
+    parent = models.ForeignKey("self", on_delete=models.PROTECT, null=True, blank=True, db_column="parent_id", related_name="children")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = "accounts"
+        ordering = ["code"]
+
+    def __str__(self):
+        return f"{self.code} - {self.name}"
+
+
+class LedgerCurrency(models.Model):
+    """Currency with exchange rates."""
+    code = models.CharField(max_length=3, unique=True)
+    name = models.CharField(max_length=100)
+    symbol = models.CharField(max_length=10)
+    is_base = models.BooleanField(default=False)
+    exchange_rate_to_base = models.DecimalField(max_digits=16, decimal_places=8, default=1.0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = "currencies"
+        ordering = ["code"]
+
+    def __str__(self):
+        return f"{self.code} - {self.name}"
+
+
+class LedgerUser(models.Model):
+    """Users in the ledger system."""
+    ROLE_CHOICES = [
+        ("accountant", "Accountant"),
+        ("manager", "Manager"),
+        ("admin", "Admin"),
+        ("auditor", "Auditor"),
+        ("viewer", "Viewer"),
+    ]
+
+    username = models.CharField(max_length=150, unique=True)
+    password_hash = models.CharField(max_length=255)
+    full_name = models.CharField(max_length=200)
+    email = models.EmailField(blank=True, null=True)
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = "users"
+        ordering = ["username"]
+
+    def __str__(self):
+        return f"{self.username} ({self.full_name})"
+
+
+class LedgerTransaction(models.Model):
+    """Financial transactions."""
+    STATUS_CHOICES = [
+        ("draft", "Draft"),
+        ("pending", "Pending"),
+        ("posted", "Posted"),
+        ("voided", "Voided"),
+    ]
+    SOURCE_CHOICES = [
+        ("manual", "Manual"),
+        ("webhook", "Webhook"),
+        ("api", "API"),
+        ("reverse", "Reverse"),
+    ]
+
+    reference = models.CharField(max_length=100, unique=True)
+    transaction_date = models.DateField()
+    site = models.ForeignKey(LedgerSite, on_delete=models.PROTECT, db_column="site_id", related_name="transactions")
+    currency = models.ForeignKey(LedgerCurrency, on_delete=models.PROTECT, db_column="currency_id", related_name="transactions")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="draft")
+    source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default="manual")
+    description = models.TextField(blank=True, null=True)
+    external_reference = models.CharField(max_length=100, blank=True, null=True)
+    created_by = models.ForeignKey(LedgerUser, on_delete=models.PROTECT, db_column="created_by", related_name="transactions_created")
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, null=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    submitted_by = models.ForeignKey(LedgerUser, on_delete=models.PROTECT, null=True, blank=True, db_column="submitted_by", related_name="transactions_submitted")
+    posted_at = models.DateTimeField(null=True, blank=True)
+    posted_by = models.ForeignKey(LedgerUser, on_delete=models.PROTECT, null=True, blank=True, db_column="posted_by", related_name="transactions_posted")
+    voided_at = models.DateTimeField(null=True, blank=True)
+    voided_by = models.ForeignKey(LedgerUser, on_delete=models.PROTECT, null=True, blank=True, db_column="voided_by", related_name="transactions_voided")
+    reversing_entry = models.ForeignKey("self", on_delete=models.PROTECT, null=True, blank=True, db_column="reversing_entry_id", related_name="reversed_by")
+
+    class Meta:
+        managed = False
+        db_table = "transactions"
+        ordering = ["-transaction_date", "-reference"]
+
+    def __str__(self):
+        return f"{self.reference} - {self.status}"
+
+
+class LedgerTransactionLine(models.Model):
+    """Line items for transactions."""
+    transaction = models.ForeignKey(LedgerTransaction, on_delete=models.PROTECT, db_column="transaction_id", related_name="lines")
+    line_number = models.PositiveIntegerField()
+    site = models.ForeignKey(LedgerSite, on_delete=models.PROTECT, db_column="site_id", related_name="transaction_lines")
+    account = models.ForeignKey(LedgerAccount, on_delete=models.PROTECT, db_column="account_id", related_name="transaction_lines")
+    debit_amount = models.DecimalField(max_digits=16, decimal_places=4, default=0)
+    credit_amount = models.DecimalField(max_digits=16, decimal_places=4, default=0)
+    currency = models.ForeignKey(LedgerCurrency, on_delete=models.PROTECT, db_column="currency_id", related_name="transaction_lines")
+    exchange_rate_to_base = models.DecimalField(max_digits=16, decimal_places=8, default=1.0)
+    debit_amount_base = models.DecimalField(max_digits=16, decimal_places=4, default=0)
+    credit_amount_base = models.DecimalField(max_digits=16, decimal_places=4, default=0)
+    description = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = "transaction_lines"
+        ordering = ["transaction", "line_number"]
+        unique_together = ["transaction", "line_number"]
+
+    def __str__(self):
+        return f"{self.transaction.reference} - Line {self.line_number}"
+
+
+class LedgerTransactionApproval(models.Model):
+    """Audit trail for transaction approvals."""
+    ACTION_CHOICES = [
+        ("create", "Create"),
+        ("submit", "Submit"),
+        ("approve", "Approve"),
+        ("reject", "Reject"),
+        ("void", "Void"),
+        ("reverse", "Reverse"),
+    ]
+
+    transaction = models.ForeignKey(LedgerTransaction, on_delete=models.PROTECT, db_column="transaction_id", related_name="approvals")
+    user = models.ForeignKey(LedgerUser, on_delete=models.PROTECT, db_column="user_id", related_name="approvals")
+    action = models.CharField(max_length=20, choices=ACTION_CHOICES)
+    comments = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = "transaction_approvals"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.transaction.reference} - {self.action} by {self.user.username}"
+
+
+class LedgerPaymentWebhook(models.Model):
+    """Payment webhook logs."""
+    gateway = models.CharField(max_length=50)
+    event_type = models.CharField(max_length=100)
+    payload = models.TextField()
+    signature = models.TextField(blank=True, null=True)
+    is_processed = models.BooleanField(default=False)
+    processed_at = models.DateTimeField(null=True, blank=True)
+    processed_by = models.ForeignKey(LedgerUser, on_delete=models.PROTECT, null=True, blank=True, db_column="processed_by", related_name="webhooks_processed")
+    transaction = models.ForeignKey(LedgerTransaction, on_delete=models.PROTECT, null=True, blank=True, db_column="transaction_id", related_name="webhooks")
+    received_at = models.DateTimeField(auto_now_add=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = "payment_webhooks"
+        ordering = ["-received_at"]
+
+    def __str__(self):
+        return f"{self.gateway} - {self.event_type} - {self.received_at}"
+
+
+class LedgerPaymentGateway(models.Model):
+    """Configured payment gateways."""
+    name = models.CharField(max_length=50, unique=True)
+    webhook_url = models.URLField(blank=True, null=True)
+    secret_key = models.CharField(max_length=255, blank=True, null=True)
+    public_key = models.CharField(max_length=255, blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = "payment_gateways"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name

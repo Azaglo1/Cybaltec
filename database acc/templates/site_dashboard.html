@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Site {{ site.code }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-building"></i> {{ site.code }} - {{ site.name }}</h5>
+    <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">Dashboard</a>
+  </div>
+  <div class="card-body">
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <div class="card bg-light">
+          <div class="card-body text-center">
+            <h6>Transactions</h6>
+            <h4>{{ transactions|length }}</h4>
+            <small class="text-muted">Posted transactions</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card bg-light">
+          <div class="card-body text-center">
+            <h6>Site Balance (Net)</h6>
+            <h4>
+              {% set net = (balances | sum(attribute='balance_base') if balances else 0) %}
+              {{ "%.2f"|format(net) }}
+            </h4>
+            <small class="text-muted">Base currency</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h6>Posted Transactions</h6>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Date</th>
+            <th>Description</th>
+            <th class="text-end">Debit</th>
+            <th class="text-end">Credit</th>
+            <th>Posted By</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in transactions %}
+          <tr>
+            <td><a href="{{ url_for('view_transaction', reference=t.reference) }}">{{ t.reference }}</a></td>
+            <td>{{ t.transaction_date }}</td>
+            <td>{{ t.description or '—' }}</td>
+            <td class="text-end">{{ "%.2f"|format(t.total_debit_base or 0) }}</td>
+            <td class="text-end">{{ "%.2f"|format(t.total_credit_base or 0) }}</td>
+            <td>{{ t.posted_by or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No posted transactions.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h6 class="mt-4">Account Balances</h6>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>Account Code</th>
+            <th>Account Name</th>
+            <th>Type</th>
+            <th class="text-end">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in balances %}
+          <tr>
+            <td><strong>{{ b.account_code }}</strong></td>
+            <td>{{ b.account_name }}</td>
+            <td><span class="badge bg-{{ 'primary' if b.account_type=='asset' else 'success' if b.account_type=='liability' else 'info' if b.account_type=='equity' else 'warning' if b.account_type=='revenue' else 'danger' }}">{{ b.account_type }}</span></td>
+            <td class="text-end">{{ "%.2f"|format(b.balance_base) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center text-muted py-3">No balances.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

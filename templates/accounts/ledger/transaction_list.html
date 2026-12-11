@@ -1,0 +1,114 @@
+{% extends "accounts/ledger/base.html" %}
+
+{% block ledger_content %}
+<div class="card reveal">
+  <h3>Transactions</h3>
+  
+  <!-- Filters -->
+  <form method="get" class="filter-form grid grid--4 mt-2" style="gap:12px; align-items:end;">
+    <div>
+      <label class="label">Site</label>
+      <select name="site" class="input">
+        <option value="">All Sites</option>
+        {% for site in sites %}
+        <option value="{{ site.code }}" {% if filters.site == site.code %}selected{% endif %}>{{ site.code }} - {{ site.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="label">Status</label>
+      <select name="status" class="input">
+        <option value="">All Statuses</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="label">Source</label>
+      <select name="source" class="input">
+        <option value="">All Sources</option>
+        {% for value, label in source_choices %}
+        <option value="{{ value }}" {% if filters.source == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="label">Search</label>
+      <input type="text" name="search" class="input" placeholder="Reference, description..." value="{{ filters.search }}">
+    </div>
+    <div>
+      <label class="label">From Date</label>
+      <input type="date" name="start_date" class="input" value="{{ filters.start_date }}">
+    </div>
+    <div>
+      <label class="label">To Date</label>
+      <input type="date" name="end_date" class="input" value="{{ filters.end_date }}">
+    </div>
+    <div style="grid-column: span 2;">
+      <button type="submit" class="btn btn--primary btn--sm">Filter</button>
+      <a href="{% url 'accounts:ledger_transactions' %}" class="btn btn--ghost btn--sm" style="color:var(--text)">Clear</a>
+    </div>
+  </form>
+
+  <!-- Results -->
+  {% if transactions %}
+  <div class="table-wrap mt-4">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Date</th>
+          <th>Site</th>
+          <th>Currency</th>
+          <th>Status</th>
+          <th>Source</th>
+          <th class="num">Debit (Base)</th>
+          <th class="num">Credit (Base)</th>
+          <th>Description</th>
+          <th>Created By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+        <tr>
+          <td><a href="{% url 'accounts:ledger_transaction_detail' tx.reference %}">{{ tx.reference }}</a></td>
+          <td>{{ tx.transaction_date }}</td>
+          <td>{{ tx.site.code }}</td>
+          <td>{{ tx.currency.code }}</td>
+          <td><span class="badge badge--{{ tx.status }}">{{ tx.get_status_display }}</span></td>
+          <td>{{ tx.get_source_display }}</td>
+          <td class="num">{{ tx.lines.aggregate(total=Sum("debit_amount_base"))|floatformat:2 }}</td>
+          <td class="num">{{ tx.lines.aggregate(total=Sum("credit_amount_base"))|floatformat:2 }}</td>
+          <td>{{ tx.description|truncatechars:50 }}</td>
+          <td>{{ tx.created_by.username }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if is_paginated %}
+  <nav class="pagination mt-4">
+    {% if page_obj.has_previous %}
+    <a href="?page=1&{{ request.GET.urlencode }}" class="btn btn--ghost btn--sm">First</a>
+    <a href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}" class="btn btn--ghost btn--sm">Previous</a>
+    {% endif %}
+    
+    <span class="pagination__info">
+      Page {{ page_obj.number }} of {{ paginator.num_pages }} ({{ paginator.count }} transactions)
+    </span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode }}" class="btn btn--ghost btn--sm">Next</a>
+    <a href="?page={{ paginator.num_pages }}&{{ request.GET.urlencode }}" class="btn btn--ghost btn--sm">Last</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+  
+  {% else %}
+  <p class="mt-4">No transactions found matching your criteria.</p>
+  {% endif %}
+</div>
+{% endblock %}

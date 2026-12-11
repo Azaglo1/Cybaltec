@@ -1,0 +1,133 @@
+{% extends "accounts/ledger/base.html" %}
+
+{% block ledger_content %}
+<div class="card reveal">
+  <div class="mgmt-head" style="flex-wrap:wrap; gap:12px; margin-bottom:0;">
+    <div>
+      <h3 style="margin:0">{{ transaction.reference }}</h3>
+      <small>{{ transaction.description|default:"No description" }}</small>
+    </div>
+    <div class="toolbar">
+      <span class="badge badge--{{ transaction.status }}">{{ transaction.get_status_display }}</span>
+      <a href="{% url 'accounts:ledger_transactions' %}" class="btn btn--ghost btn--sm" style="color:var(--text)">Back to List</a>
+    </div>
+  </div>
+
+  <!-- Transaction Header Info -->
+  <div class="grid grid--4 mt-4" style="gap:16px;">
+    <div class="card" style="padding:16px;">
+      <div class="text-muted" style="font-size:12px;">Date</div>
+      <div style="font-weight:600;">{{ transaction.transaction_date }}</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div class="text-muted" style="font-size:12px;">Site</div>
+      <div style="font-weight:600;">{{ transaction.site.code }} - {{ transaction.site.name }}</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div class="text-muted" style="font-size:12px;">Currency</div>
+      <div style="font-weight:600;">{{ transaction.currency.code }} ({{ transaction.currency.symbol }})</div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div class="text-muted" style="font-size:12px;">Source</div>
+      <div style="font-weight:600;">{{ transaction.get_source_display }}</div>
+    </div>
+  </div>
+
+  {% if transaction.external_reference %}
+  <div class="grid grid--4 mt-2" style="gap:16px;">
+    <div class="card" style="padding:16px; grid-column:span 4;">
+      <div class="text-muted" style="font-size:12px;">External Reference</div>
+      <div style="font-weight:600;">{{ transaction.external_reference }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Lines -->
+  <div class="mt-4">
+    <h4>Transaction Lines</h4>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Account</th>
+            <th>Site</th>
+            <th>Currency</th>
+            <th class="num">Debit</th>
+            <th class="num">Credit</th>
+            <th class="num">Debit (Base)</th>
+            <th class="num">Credit (Base)</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in lines %}
+          <tr>
+            <td>{{ line.line_number }}</td>
+            <td>{{ line.account.code }} - {{ line.account.name }}</td>
+            <td>{{ line.site.code }}</td>
+            <td>{{ line.currency.code }}</td>
+            <td class="num">{{ line.debit_amount|floatformat:2 }}</td>
+            <td class="num">{{ line.credit_amount|floatformat:2 }}</td>
+            <td class="num">{{ line.debit_amount_base|floatformat:2 }}</td>
+            <td class="num">{{ line.credit_amount_base|floatformat:2 }}</td>
+            <td>{{ line.description|default:"-" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr style="font-weight:600; border-top:2px solid var(--border);">
+            <td colspan="4">Totals</td>
+            <td class="num">{{ lines.aggregate(total=Sum("debit_amount"))|floatformat:2 }}</td>
+            <td class="num">{{ lines.aggregate(total=Sum("credit_amount"))|floatformat:2 }}</td>
+            <td class="num">{{ lines.aggregate(total=Sum("debit_amount_base"))|floatformat:2 }}</td>
+            <td class="num">{{ lines.aggregate(total=Sum("credit_amount_base"))|floatformat:2 }}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- Audit Trail -->
+  {% if approvals %}
+  <div class="mt-4">
+    <h4>Audit Trail</h4>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>User</th>
+            <th>Comments</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for approval in approvals %}
+          <tr>
+            <td><span class="badge badge--{{ approval.action }}">{{ approval.get_action_display }}</span></td>
+            <td>{{ approval.user.full_name }} ({{ approval.user.username }})</td>
+            <td>{{ approval.comments|default:"-" }}</td>
+            <td>{{ approval.created_at|date:"M d, Y H:i:s" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Reversal Info -->
+  {% if is_reversal %}
+  <div class="mt-4 p-3" style="background:var(--bg-elevated); border-radius:8px; border-left:4px solid var(--warning);">
+    <strong>⚠ This is a reversing entry</strong> for transaction 
+    {% if original %}
+    <a href="{% url 'accounts:ledger_transaction_detail' original.reference %}">{{ original.reference }}</a>
+    {% else %}
+    (original not found)
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

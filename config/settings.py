@@ -132,6 +132,16 @@ else:
         }
     }
 
+# Transaction Ledger Database (from database acc Flask app)
+LEDGER_DB_PATH = BASE_DIR.parent / "database acc" / "transactions.db"
+DATABASES["ledger"] = {
+    "ENGINE": "django.db.backends.sqlite3",
+    "NAME": LEDGER_DB_PATH,
+}
+
+# Database routers
+DATABASE_ROUTERS = ["apps.accounts.routers.LedgerRouter"]
+
 AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [
