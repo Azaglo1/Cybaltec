@@ -1,11 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Careers :: Cybaltec
-<form method="post" enctype="multipart/form-data">
-{% csrf_token %}
-{{ form.as_p }}
-<button type="submit">Apply</button>
-</form>
-{% endblock %}
+{% block title %}Careers :: Cybaltec{% endblock %}
 
 {% block content %}
 <section class="page-hero">
@@ -66,6 +60,12 @@
     <div class="center reveal">
       <span class="eyebrow">How to apply</span>
       <h2 class="section-title">Send your application.</h2>
+<form method="post" enctype="multipart/form-data" class="mt-4">
+{% csrf_token %}
+{{ form.as_p }}
+<button type="submit" class="btn btn--primary">Apply</button>
+</form>
+
       <p class="section-lead">Email your CV and the following details to <a href="mailto:info.cybaltec@gmail.com" class="text-grad">info.cybaltec@gmail.com</a> with the code given to you.</p>
     </div>
 
