@@ -60,11 +60,7 @@
     <div class="center reveal">
       <span class="eyebrow">How to apply</span>
       <h2 class="section-title">Send your application.</h2>
-<div class="card mt-4 reveal"><form method="post" enctype="multipart/form-data">
-{% csrf_token %}
-{{ form.as_p }}
-<button type="submit" class="btn btn--primary btn--block">Apply now</button>
-</form></div>
+<div class="card mt-4 reveal" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:24px;border-radius:12px"><h3 style="color:#3ce8c0">Apply now</h3><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button type="submit" class="btn btn--primary btn--block">Submit application</button></form></div>
 
       <p class="section-lead">Email your CV and the following details to <a href="mailto:admin.cybaltec@gmail.com" class="text-grad">admin.cybaltec@gmail.com</a> with the code given to you.</p>
     </div>
