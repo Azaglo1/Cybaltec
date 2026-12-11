@@ -10,9 +10,15 @@ services:
         value: "3.11.9"
       - key: SECRET_KEY
         generateValue: true
+      - key: CYB_SECRET_KEY
+        generateValue: true
       - key: DEBUG
         value: "False"
+      - key: CYB_DEBUG
+        value: "0"
       - key: ALLOWED_HOSTS
+        value: cybaltec.onrender.com,cybaltec-c9yx.onrender.com
+      - key: CYB_ALLOWED_HOSTS
         value: cybaltec.onrender.com,cybaltec-c9yx.onrender.com
       - key: ROOT_URLCONF
         value: config.urls
@@ -38,9 +44,15 @@ services:
         value: "3.11.9"
       - key: SECRET_KEY
         generateValue: true
+      - key: CYB_SECRET_KEY
+        generateValue: true
       - key: DEBUG
         value: "False"
+      - key: CYB_DEBUG
+        value: "0"
       - key: ALLOWED_HOSTS
+        value: cybaltec-staff.onrender.com,staff.cybaltec.com
+      - key: CYB_ALLOWED_HOSTS
         value: cybaltec-staff.onrender.com,staff.cybaltec.com
       - key: ROOT_URLCONF
         value: config.staff_urls
