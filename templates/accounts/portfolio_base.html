@@ -32,8 +32,32 @@
             Employees
           </a>
           <a class="mgmt-link {% if 'department' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'accounts:department_list' %}">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" stroke="currentColor" stroke-width="1.8"/></svg>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" stroke="currentColor" stroke-width="1.8"/></svg>
             Departments
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Transaction Ledger</span>
+          <a class="mgmt-link {% if 'ledger' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'accounts:ledger_dashboard' %}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3v18h18V3H3zM9 9h6v6H9z" stroke="currentColor" stroke-width="1.8"/></svg>
+            Ledger Dashboard
+          </a>
+          <a class="mgmt-link {% if 'ledger_transactions' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'accounts:ledger_transactions' %}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.8"/></svg>
+            Transactions
+          </a>
+          <a class="mgmt-link {% if 'ledger_sites' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'accounts:ledger_sites' %}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17.5 19c0-1.1.9-2 2-2h14c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2H-0c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2zM9 12H3l5-5 5 5H9z" stroke="currentColor" stroke-width="1.8"/></svg>
+            Sites
+          </a>
+          <a class="mgmt-link {% if 'ledger_accounts' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'accounts:ledger_accounts' %}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M14 2V6M14 6h6M4 10h16M4 14h16M4 18h16" stroke="currentColor" stroke-width="1.8"/></svg>
+            Chart of Accounts
+          </a>
+          <a class="mgmt-link {% if 'ledger_trial_balance' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'accounts:ledger_trial_balance' %}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 21v-6a4 4 0 014-4h5a4 4 0 014 4v6M11 21v-6a4 4 0 014-4h5a4 4 0 014 4v6M15 21v-6a4 4 0 014-4h5a4 4 0 014 4v6M5 5h14v14H5z" stroke="currentColor" stroke-width="1.8"/></svg>
+            Trial Balance
           </a>
         </div>
 
