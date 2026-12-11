@@ -32,6 +32,14 @@
       <div class="hero__visual hero-slideshow reveal" data-delay="2" data-slideshow role="region" aria-label="Engineering and robotics showcase">
         <div class="hero__slides">
           <figure class="hero__slide is-active" data-slide aria-hidden="false">
+            <img src="{% static 'images/anniversary/slide-01.jpeg' %}" alt="Little girl birthday celebration" loading="eager">
+            <figcaption class="hero__caption"><b>🎂 Happy 2nd Birthday, Princess!</b><span>January 2nd — Our little princess turns two!</span></figcaption>
+          </figure>
+          <figure class="hero__slide" data-slide aria-hidden="true" inert>
+            <img src="{% static 'images/anniversary/slide-02.jpeg' %}" alt="Little girl birthday celebration" loading="lazy">
+            <figcaption class="hero__caption"><b>🎂 Two Years of Pure Joy</b><span>January 2nd — The light of the Cybaltec family</span></figcaption>
+          </figure>
+          <figure class="hero__slide" data-slide aria-hidden="true" inert>
             <video autoplay muted loop playsinline aria-hidden="true">
               <source src="{% static 'images/slideshow/WhatsApp Video 2026-12-03 at 17.54.54.mp4' %}" type="video/mp4">
             </video>
@@ -163,76 +171,161 @@
   </div>
 </section>
 
-<section class="section ad-slideshow-section reveal" aria-labelledby="ad-slideshow-title">
+<section class="section anniversary-story-section reveal" aria-labelledby="anniversary-story-title">
   <div class="container">
-    <div class="center" style="margin-bottom: 24px;">
-      <span class="eyebrow">Anniversary Celebration</span>
-      <h2 id="ad-slideshow-title" class="section-title">Happy Anniversary — 7 Years Moving Ghana Forward</h2>
-      <p class="section-lead">We appreciate you for moving with us. For seven years you have made Africa proud. God son of Howard 🌍</p>
+    <div class="center" style="margin-bottom: 32px;">
+      <span class="eyebrow">Anniversary Story</span>
+      <h2 id="anniversary-story-title" class="section-title">Seven Years of Engineering Excellence</h2>
     </div>
-    <div class="ad-slideshow" data-ad-slideshow role="region" aria-label="Anniversary celebration slideshow">
-      <div class="ad-slideshow__slides">
-        <figure class="ad-slideshow__slide is-active" data-ad-slide aria-hidden="false">
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.08.jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-        <figure class="ad-slideshow__slide" data-ad-slide aria-hidden="true" inert>
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.08 (1).jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-        <figure class="ad-slideshow__slide" data-ad-slide aria-hidden="true" inert>
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.09.jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-        <figure class="ad-slideshow__slide" data-ad-slide aria-hidden="true" inert>
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.09 (1).jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-        <figure class="ad-slideshow__slide" data-ad-slide aria-hidden="true" inert>
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.10.jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-        <figure class="ad-slideshow__slide" data-ad-slide aria-hidden="true" inert>
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.11.jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-        <figure class="ad-slideshow__slide" data-ad-slide aria-hidden="true" inert>
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.11 (1).jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-        <figure class="ad-slideshow__slide" data-ad-slide aria-hidden="true" inert>
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.12.jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-        <figure class="ad-slideshow__slide" data-ad-slide aria-hidden="true" inert>
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.13.jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-        <figure class="ad-slideshow__slide" data-ad-slide aria-hidden="true" inert>
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.13 (1).jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-        <figure class="ad-slideshow__slide" data-ad-slide aria-hidden="true" inert>
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.14.jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-        <figure class="ad-slideshow__slide" data-ad-slide aria-hidden="true" inert>
-          <img src="{% static 'images/ads/WhatsApp Image 2026-12-06 at 02.38.14 (1).jpeg' %}" alt="Anniversary celebration" loading="lazy">
-        </figure>
-      </div>
-      <div class="ad-slideshow__controls" aria-label="Slideshow controls">
-        <button type="button" class="ad-slideshow__control" data-ad-slide-prev aria-label="Previous slide">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <div class="ad-slideshow__dots" role="group" aria-label="Choose a slide">
-          <button type="button" class="ad-slideshow__dot is-active" data-ad-slide-to="0" aria-label="Show slide 1" aria-current="true"></button>
-          <button type="button" class="ad-slideshow__dot" data-ad-slide-to="1" aria-label="Show slide 2"></button>
-          <button type="button" class="ad-slideshow__dot" data-ad-slide-to="2" aria-label="Show slide 3"></button>
-          <button type="button" class="ad-slideshow__dot" data-ad-slide-to="3" aria-label="Show slide 4"></button>
-          <button type="button" class="ad-slideshow__dot" data-ad-slide-to="4" aria-label="Show slide 5"></button>
-          <button type="button" class="ad-slideshow__dot" data-ad-slide-to="5" aria-label="Show slide 6"></button>
-          <button type="button" class="ad-slideshow__dot" data-ad-slide-to="6" aria-label="Show slide 7"></button>
-          <button type="button" class="ad-slideshow__dot" data-ad-slide-to="7" aria-label="Show slide 8"></button>
-          <button type="button" class="ad-slideshow__dot" data-ad-slide-to="8" aria-label="Show slide 9"></button>
-          <button type="button" class="ad-slideshow__dot" data-ad-slide-to="9" aria-label="Show slide 10"></button>
-          <button type="button" class="ad-slideshow__dot" data-ad-slide-to="10" aria-label="Show slide 11"></button>
-          <button type="button" class="ad-slideshow__dot" data-ad-slide-to="11" aria-label="Show slide 12"></button>
+    <div class="anniversary-story" data-anniversary-story role="region" aria-label="Anniversary story slideshow">
+      <div class="anniversary-story__grid">
+        <div class="anniversary-story__content">
+          <div class="anniversary-story__texts">
+            <div class="anniversary-story__text is-active" data-anniversary-text>
+              <h3>🎂 Happy 2nd Birthday, Princess!</h3>
+              <p style="font-size: 1.1rem; line-height: 1.8; color: #fbbf24;"><strong>January 2nd</strong> — Our little princess, the light of the Cybaltec family, turns <strong>two</strong>! Her laughter echoes through our halls, her curiosity inspires our innovations, and her second birthday marks another precious milestone in our journey. Happy 2nd Birthday, sweetheart! 🎈🎁</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>🎂 Two Years of Pure Joy</h3>
+              <p style="font-size: 1.1rem; line-height: 1.8; color: #fbbf24;">From her first steps to her first words — every moment has been a gift. As Cybaltec celebrates 7 years of engineering excellence, nothing quite compares to watching our little girl grow. <strong>January 2nd</strong> marks her special day. Happy Birthday, our little engineer! 🎂🎉💕</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>Seven Years Strong</h3>
+              <p>From a bold vision in Accra to a multinational engineering force — Cybaltec celebrates seven years of powering progress across Africa, Europe, and North America. Seven years of bridging imagination with execution, of turning complex challenges into elegant solutions.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>The Journey Begins</h3>
+              <p>What started as a commitment to engineering excellence has grown into three core disciplines — IT Infrastructure, Electrical Engineering, and Robotics & Drone Manufacturing — all under one roof, engineered to scale without friction.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>Team That Makes It Happen</h3>
+              <p>Behind every project delivered, every system secured, every drone that takes flight — there's a team that refuses to settle. Our engineers, technicians, and visionaries across Accra, Lomé, Cotonou, London, Munich, Montreal, and New York make the impossible possible.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>Innovation in Action</h3>
+              <p>From the Vulcan Series reconnaissance drones soaring over test fields to precision robotics transforming industrial production lines — we don't just adopt technology, we engineer it. Seven years of pushing boundaries and setting new standards.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>Precision Engineering</h3>
+              <p>Watch our systems in motion. Every component calibrated, every connection tested, every deployment monitored. This is what 99.9% uptime looks like in practice — not as a target, but as a daily reality our clients trust.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>Milestones That Matter</h3>
+              <p>Each project completed is a promise kept. From securing critical power infrastructure to deploying autonomous flight paths — our portfolio tells the story of organizations that chose a partner who delivers, every single time.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>Celebrating Our People</h3>
+              <p>The heart of Cybaltec isn't in our technology — it's in our people. Engineers who stay late to perfect a design. Support teams who answer at 3 AM. Leaders who invest in growth. This anniversary belongs to every person who chose excellence.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>Innovation Showcase</h3>
+              <p>Seven years of turning "what if" into "what's next." Our R&D lab in Accra continues to prototype the future — from swarm robotics to AI-driven grid optimization. The next breakthrough is already in development.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>Trusted Partnerships</h3>
+              <p>Clients don't just hire us — they partner with us. When Kwams RealEstate needed cloud transformation, when AgriTech Solutions needed drone logistics, when Vanguard Industrial needed power systems — they chose Cybaltec. And we delivered.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>A Journey of Growth</h3>
+              <p>From 3 disciplines to global presence. From Accra headquarters to 7 international offices. From startup ambition to enterprise trust. Every step forward was earned through relentless focus on quality, security, and innovation.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>Engineering the Future</h3>
+              <p>The world doesn't wait — and neither do we. Our roadmap includes next-gen drone autonomy, quantum-ready cybersecurity frameworks, and renewable microgrid architectures. The next seven years start now.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>Excellence as Standard</h3>
+              <p>ISO-certified processes. 24/7 priority support. Security by design. These aren't features — they're fundamentals. Every system we engineer carries the Cybaltec promise: built to last, built to protect, built to perform.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>The Cybaltec Family</h3>
+              <p>Seven years ago, we set out to engineer the future and secure tomorrow. Today, we're not just a corporation — we're a family. From our senior engineers to our newest interns, from our clients across continents to the little ones who visit our offices — we're all in this together.</p>
+            </div>
+            <div class="anniversary-story__text" data-anniversary-text>
+              <h3>Onward to Year Eight</h3>
+              <p>The celebration continues, the engineering never stops. Thank you to every client, partner, team member, and well-wisher who's been part of this incredible journey. Here's to seven years of excellence — and to the infinite possibilities ahead. Happy Anniversary, Cybaltec! 🎉</p>
+            </div>
+          </div>
         </div>
-        <button type="button" class="ad-slideshow__control" data-ad-slide-toggle aria-label="Pause slideshow" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </button>
-        <button type="button" class="ad-slideshow__control" data-ad-slide-next aria-label="Next slide">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
+        <div class="anniversary-story__media">
+          <div class="anniversary-story__slides">
+            <figure class="anniversary-story__slide is-active" data-anniversary-slide aria-hidden="false">
+              <img src="{% static 'images/anniversary/slide-01.jpeg' %}" alt="Little girl birthday celebration" loading="eager">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-02.jpeg' %}" alt="Little girl birthday celebration" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-03.jpeg' %}" alt="Cybaltec team celebration" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-04.jpeg' %}" alt="Cybaltec anniversary moment" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-05.jpeg' %}" alt="Team collaboration" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-06.jpeg' %}" alt="Engineering in action" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <video autoplay muted loop playsinline aria-hidden="true">
+                <source src="{% static 'images/anniversary/slide-07.mp4' %}" type="video/mp4">
+              </video>
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-08.jpeg' %}" alt="Project milestone" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-09.jpeg' %}" alt="Team achievement" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-10.jpeg' %}" alt="Innovation showcase" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-11.jpeg' %}" alt="Client partnership" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-12.jpeg' %}" alt="Growth journey" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-13.jpeg' %}" alt="Future vision" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-14.jpeg' %}" alt="Engineering excellence" loading="lazy">
+            </figure>
+            <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
+              <img src="{% static 'images/anniversary/slide-15.jpeg' %}" alt="Looking forward" loading="lazy">
+            </figure>
+          </div>
+          <div class="anniversary-story__controls" aria-label="Story slideshow controls">
+            <button type="button" class="anniversary-story__control" data-anniversary-prev aria-label="Previous slide">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="anniversary-story__dots" role="group" aria-label="Choose a story slide">
+              <button type="button" class="anniversary-story__dot is-active" data-anniversary-to="0" aria-label="Show slide 1" aria-current="true"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="1" aria-label="Show slide 2"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="2" aria-label="Show slide 3"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="3" aria-label="Show slide 4"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="4" aria-label="Show slide 5"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="5" aria-label="Show slide 6"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="6" aria-label="Show slide 7"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="7" aria-label="Show slide 8"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="8" aria-label="Show slide 9"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="9" aria-label="Show slide 10"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="10" aria-label="Show slide 11"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="11" aria-label="Show slide 12"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="12" aria-label="Show slide 13"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="13" aria-label="Show slide 14"></button>
+              <button type="button" class="anniversary-story__dot" data-anniversary-to="14" aria-label="Show slide 15"></button>
+            </div>
+            <button type="button" class="anniversary-story__control" data-anniversary-toggle aria-label="Pause slideshow" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <button type="button" class="anniversary-story__control" data-anniversary-next aria-label="Next slide">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -362,18 +455,20 @@
 {% block scripts %}
 {{ block.super }}
 <script>
+  // Anniversary Story Slideshow
   document.addEventListener('DOMContentLoaded', () => {
-    const slideshow = document.querySelector('[data-ad-slideshow]');
-    if (!slideshow) return;
-    const slides = slideshow.querySelectorAll('[data-ad-slide]');
-    const dots = slideshow.querySelectorAll('[data-ad-slide-to]');
-    const prevBtn = slideshow.querySelector('[data-ad-slide-prev]');
-    const nextBtn = slideshow.querySelector('[data-ad-slide-next]');
-    const toggleBtn = slideshow.querySelector('[data-ad-slide-toggle]');
+    const storySlideshow = document.querySelector('[data-anniversary-story]');
+    if (!storySlideshow) return;
+    const slides = storySlideshow.querySelectorAll('[data-anniversary-slide]');
+    const texts = storySlideshow.querySelectorAll('[data-anniversary-text]');
+    const dots = storySlideshow.querySelectorAll('[data-anniversary-to]');
+    const prevBtn = storySlideshow.querySelector('[data-anniversary-prev]');
+    const nextBtn = storySlideshow.querySelector('[data-anniversary-next]');
+    const toggleBtn = storySlideshow.querySelector('[data-anniversary-toggle]');
     let current = 0;
     let interval = null;
     let isPaused = false;
-    const delay = 5000;
+    const delay = 6000;
 
     function showSlide(index) {
       slides.forEach((slide, i) => {
@@ -381,6 +476,9 @@
         slide.setAttribute('aria-hidden', i !== index);
         if (i !== index) slide.setAttribute('inert', '');
         else slide.removeAttribute('inert');
+      });
+      texts.forEach((text, i) => {
+        text.classList.toggle('is-active', i === index);
       });
       dots.forEach((dot, i) => {
         dot.classList.toggle('is-active', i === index);
@@ -408,7 +506,7 @@
       clearInterval(interval);
       interval = null;
       toggleBtn.setAttribute('aria-pressed', 'true');
-      toggleBtn.querySelector('svg').innerHTML = '<path d="M8 5a3 3 0 013 3v4a3 3 0 01-3 3H5a3 3 0 01-3-3V8a3 3 0 013-3h3zM17 5a3 3 0 013 3v4a3 3 0 01-3 3h-3a3 3 0 01-3-3V8a3 3 0 013-3h3z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+      toggleBtn.querySelector('svg').innerHTML = '<path d="M8 5a3 3 0 013 3v4a3 3 0 01-3 3H5a3 3 0 01-3-3V8a3 3 0 013-3h3zM17 5a3 3 0 013 3v4a3 3 0 01-3 3h-3a3 3 0 01-3-3V8a3 3 0 013-3h3zM17 5a3 3 0 013 3v4a3 3 0 01-3 3h-3a3 3 0 01-3-3V8a3 3 0 013-3h3z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
     }
 
     function toggle() {
@@ -424,8 +522,8 @@
       dot.addEventListener('click', () => { showSlide(i); if (!isPaused) { stop(); start(); } });
     });
 
-    slideshow.addEventListener('mouseenter', () => { if (!isPaused) stop(); });
-    slideshow.addEventListener('mouseleave', () => { if (!isPaused) start(); });
+    storySlideshow.addEventListener('mouseenter', () => { if (!isPaused) stop(); });
+    storySlideshow.addEventListener('mouseleave', () => { if (!isPaused) start(); });
 
     start();
   });

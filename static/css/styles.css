@@ -921,6 +921,155 @@ h1, h2, h3, h4 {
 }
 
 /* ============================================================
+   Anniversary Story Slideshow
+   ============================================================ */
+.anniversary-story-section {
+  background: var(--grad-deep);
+  color: var(--text-inv);
+}
+.anniversary-story {
+  position: relative;
+}
+.anniversary-story__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.anniversary-story__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 400px;
+}
+.anniversary-story__media {
+  position: relative;
+}
+.anniversary-story__media {
+  position: relative;
+}
+.anniversary-story__slides {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--line);
+  background: var(--ink-900);
+}
+.anniversary-story__slide {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+.anniversary-story__slide.is-active { opacity: 1; z-index: 1; }
+.anniversary-story__slide img,
+.anniversary-story__slide video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.anniversary-story__slide:nth-child(1) img,
+.anniversary-story__slide:nth-child(2) img {
+  object-fit: contain;
+  object-position: center;
+  background: var(--ink-900);
+}
+.anniversary-story__slide video { background: var(--ink-900); }
+.anniversary-story__controls {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(7, 17, 31, 0.78);
+  backdrop-filter: blur(12px);
+}
+.anniversary-story__control,
+.anniversary-story__dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--text-inv);
+  border: 0;
+  cursor: pointer;
+}
+.anniversary-story__control { width: 38px; height: 38px; border-radius: 50%; background: transparent; }
+.anniversary-story__control:hover,
+.anniversary-story__control:focus-visible { background: rgba(255, 255, 255, 0.16); }
+.anniversary-story__control svg { width: 20px; height: 20px; }
+.anniversary-story__dots { display: flex; align-items: center; gap: 7px; padding-inline: 3px; }
+.anniversary-story__dot { width: 9px; height: 9px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.48); }
+.anniversary-story__dot.is-active { background: var(--a1); box-shadow: 0 0 0 3px rgba(245,158,11,.2); }
+.anniversary-story__control:focus-visible,
+.anniversary-story__dot:focus-visible { outline: 2px solid var(--a1); outline-offset: 2px; }
+
+.anniversary-story__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 400px;
+}
+.anniversary-story__texts {
+  position: relative;
+}
+.anniversary-story__text {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px);
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s;
+}
+.anniversary-story__text.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  position: relative;
+}
+.anniversary-story__text h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  color: var(--text-inv);
+}
+.anniversary-story__text p {
+  font-size: clamp(1rem, 1.8vw, 1.125rem);
+  line-height: 1.7;
+  color: rgba(255,255,255,0.88);
+  max-width: 520px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anniversary-story__slide,
+  .anniversary-story__text { transition: none; }
+}
+
+@media (max-width: 768px) {
+  .anniversary-story__grid { grid-template-columns: 1fr; gap: 28px; }
+  .anniversary-story__content { min-height: auto; padding-bottom: 20px; }
+  .anniversary-story__text { position: relative; opacity: 1; visibility: visible; transform: none; }
+  .anniversary-story__text:not(.is-active) { display: none; }
+  .anniversary-story__slides { aspect-ratio: 16 / 9; }
+}
+
+@media (max-width: 640px) {
+  .anniversary-story__slides { aspect-ratio: 4 / 3; }
+  .anniversary-story__dots { display: none; }
+}
+
+/* ============================================================
    Logo marquee
    ============================================================ */
 .marquee {
