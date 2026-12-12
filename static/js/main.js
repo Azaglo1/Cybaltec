@@ -207,7 +207,19 @@
   const slideshow = document.querySelector("[data-slideshow]");
   if (slideshow) {
     const slides = Array.from(slideshow.querySelectorAll("[data-slide]"));
-    const dots = Array.from(slideshow.querySelectorAll("[data-slide-to]"));
+    let dots = Array.from(slideshow.querySelectorAll("[data-slide-to]"));
+    const dotsContainer = slideshow.querySelector(".hero__dots");
+    if (dotsContainer && dots.length === 0) {
+      dots = slides.map((_, index) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "hero__dot";
+        dot.setAttribute("data-slide-to", String(index));
+        dot.setAttribute("aria-label", `Show slide ${index + 1}`);
+        dotsContainer.appendChild(dot);
+        return dot;
+      });
+    }
     const previous = slideshow.querySelector("[data-slide-prev]");
     const next = slideshow.querySelector("[data-slide-next]");
     const toggle = slideshow.querySelector("[data-slide-toggle]");
