@@ -1,9 +1,9 @@
-# Cybaltec — Corporate Website + Staff Portal
+# Cybaltec — Software Development, Programming & Manned Vehicles
 
 A single Django project and deployment serves two separate hostnames:
 
 1. **Main website** (`cybaltec.com`): Home, About, Services, Our Profile,
-   Contact, Founder & Executive Corner, and public service bookings.
+   Contact, Founder & Executive Corner, and public project inquiries.
 2. **Staff portal** (`staff.cybaltec.com`): login, dashboard, check-in,
    management pages, and Django admin. Staff URLs are not served on the main
    website. Both hostnames use the same Django service and database.

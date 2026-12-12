@@ -49,12 +49,13 @@ class Command(BaseCommand):
                 name=name, defaults={"code": code}
             )
 
+        software_department = Department.objects.get(name="Software")
+
         # Keep the original generic engineering department for existing links
         # and service requests.
         Department.objects.get_or_create(
             code="ENG", defaults={"name": "Engineering"}
         )
-        software_department = Department.objects.get(name="Software")
 
         # Employee: Azaglo Gracelove
         email = "azaglogracelove@gmail.com"

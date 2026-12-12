@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Cybaltec — Engineering the Future, Securing Tomorrow{% endblock %}
+{% block title %}Cybaltec — Software Development, Programming & Manned Vehicles{% endblock %}
 
 {% block content %}
 <section class="hero">
@@ -13,23 +13,23 @@
   <div class="container">
     <div class="hero__inner">
       <div class="hero__content">
-        <span class="eyebrow">Engineering &amp; Technology Corporation</span>
-        <h1 class="hero__title">Engineering the Future,<br /><span class="accent">Securing Tomorrow.</span></h1>
-        <p class="hero__lead">The world doesn't wait for companies to catch up — and neither do you. From our headquarters in Accra, Ghana to Europe and North America, Cybaltec engineers the invisible power grid, digital armor, and autonomous flight paths that move the world forward.</p>
+        <span class="eyebrow">Software Development &amp; Manned Vehicle Production</span>
+        <h1 class="hero__title">Building Software,<br /><span class="accent">Manned Vehicles, Games.</span></h1>
+        <p class="hero__lead">The world doesn't wait for companies to catch up — and neither do you. From our headquarters in Accra, Ghana to Europe and North America, Cybaltec ships software, programs intelligent systems, and produces manned vehicles that move the world forward.</p>
         <div class="hero__actions">
-          <a href="{% url 'core:services' %}" class="btn btn--primary btn--lg">Explore Our Services
+          <a href="{% url 'core:services' %}" class="btn btn--primary btn--lg">Explore Our Focus
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
           <a href="{% url 'core:contact' %}" class="btn btn--ghost btn--lg">Get in Touch</a>
         </div>
         <div class="hero__stats">
           <div class="stat"><div class="stat__num"><span data-count="7">0</span></div><div class="stat__label">Global offices</div></div>
-          <div class="stat"><div class="stat__num"><span data-count="3">0</span></div><div class="stat__label">Core disciplines</div></div>
-          <div class="stat"><div class="stat__num"><span data-count="99.9" data-suffix="%">0</span></div><div class="stat__label">Uptime target</div></div>
+          <div class="stat"><div class="stat__num"><span data-count="5">0</span></div><div class="stat__label">Core focus areas</div></div>
+          <div class="stat"><div class="stat__num"><span data-count="99.9" data-suffix="%">0</span></div><div class="stat__label">Platform reliability</div></div>
           <div class="stat"><div class="stat__num"><span data-count="24" data-suffix="/7">0</span></div><div class="stat__label">Priority support</div></div>
         </div>
       </div>
-      <div class="hero__visual hero-slideshow reveal" data-delay="2" data-slideshow role="region" aria-label="Engineering and robotics showcase">
+      <div class="hero__visual hero-slideshow reveal" data-delay="2" data-slideshow role="region" aria-label="Software and vehicle showcase">
         <div class="hero__slides">
           <figure class="hero__slide is-active" data-slide aria-hidden="false">
             <img src="{% static 'images/anniversary/slide-01.jpeg' %}" alt="Little girl birthday celebration" loading="eager">
@@ -43,97 +43,13 @@
             <video autoplay muted loop playsinline aria-hidden="true">
               <source src="{% static 'images/slideshow/WhatsApp Video 2026-12-03 at 17.54.54.mp4' %}" type="video/mp4">
             </video>
-            <figcaption class="hero__caption"><b>Robotics in production</b><span>Automation engineered for industry</span></figcaption>
+            <figcaption class="hero__caption"><b>Code in production</b><span>Software built to scale.</span></figcaption>
           </figure>
           <figure class="hero__slide" data-slide aria-hidden="true" inert>
             <video autoplay muted loop playsinline aria-hidden="true">
               <source src="{% static 'images/slideshow/WhatsApp Video 2026-12-03 at 17.54.54 (1).mp4' %}" type="video/mp4">
             </video>
-            <figcaption class="hero__caption"><b>Precision manufacturing</b><span>Connected systems. Consistent output.</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.42.mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.42 (1).mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.43.mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.43 (1).mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.44.mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.44 (1).mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.44 (2).mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.44 (3).mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.45.mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.45 (1).mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.45 (2).mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.45 (3).mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.46.mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
-          </figure>
-          <figure class="hero__slide" data-slide aria-hidden="true" inert>
-            <video autoplay muted loop playsinline aria-hidden="true">
-              <source src="{% static 'images/drones/WhatsApp Video 2026-12-05 at 05.12.46 (1).mp4' %}" type="video/mp4">
-            </video>
-            <figcaption class="hero__caption"><b>Drone flight test</b><span>Vulcan Series reconnaissance</span></figcaption>
+            <figcaption class="hero__caption"><b>Application development</b><span>Connected systems. Consistent output.</span></figcaption>
           </figure>
         </div>
         <div class="hero__carousel-controls" aria-label="Showcase controls">
@@ -145,18 +61,6 @@
             <button type="button" class="hero__dot" data-slide-to="1" aria-label="Show slide 2"></button>
             <button type="button" class="hero__dot" data-slide-to="2" aria-label="Show slide 3"></button>
             <button type="button" class="hero__dot" data-slide-to="3" aria-label="Show slide 4"></button>
-            <button type="button" class="hero__dot" data-slide-to="4" aria-label="Show slide 5"></button>
-            <button type="button" class="hero__dot" data-slide-to="5" aria-label="Show slide 6"></button>
-            <button type="button" class="hero__dot" data-slide-to="6" aria-label="Show slide 7"></button>
-            <button type="button" class="hero__dot" data-slide-to="7" aria-label="Show slide 8"></button>
-            <button type="button" class="hero__dot" data-slide-to="8" aria-label="Show slide 9"></button>
-            <button type="button" class="hero__dot" data-slide-to="9" aria-label="Show slide 10"></button>
-            <button type="button" class="hero__dot" data-slide-to="10" aria-label="Show slide 11"></button>
-            <button type="button" class="hero__dot" data-slide-to="11" aria-label="Show slide 12"></button>
-            <button type="button" class="hero__dot" data-slide-to="12" aria-label="Show slide 13"></button>
-            <button type="button" class="hero__dot" data-slide-to="13" aria-label="Show slide 14"></button>
-            <button type="button" class="hero__dot" data-slide-to="14" aria-label="Show slide 15"></button>
-            <button type="button" class="hero__dot" data-slide-to="15" aria-label="Show slide 16"></button>
           </div>
           <button type="button" class="hero__control" data-slide-toggle aria-label="Pause slideshow" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -174,8 +78,8 @@
 <section class="section anniversary-story-section reveal" aria-labelledby="anniversary-story-title">
   <div class="container">
     <div class="center" style="margin-bottom: 32px;">
-      <span class="eyebrow">Anniversary Story</span>
-      <h2 id="anniversary-story-title" class="section-title">Seven Years of Engineering Excellence</h2>
+      <span class="eyebrow">Our Story</span>
+      <h2 id="anniversary-story-title" class="section-title">Built on Software, Programming & Vehicles</h2>
     </div>
     <div class="anniversary-story" data-anniversary-story role="region" aria-label="Anniversary story slideshow">
       <div class="anniversary-story__grid">
@@ -187,63 +91,63 @@
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>🎂 Two Years of Pure Joy</h3>
-              <p style="font-size: 1.1rem; line-height: 1.8; color: #fbbf24;">From her first steps to her first words — every moment has been a gift. As Cybaltec celebrates 7 years of engineering excellence, nothing quite compares to watching our little girl grow. <strong>January 2nd</strong> marks her special day. Happy Birthday, our little engineer! 🎂🎉💕</p>
+              <p style="font-size: 1.1rem; line-height: 1.8; color: #fbbf24;">From her first steps to her first words — every moment has been a gift. As Cybaltec celebrates 7 years of building software, programming, and manned vehicles, nothing quite compares to watching our little girl grow. <strong>January 2nd</strong> marks her special day. Happy Birthday, our little builder! 🎂🎉💕</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>Seven Years Strong</h3>
-              <p>From a bold vision in Accra to a multinational engineering force — Cybaltec celebrates seven years of powering progress across Africa, Europe, and North America. Seven years of bridging imagination with execution, of turning complex challenges into elegant solutions.</p>
+              <p>From a bold vision in Accra to a multinational software and vehicle production force — Cybaltec celebrates seven years of powering progress across Africa, Europe, and North America. Seven years of bridging imagination with execution, of turning complex challenges into elegant solutions.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>The Journey Begins</h3>
-              <p>What started as a commitment to engineering excellence has grown into three core disciplines — IT Infrastructure, Electrical Engineering, and Robotics & Drone Manufacturing — all under one roof, engineered to scale without friction.</p>
+              <p>What started as a commitment to software excellence has grown into five core focus areas — software development, programming, manned vehicle production, applications development, and games development — all under one roof, built to scale without friction.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>Team That Makes It Happen</h3>
-              <p>Behind every project delivered, every system secured, every drone that takes flight — there's a team that refuses to settle. Our engineers, technicians, and visionaries across Accra, Lomé, Cotonou, London, Munich, Montreal, and New York make the impossible possible.</p>
+              <p>Behind every application shipped, every line of code reviewed, every vehicle that rolls off the line — there's a team that refuses to settle. Our developers, programmers, builders, and visionaries across Accra, Lomé, Cotonou, London, Munich, Montreal, and New York make the impossible possible.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>Innovation in Action</h3>
-              <p>From the Vulcan Series reconnaissance drones soaring over test fields to precision robotics transforming industrial production lines — we don't just adopt technology, we engineer it. Seven years of pushing boundaries and setting new standards.</p>
+              <p>From custom business applications to original game titles and manned vehicle prototypes — we don't just adopt technology, we build it. Seven years of pushing boundaries and setting new standards.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
-              <h3>Precision Engineering</h3>
+              <h3>Precision Delivery</h3>
               <p>Watch our systems in motion. Every component calibrated, every connection tested, every deployment monitored. This is what 99.9% uptime looks like in practice — not as a target, but as a daily reality our clients trust.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>Milestones That Matter</h3>
-              <p>Each project completed is a promise kept. From securing critical power infrastructure to deploying autonomous flight paths — our portfolio tells the story of organizations that chose a partner who delivers, every single time.</p>
+              <p>Each project completed is a promise kept. From launching enterprise software to deploying production vehicles — our portfolio tells the story of organizations that chose a partner who delivers, every single time.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>Celebrating Our People</h3>
-              <p>The heart of Cybaltec isn't in our technology — it's in our people. Engineers who stay late to perfect a design. Support teams who answer at 3 AM. Leaders who invest in growth. This anniversary belongs to every person who chose excellence.</p>
+              <p>The heart of Cybaltec isn't in our technology — it's in our people. Developers who stay late to perfect a build. Support teams who answer at 3 AM. Leaders who invest in growth. This anniversary belongs to every person who chose excellence.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>Innovation Showcase</h3>
-              <p>Seven years of turning "what if" into "what's next." Our R&D lab in Accra continues to prototype the future — from swarm robotics to AI-driven grid optimization. The next breakthrough is already in development.</p>
+              <p>Seven years of turning "what if" into "what's next." Our R&D lab in Accra continues to prototype the future — from AI-powered applications to next-generation vehicle platforms. The next breakthrough is already in development.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>Trusted Partnerships</h3>
-              <p>Clients don't just hire us — they partner with us. When Kwams RealEstate needed cloud transformation, when AgriTech Solutions needed drone logistics, when Vanguard Industrial needed power systems — they chose Cybaltec. And we delivered.</p>
+              <p>Clients don't just hire us — they partner with us. When Kwams RealEstate needed cloud transformation, when AgriTech Solutions needed fleet logistics, when Vanguard Industrial needed custom software — they chose Cybaltec. And we delivered.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>A Journey of Growth</h3>
-              <p>From 3 disciplines to global presence. From Accra headquarters to 7 international offices. From startup ambition to enterprise trust. Every step forward was earned through relentless focus on quality, security, and innovation.</p>
+              <p>From 5 focus areas to global presence. From Accra headquarters to 7 international offices. From startup ambition to enterprise trust. Every step forward was earned through relentless focus on quality, security, and innovation.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
-              <h3>Engineering the Future</h3>
-              <p>The world doesn't wait — and neither do we. Our roadmap includes next-gen drone autonomy, quantum-ready cybersecurity frameworks, and renewable microgrid architectures. The next seven years start now.</p>
+              <h3>Building the Future</h3>
+              <p>The world doesn't wait — and neither do we. Our roadmap includes next-gen application platforms, quantum-ready cybersecurity frameworks, and renewable vehicle architectures. The next seven years start now.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>Excellence as Standard</h3>
-              <p>ISO-certified processes. 24/7 priority support. Security by design. These aren't features — they're fundamentals. Every system we engineer carries the Cybaltec promise: built to last, built to protect, built to perform.</p>
+              <p>ISO-certified processes. 24/7 priority support. Security by design. These aren't features — they're fundamentals. Every product we ship carries the Cybaltec promise: built to last, built to protect, built to perform.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>The Cybaltec Family</h3>
-              <p>Seven years ago, we set out to engineer the future and secure tomorrow. Today, we're not just a corporation — we're a family. From our senior engineers to our newest interns, from our clients across continents to the little ones who visit our offices — we're all in this together.</p>
+              <p>Seven years ago, we set out to build the future and secure tomorrow. Today, we're not just a corporation — we're a family. From our senior developers to our newest interns, from our clients across continents to the little ones who visit our offices — we're all in this together.</p>
             </div>
             <div class="anniversary-story__text" data-anniversary-text>
               <h3>Onward to Year Eight</h3>
-              <p>The celebration continues, the engineering never stops. Thank you to every client, partner, team member, and well-wisher who's been part of this incredible journey. Here's to seven years of excellence — and to the infinite possibilities ahead. Happy Anniversary, Cybaltec! 🎉</p>
+              <p>The celebration continues, the building never stops. Thank you to every client, partner, team member, and well-wisher who's been part of this incredible journey. Here's to seven years of excellence — and to the infinite possibilities ahead. Happy Anniversary, Cybaltec! 🎉</p>
             </div>
           </div>
         </div>
@@ -265,7 +169,7 @@
               <img src="{% static 'images/anniversary/slide-04.jpeg' %}" alt="Team collaboration" loading="lazy">
             </figure>
             <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
-              <img src="{% static 'images/anniversary/slide-06.jpeg' %}" alt="Engineering in action" loading="lazy">
+              <img src="{% static 'images/anniversary/slide-06.jpeg' %}" alt="Development in action" loading="lazy">
             </figure>
             <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
               <video autoplay muted loop playsinline aria-hidden="true">
@@ -292,7 +196,7 @@
               <img src="{% static 'images/anniversary/slide-13.jpeg' %}" alt="Future vision" loading="lazy">
             </figure>
             <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
-              <img src="{% static 'images/anniversary/slide-14.jpeg' %}" alt="Engineering excellence" loading="lazy">
+              <img src="{% static 'images/anniversary/slide-14.jpeg' %}" alt="Software excellence" loading="lazy">
             </figure>
             <figure class="anniversary-story__slide" data-anniversary-slide aria-hidden="true" inert>
               <img src="{% static 'images/anniversary/slide-15.jpeg' %}" alt="Looking forward" loading="lazy">
@@ -334,16 +238,16 @@
 
 <div class="marquee" aria-hidden="true">
   <div class="marquee__track">
-    <span class="marquee__item">IT Infrastructure</span>
-    <span class="marquee__item">Robotics</span>
-    <span class="marquee__item">Drone Manufacturing</span>
-    <span class="marquee__item">Network Integration</span>
-    <span class="marquee__item">Technology Consulting</span>
-    <span class="marquee__item">IT Infrastructure</span>
-    <span class="marquee__item">Robotics</span>
-    <span class="marquee__item">Drone Manufacturing</span>
-    <span class="marquee__item">Network Integration</span>
-    <span class="marquee__item">Technology Consulting</span>
+    <span class="marquee__item">Software Development</span>
+    <span class="marquee__item">Programming</span>
+    <span class="marquee__item">Manned Vehicle Production</span>
+    <span class="marquee__item">Applications Development</span>
+    <span class="marquee__item">Games Development</span>
+    <span class="marquee__item">Software Development</span>
+    <span class="marquee__item">Programming</span>
+    <span class="marquee__item">Manned Vehicle Production</span>
+    <span class="marquee__item">Applications Development</span>
+    <span class="marquee__item">Games Development</span>
   </div>
 </div>
 
@@ -351,20 +255,26 @@
   <div class="container">
     <div class="center reveal">
       <span class="eyebrow">What We Do</span>
-      <h2 class="section-title">One partner. The complete ecosystem.</h2>
-      <p class="section-lead">Why juggle multiple vendors for your power, your network, and your automated hardware? We unify three disciplines under one roof — engineered to scale without friction.</p>
+      <h2 class="section-title">One partner. Five focus areas.</h2>
+      <p class="section-lead">Why juggle multiple vendors for your software, your applications, and your vehicles? We unify five disciplines under one roof — built to scale without friction.</p>
     </div>
     <div class="grid grid--3 mt-4">
       <article class="card reveal" data-delay="1">
-        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v11H4zM2 20h20M9 20v-4M15 20v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <h3>IT Infrastructure Solutions</h3>
-        <p>Reliable, secure technology systems tailored to your organisation — network design, cloud, cybersecurity, hardware and ongoing support.</p>
+        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 12l10 5 10-5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+        <h3>Software Development</h3>
+        <p>Custom software built for your organisation — web platforms, desktop tools, APIs, and ongoing support.</p>
+        <a href="{% url 'core:services' %}" class="card__link">Learn more <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </article>
+      <article class="card reveal" data-delay="2">
+        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5L12 1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+        <h3>Programming</h3>
+        <p>Clean, maintainable code across modern languages and frameworks — from backend services to frontend applications.</p>
         <a href="{% url 'core:services' %}" class="card__link">Learn more <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </article>
       <article class="card reveal" data-delay="3">
-        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M12 4v4M8 4h8M8 13h.01M16 13h.01M9 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
-        <h3>Robotics &amp; Drone Manufacturing</h3>
-        <p>Advanced robots and drones for industrial, commercial and consumer applications — precision engineering and intelligent software.</p>
+        <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 14.5v-2.1c0-.3 0-.6.1-.9.1-.6.7-1 1.3-1.1h6.3c.7-.2 1.3-.5 1.9-.8.5-.3 1.1-.6 1.8-.9l1.1-.4c.3-.1.5-.2.8-.2.3 0 .5.1.7.2s.3.2.5.4l1.1.4c.7.3 1.4.7 2.1 1.1.6.4 1.2.8 1.7 1.3l.7.6c.3.3.6.7.8 1.1s.4.8.4 1.3c0 .4-.1.8-.3 1.1s-.5.6-.9.8c-.4.2-.9.3-1.4.4-.5.1-1 .2-1.5.2h-6.3c-.5 0-1 0-1.5-.2s-1-.3-1.4-.4c-.4-.1-.8-.2-1.1-.5s-.6-.5-.8-.8c-.1-.3-.1-.6-.1-.9v-2.1c0-.4 0-.7.1-1 .1-.5.4-1 1-1.4h6c.6-.4 1.2-.7 1.8-1 .6-.3 1.3-.6 2-.9l1.1-.5c.3-.1.6-.2.9-.2s.6 0 .9.1c.3.1.6.3.8.5l1.1.6c.7.4 1.3.9 2 1.4.5.4 1 .9 1.5 1.5l.6.6c.3.3.5.7.7 1.1s.3.9.3 1.3c0 .4-.1.8-.3 1.1s-.5.7-.9.9c-.4.2-.8.3-1.3.4s-.9.2-1.4.2h-6c-.5 0-1 0-1.4-.2s-.9-.3-1.3-.4c-.4-.2-.8-.3-1-.7s-.5-.5-.6-.8c-.1-.3-.1-.6-.1-1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+        <h3>Manned Vehicle Production</h3>
+        <p>Design and production of manned vehicles — from concept to road-ready prototypes, built for safety and performance.</p>
         <a href="{% url 'core:services' %}" class="card__link">Learn more <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </article>
     </div>
@@ -377,22 +287,22 @@
     <div class="grid grid--2 mt-4">
       <figure class="quote reveal" data-delay="1">
         <div class="quote__mark" aria-hidden="true">&ldquo;</div>
-        <p>Cybaltec completely transformed our internal network and cloud infrastructure. Their team delivered a robust, scalable system on schedule, and our operations have been running seamlessly ever since.</p>
+        <p>Cybaltec completely transformed our internal software and cloud infrastructure. Their team delivered a robust, scalable system on schedule, and our operations have been running seamlessly ever since.</p>
         <figcaption class="quote__author"><span class="quote__avatar">KM</span><div><b>Kwame Mensah</b><span>CTO, Kwams RealEstate Limited</span></div></figcaption>
       </figure>
       <figure class="quote reveal" data-delay="2">
         <div class="quote__mark" aria-hidden="true">&ldquo;</div>
-        <p>Cybaltec's innovative approach to automation and drone technology gave our logistics division a massive competitive edge. They engineer practical solutions for the future.</p>
+        <p>Cybaltec's innovative approach to applications and vehicle technology gave our logistics division a massive competitive edge. They build practical solutions for the future.</p>
         <figcaption class="quote__author"><span class="quote__avatar">KA</span><div><b>Dr. Kofi Asare</b><span>Head of Innovation, AgriTech Solutions</span></div></figcaption>
       </figure>
       <figure class="quote reveal" data-delay="1">
         <div class="quote__mark" aria-hidden="true">&ldquo;</div>
-        <p>Finding a reliable engineering partner for our industrial facilities was a challenge until we brought in Cybaltec. Their electrical solutions are top-tier and built to the highest safety standards.</p>
+        <p>Finding a reliable software partner for our industrial facilities was a challenge until we brought in Cybaltec. Their development team is top-tier and built to the highest standards.</p>
         <figcaption class="quote__author"><span class="quote__avatar">AD</span><div><b>Amina Danerli</b><span>Operations Director, Vanguard Industrial Group</span></div></figcaption>
       </figure>
       <figure class="quote reveal" data-delay="2">
         <div class="quote__mark" aria-hidden="true">&ldquo;</div>
-        <p>What sets Cybaltec apart is their ability to bridge heavy electrical engineering and smart digital systems — a single trusted partner for everything.</p>
+        <p>What sets Cybaltec apart is their ability to bridge custom software and manned vehicle production — a single trusted partner for everything.</p>
         <figcaption class="quote__author"><span class="quote__avatar">EN</span><div><b>Esi Nyarko</b><span>Managing Director, Apex Infrastructure</span></div></figcaption>
       </figure>
     </div>
@@ -402,13 +312,13 @@
 <section class="section">
   <div class="container">
     <div class="split">
-      <div class="split__media reveal"><img src="https://e93d81b0b8.cbaul-cdnwnd.com/da6abdebd8ae2d12700ee261e1a87fcd/200000022-925589255a/j3.jpeg?ph=e93d81b0b8" alt="Cybaltec global engineering presence" /></div>
+      <div class="split__media reveal"><img src="https://e93d81b0b8.cbaul-cdnwnd.com/da6abdebd8ae2d12700ee261e1a87fcd/200000022-925589255a/j3.jpeg?ph=e93d81b0b8" alt="Cybaltec global presence" /></div>
       <div class="reveal" data-delay="2">
         <span class="eyebrow">Local Insight, Global Standards</span>
         <h2 class="section-title">Bridging continents. Bridging imagination and execution.</h2>
-        <p class="section-lead">At Cybaltec, technology knows no borders. While our operational heart beats strongly in Accra, our engineering expertise spans continents.</p>
+        <p class="section-lead">At Cybaltec, technology knows no borders. While our operational heart beats strongly in Accra, our development expertise spans continents.</p>
         <ul class="checklist">
-          <li><b>Multi-disciplinary expertise</b>Heavy electrical engineering and cutting-edge digital systems, from a single-source partner.</li>
+          <li><b>Multi-disciplinary expertise</b>Software development, programming, and manned vehicle production, from a single-source partner.</li>
           <li><b>Local insight, global standards</b>Accra, Lomé, Cotonou, London, Munich, Montreal and New York.</li>
           <li><b>Security &amp; innovation by design</b>Every system built with resilience, future-proofed and secure.</li>
         </ul>
@@ -424,7 +334,7 @@
   <div class="container">
     <div class="band__grid">
       <div class="reveal"><div class="stat__num"><span data-count="4">0</span></div><div class="stat__label">Countries served</div></div>
-      <div class="reveal" data-delay="1"><div class="stat__num"><span data-count="3">0</span></div><div class="stat__label">Engineering verticals</div></div>
+      <div class="reveal" data-delay="1"><div class="stat__num"><span data-count="5">0</span></div><div class="stat__label">Core focus areas</div></div>
       <div class="reveal" data-delay="2"><div class="stat__num"><span data-count="99.9" data-suffix="%">0</span></div><div class="stat__label">Platform reliability</div></div>
       <div class="reveal" data-delay="3"><div class="stat__num"><span data-count="24" data-suffix="/7">0</span></div><div class="stat__label">Enterprise support</div></div>
     </div>
@@ -435,12 +345,12 @@
   <div class="container center reveal">
     <span class="eyebrow">Ready When You Are</span>
     <h2 class="section-title">Transform your business today.</h2>
-    <p class="section-lead">Whether you're optimizing an industrial power grid, deploying secure cloud architecture, or launching automated drone solutions — we deliver the edge that commands the market.</p>
+    <p class="section-lead">Whether you're launching a custom application, deploying secure software, or commissioning a manned vehicle — we deliver the edge that commands the market.</p>
     <div class="hero__actions" style="justify-content:center">
       <a href="{% url 'core:founder' %}" class="btn btn--primary btn--lg">Become a Member
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
-      <a href="{% url 'core:contact' %}" class="btn btn--ghost btn--lg">Talk to an Engineer</a>
+      <a href="{% url 'core:contact' %}" class="btn btn--ghost btn--lg">Talk to a Developer</a>
     </div>
   </div>
 </section>

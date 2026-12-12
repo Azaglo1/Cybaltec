@@ -203,7 +203,7 @@
     }
   }
 
-  /* ---------- Homepage engineering slideshow ---------- */
+  /* ---------- Homepage showcase slideshow ---------- */
   const slideshow = document.querySelector("[data-slideshow]");
   if (slideshow) {
     const slides = Array.from(slideshow.querySelectorAll("[data-slide]"));
