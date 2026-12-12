@@ -1,4 +1,4 @@
-# Cybaltec — Software Development, Programming & Manned Vehicles
+# Cybaltec — Software Development, Programming & Unmanned Vehicles
 
 A single Django project and deployment serves two separate hostnames:
 
