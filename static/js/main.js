@@ -223,6 +223,7 @@
     const previous = slideshow.querySelector("[data-slide-prev]");
     const next = slideshow.querySelector("[data-slide-next]");
     const toggle = slideshow.querySelector("[data-slide-toggle]");
+    const texts = Array.from(document.querySelectorAll("[data-hero-slide-text]"));
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let activeIndex = 0;
     let paused = reducedMotion.matches;
@@ -283,6 +284,9 @@
         } else {
           dot.removeAttribute("aria-current");
         }
+      });
+      texts.forEach((text, textIndex) => {
+        text.classList.toggle("is-active", textIndex === activeIndex);
       });
 
       playActiveVideo();
