@@ -9,6 +9,7 @@ from .views import (
     StaffLogoutView,
     StaffPasswordChangeView,
     portfolio_dashboard,
+    salary_calculator,
     staff_checkin,
     # Billing
     CustomerListView,
@@ -118,6 +119,7 @@ urlpatterns = [
     path("invoices/<int:invoice_pk>/payments/new/", PaymentCreateView.as_view(), name="payment_create"),
     # Payroll
     path("payroll/", PayrollDashboardView.as_view(), name="payroll_dashboard"),
+    path("salary-calculator/", salary_calculator, name="salary_calculator"),
     path("payroll/periods/", PayrollPeriodListView.as_view(), name="payroll_period_list"),
     path("payroll/periods/new/", PayrollPeriodCreateView.as_view(), name="payroll_period_create"),
     path("payroll/periods/<int:pk>/", PayrollPeriodDetailView.as_view(), name="payroll_period_detail"),

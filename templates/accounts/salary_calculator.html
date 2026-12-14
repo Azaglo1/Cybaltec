@@ -1,0 +1,45 @@
+{% extends "accounts/portfolio_base.html" %}
+{% block portfolio %}
+<div class="mgmt-head">
+  <div>
+    <span class="eyebrow">Accounts / Payroll</span>
+    <h1>Salary Calculator</h1>
+    <p>Choose a staff member to see how many days they logged in, enter their salary, and compute the pay per day.</p>
+  </div>
+</div>
+
+<form method="get" class="salary-calculator" style="margin-bottom:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+  <div>
+    <label for="id_staff" style="display:block;font-size:13px;font-weight:500;margin-bottom:6px;">Staff</label>
+    <select name="staff" id="id_staff" style="padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg);color:var(--text);min-width:260px;">
+      <option value="">Select a staff member</option>
+      {% for row in staff_rows %}
+      <option value="{{ row.profile.pk }}" {% if selected and selected.pk == row.profile.pk %}selected{% endif %}>{{ row.profile.user.get_full_name }} ({{ row.profile.employee_id }}) — {{ row.days }} day(s)</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="id_salary" style="display:block;font-size:13px;font-weight:500;margin-bottom:6px;">Salary</label>
+    <input type="number" step="0.01" min="0" name="salary" id="id_salary" value="{{ salary|default_if_none:'' }}" placeholder="e.g. 5000" style="padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg);color:var(--text);width:160px;" />
+  </div>
+  <button type="submit" class="btn btn--primary">Calculate</button>
+</form>
+
+{% if selected %}
+<ul class="salary-calc-result" style="list-style:none;padding:0;margin:0;display:grid;gap:8px;">
+  <li>Staff: {{ selected.user.get_full_name }} ({{ selected.employee_id }})</li>
+  <li>Days present: {{ days }}</li>
+  {% if salary is not None %}
+  <li>Salary: {{ salary }}</li>
+  {% endif %}
+  {% if daily is not None %}
+  <li>Daily amount (salary / {{ days }} day(s)): {{ daily }}</li>
+  <li>Amount to be paid: {{ daily }}</li>
+  {% else %}
+  <li>Amount to be paid: —</li>
+  {% endif %}
+</ul>
+{% else %}
+<p>Select a staff member and enter a salary to see their logged-in days and the calculated pay.</p>
+{% endif %}
+{% endblock %}

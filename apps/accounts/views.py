@@ -209,6 +209,60 @@ def portfolio_dashboard(request):
     )
 
 
+def salary_calculator(request):
+    """Salary calculator for the staff portal accounting workspace.
+
+    Pick a staff member, enter their salary, and the calculator divides
+    the salary by the number of days the staff logged in (attendance
+    records), then reports the amount to be paid and the days present.
+    """
+    if not has_accounts_access(request.user):
+        return HttpResponseForbidden("You need Accounts access to view the salary calculator.")
+
+    staff_profiles = list(
+        EmployeeProfile.objects.filter(is_active=True).select_related("user").order_by("employee_id")
+    )
+    staff_rows = []
+    for profile in staff_profiles:
+        days = profile.user.attendance.count()
+        staff_rows.append({"profile": profile, "days": days})
+
+    selected = None
+    days = 0
+    salary = None
+
+    staff_param = (request.GET.get("staff") or "").strip()
+    if staff_param:
+        for row in staff_rows:
+            if str(row["profile"].pk) == staff_param:
+                selected = row["profile"]
+                days = row["days"]
+                break
+
+    raw_salary = (request.GET.get("salary") or "").strip()
+    if raw_salary:
+        try:
+            salary = Decimal(raw_salary)
+        except Exception:
+            salary = None
+
+    daily = None
+    if salary is not None and days > 0:
+        daily = salary / days
+
+    return render(
+        request,
+        "accounts/salary_calculator.html",
+        {
+            "staff_rows": staff_rows,
+            "selected": selected,
+            "days": days,
+            "salary": salary,
+            "daily": daily,
+        },
+    )
+
+
 class PortfolioStockCreateView(AccountsOnlyMixin, CreateView):
     model = PortfolioStock
     form_class = PortfolioStockForm
