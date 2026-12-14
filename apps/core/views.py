@@ -326,10 +326,20 @@ def founder(request):
 def team(request):
     """Public team page showing key team members from staff portal."""
     from apps.employees.models import EmployeeProfile
+    from django.contrib.staticfiles import finders
     from django.templatetags.static import static
 
-    # Map user's requested team to actual employee records
+    def photo_url(rel_path):
+        if rel_path and finders.find(rel_path):
+            return static(rel_path)
+        return None
+
+    def initials_of(name):
+        return "".join(n[0] for n in name.split()[:2]).upper() or "?"
+
+    # Map user's requested team to actual employee records (ordered)
     employee_ids = [
+        "CB000000",         # Ryan Howard - CEO/Founder
         "CBACC0000111212",  # Eric Lawrence - Accountant
         "CBHR0000101",      # Mawuyon Dericsson - HR Staff
         "CBENG0000111",     # Owen Wills - Chief IT Engineer
@@ -342,6 +352,7 @@ def team(request):
 
     # Static photo URLs (served by WhiteNoise in production)
     TEAM_PHOTOS = {
+        "CB000000": "images/team/ryan-howard.png",
         "CBACC0000111212": "images/team/eric-lawrence.jpeg",
         "CBHR0000101": "images/team/mawuyon-dericsson.jpeg",
         "CBENG0000111": "images/team/owen-wills.png",
@@ -352,21 +363,71 @@ def team(request):
         "CBDB00004099": "images/team/edmond-thomas.jpeg",
     }
 
-    employees = EmployeeProfile.objects.filter(
-        employee_id__in=employee_ids, is_active=True
-    ).select_related("user", "department")
+    employees = {
+        emp.employee_id: emp
+        for emp in EmployeeProfile.objects.filter(
+            employee_id__in=employee_ids, is_active=True
+        ).select_related("user", "department")
+    }
 
-    team_members = []
-    for emp in employees:
-        photo_rel = TEAM_PHOTOS.get(emp.employee_id)
-        photo_url = static(photo_rel) if photo_rel else None
-        team_members.append({
-            "name": emp.user.get_full_name(),
+    def db_member(employee_id):
+        emp = employees.get(employee_id)
+        if not emp:
+            return None
+        name = emp.user.get_full_name() or emp.user.username
+        return {
+            "name": name,
             "role": emp.job_title or "Staff Member",
             "location": emp.department.name if emp.department else "Ghana",
-            "initials": "".join([n[0] for n in emp.user.get_full_name().split()[:2]]).upper(),
-            "photo_url": photo_url,
+            "initials": initials_of(name),
+            "photo_url": photo_url(TEAM_PHOTOS.get(employee_id)),
+        }
+
+    team_members = []
+
+    # Ryan Howard (CEO) first
+    ryan = db_member("CB000000") or {
+        "name": "Ryan Howard",
+        "role": "CEO",
+        "location": "Ghana",
+        "initials": "RH",
+        "photo_url": photo_url("images/team/ryan-howard.png"),
+    }
+    if ryan["name"] == "Ryan Howard":
+        ryan["location"] = "Ghana"
+        ryan["role"] = "CEO/Founder & Principal Software Engineer"
+    team_members.append(ryan)
+
+    # Team not in the staff portal yet - shown with initials until a
+    # photo is dropped at static/images/team/<slug>.jpeg (auto-detected).
+    # Only Ben Usman, George Fredrick and Kane Danny are in the UK;
+    # the rest of this list is in Ghana.
+    manual_team = [
+        ("Oforiwaa", "Coder / Software Developer", "Ghana", "images/team/oforiwaa.jpeg"),
+        ("Irine Jones", "Coder / Software Developer", "Ghana", "images/team/irene-jones.jpeg"),
+        ("Daniela Owusu", "Receptionist", "Ghana", "images/team/daniela-owusu.jpeg"),
+        ("Franka Sapong", "Staff Member", "Ghana", None),
+        ("Davers", "Staff Member", "Ghana", None),
+        ("Jonas Lamtey", "Staff Member", "Ghana", None),
+        ("Nii Shamil", "Staff Member", "Ghana", None),
+        ("Akofa Derickson", "Staff Member", "Ghana", None),
+        ("Ben Usman", "Staff Member", "UK", None),
+        ("George Fredrick", "Staff Member", "UK", None),
+        ("Kane Danny", "Staff Member", "UK", None),
+    ]
+    for name, role, location, photo in manual_team:
+        team_members.append({
+            "name": name,
+            "role": role,
+            "location": location,
+            "initials": initials_of(name),
+            "photo_url": photo_url(photo),
         })
+
+    for employee_id in employee_ids[1:]:
+        member = db_member(employee_id)
+        if member:
+            team_members.append(member)
 
     # Add Erica (Chief Coder) - not in staff portal yet
     team_members.append({
@@ -382,9 +443,24 @@ def team(request):
 
 def trophy_room(request):
     """Public trophy room page showing awards/achievements."""
+    from django.templatetags.static import static
+
     from .models import Trophy
 
-    trophies = Trophy.objects.filter(is_published=True)
+    trophies = list(Trophy.objects.filter(is_published=True))
+    for trophy in trophies:
+        display_url = None
+        if trophy.image:
+            try:
+                if trophy.image.storage.exists(trophy.image.name):
+                    display_url = trophy.image.url
+            except Exception:
+                display_url = None
+        if not display_url and trophy.image and "certificate" in trophy.image.name.lower():
+            # Certificate ships in static/ but the DB points at media/trophies/
+            # (which may not exist on the server), so fall back to static.
+            display_url = static("images/trophies/certificate.jpeg")
+        trophy.display_url = display_url
     return render(request, "core/trophy_room.html", {"trophies": trophies})
 
 
