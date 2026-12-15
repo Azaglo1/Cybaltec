@@ -189,6 +189,11 @@ DEFAULT_FROM_EMAIL = os.environ.get("CYB_EMAIL_FROM", "app.cybaltec@gmail.com")
 STAFF_AUDIT_EMAIL = os.environ.get("CYB_STAFF_AUDIT_EMAIL", "moneyrhyno@gmail.com")
 MOMO_NUMBER = os.environ.get("CYB_MOMO_NUMBER", "059 253 2960")
 
+# Read-only main-site API key for external portals (header X-API-Key or
+# Authorization: Bearer). Empty disables the /api/ endpoints on the public
+# site. This is not a staff account credential and grants no staff access.
+CYB_MAIN_API_KEY = os.environ.get("CYB_MAIN_API_KEY", "")
+
 # Static files: WhiteNoise compressed + manifest storage in production.
 if not DEBUG:
     STORAGES = {

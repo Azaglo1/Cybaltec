@@ -28,6 +28,8 @@ services:
           property: connectionString
       - key: CYB_STAFF_PORTAL_URL
         value: https://cybaltec-staff.onrender.com
+      - key: CYB_MAIN_API_KEY
+        sync: false
     disk:
       name: media-disk
       mountPath: /opt/render/project/src/media
